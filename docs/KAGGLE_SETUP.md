@@ -16,7 +16,7 @@ KAGGLE_KERNEL_SLUG="your_username/snappick-ml"
 
 ## 2. Create the notebook (first Retrain click)
 
-Restart `npm run dev` after editing `.env.local`, sign in to the admin dashboard, open **Dataset** and press **Retrain**. The admin app pushes `ml/notebooks/kaggle_waste_detector_retraining.ipynb` to your account as the fixed notebook above, with GPU and internet enabled and the base dataset `sumn2u/garbage-classification-v2-bbox-384` attached.
+Restart `npm run dev` after editing `.env.local`, sign in to the admin dashboard, open **Dataset** and press **Retrain**. The admin app pushes `ml/retraining/kaggle_waste_detector_retraining.ipynb` to your account as the fixed notebook above, with GPU and internet enabled and the base dataset `sumn2u/garbage-classification-v2-bbox-384` attached.
 
 The first run stops at Step 2 with "Supabase secrets are missing". That is expected: secrets belong to a notebook, and a new notebook has none yet.
 
@@ -41,5 +41,5 @@ Press **Retrain** again. Each click adds a new version to the same notebook, so 
 | "Kaggle did not start the run: … title … already in use" | A different notebook already has that title. Use the title that matches your slug, or set `KAGGLE_KERNEL_TITLE`. |
 | Run fails quickly, log says "Supabase secrets are missing" | Attach the two secrets to the notebook (step 3). |
 | "Kaggle is not configured" | `KAGGLE_USERNAME` or `KAGGLE_KEY` is missing in `apps/admin/.env.local`. |
-| The dialog shows "failed" but the notebook is still running | The dialog gives up after 2 hours. Check the notebook on Kaggle. |
+| The dialog shows "failed" but the notebook is still running | The dialog gives up after 4 hours. Check the notebook on Kaggle. |
 | No new model appears | Open the notebook's log on Kaggle and read the last error. Step 8 registers the model. |

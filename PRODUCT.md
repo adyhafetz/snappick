@@ -26,7 +26,7 @@ The five main navigation destinations:
 - **Home:** Personal recycling impact statistics (`total_scans`, `verified_recyclable_items`, `active_requests`), offline cached status, latest Perak Eco News stream, primary scan action, and SnapBot AI assistant modal with cached responses.
 - **Activity:** Dual-tab management for "My Requests" (with cancellation, detail modal, proof photo viewing, confirmation, dispute modal, and collector rating) and "Claimed Pickups" (with Start, Release, route preview & turn-by-turn navigation handoff, streamlined collection completion, and requester rating).
 - **Scan:** 3-step on-device waste scanning flow:
-  1. *Review:* Camera/gallery capture, YOLOv8n TFLite inference (CPU delegate), bounding boxes, condition classification, and item review/editing.
+  1. *Review:* Camera/gallery capture, YOLO (Ultralytics) TFLite inference (CPU delegate), bounding boxes, condition classification, and item review/editing.
   2. *Guidance:* Material-specific animated preparation guides (WebP animations) and safety verification checklist.
   3. *Schedule:* Interactive MapLibre pin placement with reverse geocoding to 13 Perak district boundaries, material summary selection, and pickup time window scheduling.
 - **Collect:** Interactive MapLibre collector marketplace with realtime broadcast updates (`pickup-marketplace` channel), 0.01° grid cell clustering, request detail inspection, current location centering, and one-tap claim action (max 3 concurrent jobs).
@@ -35,7 +35,7 @@ The five main navigation destinations:
 ## Capabilities and Constraints
 
 - **Android only:** No iOS code, CoreML, or APNs.
-- **Detector taxonomy:** Seven fixed labels in immutable order: `metal`, `trash`, `glass`, `paper`, `cardboard`, `plastic`, `biological`. Hazardous materials (batteries, bulbs, chemicals, e-waste) remain mandatory manual declarations.
+- **Detector taxonomy:** Six fixed labels in immutable order: `plastic`, `glass`, `metal`, `paper` (paper and cardboard together), `food_waste`, `general_waste`. Hazardous materials (batteries, bulbs, chemicals, e-waste) remain mandatory manual declarations.
 - **Model manifest contract:** Detector parameters (layout, input size, output format, thresholds) are strictly driven by `model_manifest.json` and validated against tensor shapes.
 - **Privacy by design:** Exact coordinates exist only in `pickup_request_private_details` accessed via authorized Edge Functions. Public marketplace surfaces only grid-snapped coordinates (`ST_SnapToGrid(p, 0.01)`). All uploaded images are client-side downsampled to 800px max and stripped of EXIF/GPS metadata.
 - **Streamlined collection flow:** Collectors can complete pickups in 1 tap by uploading an EXIF-stripped proof photo, or report non-collection reasons (`contaminated`, `missing`, `unsafe`, `access_issue`, `other`). Requesters have a 48-hour confirmation window before auto-completion. A requester confirms by rating the collector (1 to 5 stars); collectors are the only people rated. An upheld dispute counts as a 1-star rating.
@@ -46,4 +46,4 @@ The five main navigation destinations:
 - **Guidance integrity:** Provide clear, practical household sorting and preparation instructions under Community Recycling Guidelines without asserting uncertain detector predictions as fact.
 - **Privacy by default:** Never expose exact user locations, names, phone numbers, or metadata to unauthorized parties or public views.
 - **Robust offline resilience:** Enable offline detection, cached home statistics, and persistent background upload queues that drain automatically upon reconnect.
-- **Transparent model lifecycle:** The bundled baseline model (v0) is never overwritten. A newly trained model goes live only when the admin presses Use, and phones switch only after the user accepts the update prompt. Any load failure falls back to v0.
+- **Transparent model lifecycle:** The bundled baseline model (v0) changes only through a deliberate, documented replacement (the latest on 2026-11-16: run yolo11s-100ep-2), never through an update. A newly trained model goes live only when the admin presses Use, and phones switch only after the user accepts the update prompt. Any load failure falls back to v0.

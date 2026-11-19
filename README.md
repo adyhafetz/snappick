@@ -11,11 +11,12 @@ A community recycling app for Perak, Malaysia (Android only). Residents photogra
 | Admin dashboard | `apps/admin` | Done |
 | Public website and dashboard | `apps/web` | Built (see docs/PUBLIC_WEBSITE_AND_DASHBOARD.md) |
 | Model retraining (Kaggle) | `ml/` | Done |
+| Dataset Lab (local baseline tool) | `apps/dataset-lab` | Built; see docs/BASELINE_GUIDE.md |
 | Public website and community dashboard | (not started) | Planned |
 
 ## What it does
 
-- **Scan:** on-device YOLOv8n TFLite detection of 7 materials (`metal, trash, glass, paper, cardboard, plastic, biological`), works offline, with preparation guides and a safety declaration.
+- **Scan:** on-device YOLO (Ultralytics) TFLite detection of 6 materials (`plastic, glass, metal, paper, food_waste, general_waste`; paper includes cardboard), works offline, with preparation guides and a safety declaration.
 - **Pickups:** request a pickup inside the 13 Perak districts. Exact addresses stay private; collectors see a grid-snapped pin until they claim.
 - **Collect:** collectors claim jobs on a live map, collect with a proof photo, and the requester confirms and rates (or disputes).
 - **SnapBot:** a recycling chat assistant.
@@ -29,7 +30,8 @@ Single Git repository with independent package roots (no root JavaScript workspa
 apps/mobile      Expo (React Native) Android app
 apps/admin       Next.js admin dashboard (port 3001)
 apps/web         Next.js public website and community dashboard (port 3002)
-ml/              Kaggle retraining notebook (ml/notebooks/)
+apps/dataset-lab Local-only tool for building a new built-in model (port 3003)
+ml/              Kaggle notebooks (retraining/, baseline/), relabel decisions (relabels/)
 supabase/        migrations, edge functions, seed data, remote test script
 scripts/         database helpers and the Perak district importer
 docs/            documentation

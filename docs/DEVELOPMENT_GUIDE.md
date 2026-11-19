@@ -40,7 +40,7 @@ npx expo start            # day-to-day; reloads JavaScript changes
 - Use the **development build**, not Expo Go (MapLibre, TFLite and Google sign-in are native).
 - A new native library or config plugin needs `npx expo run:android` again, not a reload.
 - After changing `metro.config.js`, run `npx expo start -c`.
-- In a development build, the bundled model file is fetched from your laptop's Metro server. If you restart the app while the phone cannot reach the laptop (for example Wi-Fi off), scanning fails until it can. A release build bundles the model.
+- The scanner copies the bundled model to a cache file with `expo-asset` and loads that file, because react-native-fast-tflite only reads URLs and file paths (a release build's bundled asset is a bare resource name, which crashed scanning before this). In a development build the copy comes from your laptop's Metro server, so the first launch needs the phone to reach the laptop. A release build was scanned on a phone on 2026-11-17 and worked; relaunching with no network was not tested.
 
 ## 4. Run the admin dashboard
 
@@ -94,6 +94,7 @@ Test data helpers (run from `apps/mobile`):
 | `npm run db:clean` | Deletes scans, pickups, proofs, ratings and disputes. **Keeps users and profiles.** |
 | `npm run db:seed` | Runs `scripts/seed/accounts.sql`: states for every mobile screen for the two test accounts. |
 | `npm run db:reset` | Clean, then seed. |
+| `npm run db:demo -- --yes` | **The one to use for a demo.** Resets the remote project to accounts only, then seeds everything below in order (dashboard community, test accounts in every state, the demo account, training scans with real photos and label edits), and prints a summary. `--from N` resumes at step N. |
 | `npx supabase db query --linked -f scripts/clean_all_data.sql` | Resets the remote project to **accounts only**: keeps the four real accounts (`adyhafetz@gmail.com`, `test_a`, `test_b`, `test_admin`), the districts, rule sets and model v0; deletes every sample user and all activity, the AI caches and the dashboard figures. Does not delete files in storage. A single transaction that stops if one of the four accounts is missing. |
 
 These act on the **linked remote project**, so only use them while it holds test data.
@@ -106,7 +107,7 @@ Each file can be run with `node scripts/run-sql.mjs <file> --yes` (works without
 2. `scripts/seed/accounts.sql`: the two test accounts in every state (pending, accepted, in progress, awaiting confirmation, completed, disputed, cancelled; open pins on the Collect map). It uses the one sample proof photo that already sits in the `proofs` bucket, so do not delete that file.
 3. `scripts/seed/demo_account.sql`, then `node supabase/tests/seed-demo.mjs` (see its header for the variables): makes the Google demo account look lived-in, with open pins from the test accounts and a pickup awaiting confirmation with a real proof upload. Remove with `scripts/seed/clean_demo_account.sql` and `seed-demo.mjs clean`.
 
-`scripts/clean_all_data.sql` resets everything back to the four accounts. Still to build: training images and label edits for the Dataset page, candidate models for the Models page, and disputes with proof photos.
+`scripts/clean_all_data.sql` resets everything back to the four accounts. `scripts/seed-training-data.mjs` (step 5 of `db:demo`) signs in as the test accounts and does what the phone does after a scan, with about 28 real photos from the public datasets on this computer (`ml/data`): scans with boxes in the six labels, about one box in five given a wrong model label, user corrections, removed boxes and user-added items, so the admin Dataset and Feedback pages have content. `scripts/seed/training_status.sql` then marks those samples as uploaded (users cannot update `feedback_samples` themselves). Still to build: candidate models for the Models page (a real one comes from a retrain) and disputes with proof photos.
 
 ## 7. Common problems
 

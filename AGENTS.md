@@ -16,24 +16,26 @@ Read this file first in every session. Architecture is in `docs/ARCHITECTURE.md`
 
 ## Repository layout
 
-Single Git repository with **independent package roots** (no root JavaScript workspace): `apps/mobile` (Expo), `apps/admin` (Next.js admin dashboard), `apps/web` (Next.js public website and dashboard), `ml` (Kaggle retraining notebook), `supabase` (migrations, functions, seed, remote test script), `scripts`, `docs`. Each JavaScript app has its own `package.json` and lockfile.
+Single Git repository with **independent package roots** (no root JavaScript workspace): `apps/mobile` (Expo), `apps/admin` (Next.js admin dashboard), `apps/web` (Next.js public website and dashboard), `apps/dataset-lab` (local-only Next.js tool for building a new built-in baseline: relabel review and experiment comparison), `ml` (Kaggle notebooks: `retraining/` for the admin's Retrain, `baseline/` for baseline experiments; relabel decisions in `relabels/`), `supabase` (migrations, functions, seed, remote test script), `scripts`, `docs`. Each JavaScript app has its own `package.json` and lockfile.
 
 ## Project facts that must not drift
 
 - **Android only.** No iOS code, CoreML or APNs.
-- **Detector:** YOLO (Ultralytics) exported to TFLite, run on device with `react-native-fast-tflite`. The labels, in fixed order, are `metal`, `trash`, `glass`, `paper`, `cardboard`, `plastic`, `biological`. Do not remap them. Batteries, bulbs, e-waste and other hazards remain manual safety declarations. Class names are plain text, never database enums.
+- **Detector:** YOLO (Ultralytics) exported to TFLite, run on device with `react-native-fast-tflite`. **The bundled model (v0) and the app use 6 labels** since 2026-11-19, in fixed order: `plastic`, `glass`, `metal`, `paper` (paper and cardboard together), `food_waste`, `general_waste`. They replaced the earlier 7 labels (`metal`, `trash`, `glass`, `paper`, `cardboard`, `plastic`, `biological`); the mapping and reasons are in `docs/SIX_CLASS_PLAN.md` and the stored data was converted by migration `20261119000100`. Batteries, bulbs, e-waste and other hazards remain manual safety declarations. Class names are plain text, never database enums.
 - **Everything about the model comes from `apps/mobile/assets/models/model_manifest.json`** (labels, input size and layout, output format, NMS, thresholds) and is checked against the loaded model's tensor shapes. Never hard-code them.
-- **Model flow:** gather verified images, retrain on Kaggle from the admin Dataset page, and the admin decides on the Models page whether the new model goes live. The bundled `v0` model is never overwritten, and any model load or inference failure falls back to it. See `docs/MODEL_LIFECYCLE.md`.
+- **Model flow:** gather verified images, retrain on Kaggle from the admin Dataset page, and the admin decides on the Models page whether the new model goes live. The bundled model (version `v0`) is replaced only by a deliberate, documented change (`docs/BASELINE_GUIDE.md`, last done 2026-11-19: it is now the Dataset Lab run `yolo11s-100ep-mixed-weighted-2`, YOLO11s, 6 labels), never by an update, and any model load or inference failure falls back to it. See `docs/MODEL_LIFECYCLE.md`.
 - **Statuses, RPCs, edge functions, tables, buckets, environment variable names** are defined by the migrations and `docs/ARCHITECTURE.md`. Keep them identical across the app, admin and database.
 
 ## Known gotchas
 
 - Keep model files outside `src/app` (Expo Router treats that folder as routes).
 - Metro needs `tflite` in `resolver.assetExts`. After Metro config changes run `npx expo start -c`.
+- fast-tflite only loads URLs and file paths: never pass it a `require()`d asset directly (a release build crashes with `MalformedURLException`); copy the bundled model with `expo-asset` first (see `scanner.ts`).
 - fast-tflite: load with a delegates list (`[]` for CPU); pass and receive `ArrayBuffer`s. Exported models differ in input layout (channels-first vs channels-last) and output format; read them from the tensor shapes.
 - MapLibre: coordinates are `[longitude, latitude]`; new architecture only; development build, not Expo Go. `Marker` has no clustering.
 - A native library change needs a native rebuild (`npx expo run:android`), not a reload.
 - Keep the repository path short on Windows (path-length limits in Android native builds).
+- After changing the bundled model or `model_manifest.json`, Gradle can skip re-bundling (`createBundleReleaseJsAndAssets UP-TO-DATE`) and silently reinstall the OLD model. Run `cd apps/mobile/android && ./gradlew :app:createBundleReleaseJsAndAssets --rerun`, then `:app:assembleRelease`, and check that `unzip -p app-release.apk res/*.tflite | sha256sum` matches the manifest before testing on a phone.
 - Measure every pipeline stage (centre crop, resize, JPEG decode, tensor creation, inference, decode, NMS) separately; do not copy timings from another model.
 
 ## Style

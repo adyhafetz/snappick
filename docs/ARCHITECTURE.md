@@ -9,10 +9,11 @@ SnapPick is a community recycling app for Perak, Malaysia (Android only). Reside
 | Admin dashboard (Next.js) | `apps/admin` | Done |
 | Public website and dashboard (Next.js) | `apps/web` | Built; reads only the `public_*` snapshot tables (migration `20261107000100`) |
 | Model retraining (Kaggle notebook) | `ml/` | Done |
+| Dataset Lab (local baseline tool) | `apps/dataset-lab` | Built; local only, never talks to Supabase ([BASELINE_GUIDE.md](./BASELINE_GUIDE.md)) |
 
 ```
  Phone (Expo app) ───────────────┐
-   on-device YOLOv8n TFLite      │ Supabase client (RLS everywhere)
+   on-device YOLO TFLite         │ Supabase client (RLS everywhere)
                                  ▼
                      Supabase (Postgres + PostGIS)
               Auth · RLS · RPCs · Realtime · Storage · pg_cron
@@ -38,12 +39,12 @@ Five tabs:
 | Activity | **My Requests** (cancel, view proof, confirm and rate, dispute) and **Claimed Pickups** (start, release, route, submit proof). |
 | Scan | Pick or take a photo, review detections, add or remove items, read the preparation guide, then schedule a pickup. |
 | Collect | Live map of pending pickups (grid-snapped pins), one-tap claim, at most 3 active claims. |
-| Profile | Name and phone, privacy toggles, **Check for Detector Update**, sign out, delete account. |
+| Profile | Name and phone, privacy toggles, **Check for Detector Update** (with download progress and the detector in use), sign out, delete account. |
 
 Key behaviour:
 
-- **Detection runs on the phone.** The model, labels, input size and thresholds come from `assets/models/model_manifest.json`, checked against the loaded model's tensor shapes. The labels, in fixed order, are `metal, trash, glass, paper, cardboard, plastic, biological`.
-- **Detector model updates.** The bundled model (`v0`) is never overwritten. When the admin makes a newer model live, the phone offers it: automatically when Home opens (checked at most every 6 hours, "Later" is remembered for 24 hours) or via Profile, **Check for Detector Update**. The model is downloaded once to the phone and checked against its SHA-256 before use. Any load or scan failure falls back to the bundled model.
+- **Detection runs on the phone.** The model, labels, input size and thresholds come from `assets/models/model_manifest.json`, checked against the loaded model's tensor shapes. The labels, in fixed order, are `plastic, glass, metal, paper, food_waste, general_waste`.
+- **Detector model updates.** The bundled model (`v0`) is never overwritten by an update; it changes only through a deliberate replacement (`docs/BASELINE_GUIDE.md`). When the admin makes a newer model live, the phone offers it: automatically when Home opens (checked at most every 6 hours, "Later" is remembered for 24 hours) or via Profile, **Check for Detector Update**. The model is downloaded once to the phone and checked against its SHA-256 before use. While it downloads, Home and Profile show its progress ("Downloading V4 · 42% of 38 MB"), an alert confirms when it is in use or that the update failed, and Profile shows the detector in use. Any load or scan failure falls back to the bundled model.
 - **Offline scans.** If saving a scan fails (no network), the whole scan session is kept on the phone and saved on the next Home visit. Photos upload through a second queue, only for users who consented.
 - **Low confidence is shown.** Detections under 80% show "Low confidence" and need a tap to confirm.
 - **Proof photos** must be taken within 12 hours (camera, or a gallery photo with a readable capture time), are downsized to 800 px and stripped of EXIF/GPS before upload.
@@ -87,7 +88,9 @@ Next.js 15 (App Router) on port 3001. Sign-in requires an account with `profiles
 
 ## Retraining (`ml/`)
 
-See [MODEL_LIFECYCLE.md](./MODEL_LIFECYCLE.md) for the full flow and [KAGGLE_SETUP.md](./KAGGLE_SETUP.md) for the one-time Kaggle setup. In short: Retrain pushes `ml/notebooks/kaggle_waste_detector_retraining.ipynb` to one fixed Kaggle notebook, which trains YOLOv8n on the public base dataset plus your verified community images, exports TFLite, uploads it and registers it as a candidate. The admin decides whether to use it.
+See [MODEL_LIFECYCLE.md](./MODEL_LIFECYCLE.md) for the full flow and [KAGGLE_SETUP.md](./KAGGLE_SETUP.md) for the one-time Kaggle setup. In short: Retrain pushes `ml/retraining/kaggle_waste_detector_retraining.ipynb` to one fixed Kaggle notebook, which trains YOLO11s on the public base dataset, the Malaysian Trash Annotation dataset and your verified community images, applies confirmed label fixes, lists likely label mistakes, exports TFLite, uploads it and registers it as a candidate. The admin decides whether to use it.
+
+A new **built-in baseline** (the model bundled in the app) is built separately, without Supabase: `apps/dataset-lab` for reviewing labels and comparing runs, `ml/baseline/baseline_training.ipynb` on Kaggle for training. See [BASELINE_GUIDE.md](./BASELINE_GUIDE.md).
 
 ## Testing
 

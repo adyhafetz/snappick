@@ -3,7 +3,9 @@ node_modules/
 .env.*
 !.env.example
 ml/data/
-ml/baseline-v0/
+ml/relabels/dataset-metadata.json
+.claude/settings.local.json
+ml/baseline/v0/
 .expo/
 dist/
 web-build/
