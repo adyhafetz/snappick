@@ -1,0 +1,386 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { emptyRelabels, parseRelabels, serializeRelabels, withDecision } from './relabels';
+import { parseRegistry, type DatasetEntry } from './datasets';
+import { askItems, boxInFrame, cocoPhotos, cocoReadiness, fromFrame, photoFrame, type Coco } from './coco';
+import { parseYoloLines } from './yolo';
+import { labelCheckItems, parseCsv, parseLabelCheck } from './labelcheck';
+import { applyRequest, confirmRequest, discardRequest, nextUndecided, undoRequest } from './review-actions';
+import { decisionFor, type ReviewItem } from './review';
+import { commonFingerprint, parseExperiment, sortExperiments } from './experiments';
+import { isImageSize, runName } from './models';
+import { AUGMENTATIONS, BUILTIN_PIPELINES, checkAugment, checkRepeat, DEFAULT_AUGMENT, describeChanges, isOn, parsePipeline, serializePipeline, slugify } from './pipeline';
+import { centreSquare, clipBox, flipBox, flipBoxVertical, letterbox, mosaicBox, perspectiveBox, perspectivePoint, perspectiveSource, relativeToFrame, rotatedSize, rotateBox, shearBox, shiftBox, stepsFor, zoomBox } from './preprocess';
+import { buildRunNotebook, configCell } from './notebook';
+import { runInResultsZip } from './results-zip';
+import { STEPS, stepFor } from './steps';
+
+const REGISTRY_TEXT = fs.readFileSync(path.resolve(__dirname, '../../../../ml/datasets.json'), 'utf8');
+const REGISTRY = parseRegistry(REGISTRY_TEXT);
+const MALAY = REGISTRY.find((d) => d.id === 'malaysian-trash')!;
+const GARBAGE = REGISTRY.find((d) => d.id === 'garbage-classification-subset')!;
+// The registry no longer asks about Malaysian Trash (paper and cardboard are one label), but the ask machinery stays generic.
+const { 'm-paper': _askPaper, 'm-composite': _askMixed, ...ASK_MAP } = MALAY.classMap!;
+const MALAY_ASK = { ...MALAY, classMap: ASK_MAP, ask: { 'm-paper': { question: 'Paper or cardboard?', suggest: 'paper' }, 'm-composite': { question: 'Mixed material: which is closest?', suggest: 'general_waste' } } };
+
+describe('dataset list (ml/datasets.json)', () => {
+  it('reads the real file', () => {
+    expect(REGISTRY.map((d) => d.id)).toEqual(['garbage-classification-subset', 'malaysian-trash', 'real-world-waste', 'household-waste', 'mrs-waste']);
+    expect(MALAY.ask).toBeUndefined();
+    expect(MALAY.classMap).toMatchObject({ 'm-paper': 'paper', 'm-composite': 'general_waste' });
+  });
+  it('explains mistakes clearly', () => {
+    const bad = (patch: Partial<DatasetEntry>) => JSON.stringify({ format: 1, datasets: [{ ...GARBAGE, ...patch }] });
+    expect(() => parseRegistry(bad({ id: 'Glass Set' }))).toThrow(/lowercase/);
+    expect(() => parseRegistry(bad({ classIds: ['glas'] }))).toThrow(/glas/);
+    expect(() => parseRegistry(bad({ test: {} }))).toThrow(/test/);
+    expect(() => parseRegistry(JSON.stringify({ format: 1, datasets: [GARBAGE, GARBAGE] }))).toThrow(/twice/);
+    expect(MALAY.sidewaysPhotos).toBe('turn-clockwise');
+    expect(() => parseRegistry(bad({ sidewaysPhotos: 'turn-clockwise' }))).toThrow(/only applies to COCO/);
+    expect(() => parseRegistry(JSON.stringify({ format: 1, datasets: [{ ...MALAY, sidewaysPhotos: 'flip' }] }))).toThrow(/turn-clockwise/);
+  });
+});
+
+describe('decision files', () => {
+  it('parses, validates and writes sorted, stable JSON', () => {
+    const r = parseRelabels('{"format":1,"photos":{"b.jpg":"drop"},"boxes":{"x#10":"food_waste","x#2":"delete"}}', 't');
+    expect(Object.keys(JSON.parse(serializeRelabels(withDecision(r, 'boxes', 'a#1', 'glass'))).boxes)).toEqual(['a#1', 'x#2', 'x#10']);
+    expect(() => parseRelabels('{"format":1,"boxes":{"x#1":"cardbord"}}', 't')).toThrow(/x#1/);
+    expect(() => withDecision(emptyRelabels(), 'photos', 'x', 'cardboard')).toThrow();
+  });
+});
+
+describe('YOLO labels (same as the notebook)', () => {
+  it('keeps line numbers, converts polygons, clamps and skips empty boxes', () => {
+    const rows = parseYoloLines('3 0.5 0.5 0.4 0.4\n\nbad\n5 1.2 0.5 0.3 0.0\n2 0.1 0.1 0.2 0.1 0.3 0.4\n1 0.5 0.5 1.5 0.2\n');
+    expect(rows.map((r) => [r.line, r.cls])).toEqual([[1, 3], [5, 2], [6, 1]]);
+  });
+});
+
+const coco: Coco = {
+  categories: [{ id: 1, name: 'm-paper' }, { id: 2, name: 's-litter' }, { id: 3, name: 's-e-waste' }],
+  images: [{ id: 1, file_name: 'a.jpg', width: 640, height: 480 }, { id: 2, file_name: 'b.jpg', width: 640, height: 480 }, { id: 3, file_name: 'c.jpg', width: 640, height: 480 }],
+  annotations: [
+    { id: 10, image_id: 1, category_id: 1, bbox: [200, 100, 120, 120] },
+    { id: 11, image_id: 1, category_id: 2, bbox: [330, 100, 100, 100] },
+    { id: 12, image_id: 2, category_id: 1, bbox: [200, 100, 120, 120] },
+    { id: 13, image_id: 2, category_id: 3, bbox: [330, 100, 100, 100] },
+    { id: 14, image_id: 3, category_id: 2, bbox: [200, 100, 120, 120] },
+  ],
+};
+
+describe('COCO datasets (same rules as the notebook)', () => {
+  it('uses the centre square only for centre-cropped datasets', () => {
+    expect(photoFrame(640, 480, true)).toEqual({ left: 80, top: 0, width: 480, height: 480 });
+    expect(boxInFrame([0, 0, 100, 100], photoFrame(640, 480, true))).toBeNull();
+    expect(boxInFrame([0, 0, 100, 100], photoFrame(640, 480, false))).not.toBeNull();
+    expect(fromFrame({ x1: 0, y1: 0, x2: 1, y2: 1 }, photoFrame(640, 480, true), 640, 480).x1).toBe(80 / 640);
+  });
+  it('lists the boxes needing a decision and counts what is ready', () => {
+    const photos = cocoPhotos(MALAY_ASK, 'train', 'train', coco);
+    const items = askItems(MALAY_ASK, photos, 'm-paper', 'ask/malaysian-trash/m-paper');
+    expect(items.map((i) => [i.boxRef, i.photoRef, i.preselect, i.labelText])).toEqual([['train/10', 'train/1', 'paper', 'Paper or cardboard?']]);
+    expect(items[0].imageUrl).toBe('/api/image?dataset=malaysian-trash&ref=train%2F1');
+    expect(cocoReadiness(MALAY_ASK, photos, emptyRelabels())).toMatchObject({ ready: 1, waitingPhotos: 1, waitingBoxes: 1 });
+    const decided = cocoReadiness(MALAY_ASK, photos, { format: 1, photos: {}, boxes: { 'train/10': 'metal' } });
+    expect(decided).toMatchObject({ ready: 2, waitingPhotos: 0 });
+    expect(decided.boxes.metal).toBe(1);
+    expect(cocoReadiness(MALAY_ASK, photos, { format: 1, photos: { 'train/1': 'drop' }, boxes: {} }).waitingPhotos).toBe(0);
+  });
+});
+
+const csv = [
+  'issue,source,photo_ref,box_ref,split,label_class,model_class,confidence,x1,y1,x2,y2',
+  'wrong class?,garbage-classification-subset,"data/my, photo.jpg","data/my, photo.jpg#2",train,paper,food_waste,0.810,0.1,0.1,0.5,0.5',
+  'missing box?,malaysian-trash,valid/7,,val,,trash,0.700,0,0,1,1',
+  'box not found,garbage-classification-subset,gone.jpg,gone.jpg#1,val,trash,,0.000,0,0,0.5,0.5',
+  'wrong class?,removed-dataset,x.jpg,x.jpg#1,val,paper,glass,0.900,0,0,0.5,0.5',
+].join('\r\n');
+
+describe('check after training', () => {
+  it('reads the notebook CSV and builds items for any dataset', () => {
+    expect(parseCsv('a,"b,""c"""\r\n1,2\r\n')).toEqual([['a', 'b,"c"'], ['1', '2']]);
+    const rows = parseLabelCheck(csv);
+    const photo = cocoPhotos(MALAY, 'valid', 'valid', {
+      categories: [{ id: 1, name: 's-litter' }], images: [{ id: 7, file_name: 'x.jpg', width: 640, height: 480 }],
+      annotations: [{ id: 70, image_id: 7, category_id: 1, bbox: [200, 100, 120, 120] }],
+    })[0];
+    const lookup = {
+      dataset: (id: string) => REGISTRY.find((d) => d.id === id) ?? null,
+      yolo: (_: string, ref: string) => (ref === 'gone.jpg' ? null : parseYoloLines('1 0.5 0.5 0.2 0.2\n3 0.3 0.3 0.4 0.4\n')),
+      coco: (_: string, ref: string) => (ref === 'valid/7' ? photo : null),
+    };
+    const wrong = labelCheckItems(rows, 'wrong-class', lookup);
+    expect(wrong.items).toHaveLength(1);
+    expect(wrong.missing).toBe(1); // the row of a dataset no longer in the list
+    expect(wrong.items[0]).toMatchObject({ source: 'garbage-classification-subset', boxRef: 'data/my, photo.jpg#2', preselect: 'paper' });
+    expect(wrong.items[0].context.map((c) => c.label)).toEqual(['general_waste']);
+    const missing = labelCheckItems(rows, 'missing-box', lookup);
+    expect(missing.items[0].boxRef).toBeNull();
+    expect(missing.items[0].target.x1).toBeCloseTo(80 / 640);
+    expect(labelCheckItems(rows, 'box-not-found', lookup)).toMatchObject({ items: [], missing: 1 });
+  });
+});
+
+function item(id: string, photoRef: string, boxRef: string | null): ReviewItem {
+  return { id, queue: 'q', source: 'malaysian-trash', photoRef, boxRef, imageUrl: '', target: { x1: 0, y1: 0, x2: 1, y2: 1 }, context: [], crop: null, labelText: '', suggestion: null, preselect: 'paper' };
+}
+
+describe('labelling actions', () => {
+  const items = [item('a', 'train/1', 'train/10'), item('b', 'train/1', 'train/11'), item('c', 'train/2', 'train/12')];
+  it('save, skip photo, undo', () => {
+    expect(confirmRequest(items[0], 'general_waste')).toEqual({ dataset: 'malaysian-trash', scope: 'boxes', ref: 'train/10', value: 'general_waste' });
+    expect(confirmRequest(items[0], 'none')?.value).toBe('delete');
+    expect(confirmRequest(item('m', 'valid/7', null), null)).toEqual({ dataset: 'malaysian-trash', scope: 'photos', ref: 'valid/7', value: 'keep' });
+    let d = applyRequest(items, {}, discardRequest(items[0]));
+    expect(d).toMatchObject({ a: { value: 'drop' }, b: { value: 'drop' } });
+    expect(nextUndecided(items, d, 0)).toBe(2);
+    d = applyRequest(items, d, undoRequest(items[1], d.b!));
+    expect([d.a, d.b]).toEqual([null, null]);
+  });
+  it('reads recorded decisions; a skipped photo wins over a box decision', () => {
+    const store = { 'malaysian-trash': { format: 1 as const, photos: { 'train/1': 'drop' }, boxes: { 'train/12': 'glass' } } };
+    expect(decisionFor(items[0], store)).toEqual({ scope: 'photos', value: 'drop' });
+    expect(decisionFor(items[2], store)).toEqual({ scope: 'boxes', value: 'glass' });
+  });
+});
+
+describe('training runs', () => {
+  it('names runs by model, length and a free number', () => {
+    expect(runName('yolo11s', 100, ['yolo11s-100ep-1', 'yolo11s-100ep-2'])).toBe('yolo11s-100ep-3');
+  });
+  it('adds the picture size to the name only when it is not the default 384', () => {
+    expect(runName('yolo11s', 100, [], 384)).toBe('yolo11s-100ep-1');
+    expect(runName('yolo11s', 100, ['yolo11s-100ep-512-1'], 512)).toBe('yolo11s-100ep-512-2');
+    expect(runName('yolo11s', 100, ['yolo11s-100ep-512-1'])).toBe('yolo11s-100ep-1');
+  });
+  it('writes the picture size into the notebook settings (384 unless chosen)', () => {
+    const template = JSON.stringify({ cells: [{ cell_type: 'code', source: ['# LAB-CONFIG'] }] });
+    const cellOf = (imgsz?: number) => JSON.parse(buildRunNotebook(template, { experiment: 'a', model: 'yolo11s', epochs: 50, imgsz, datasets: [GARBAGE], relabels: {} })).cells[0].source.join('');
+    expect(cellOf()).toContain('IMGSZ = 384');
+    expect(cellOf(512)).toContain('IMGSZ = 512');
+    expect(isImageSize(512)).toBe(true);
+    expect(isImageSize(640)).toBe(false);
+  });
+  it('adds the pipeline id to the run name only when it is not the standard one', () => {
+    expect(runName('yolo11s', 100, [], 384, 'real-scenes')).toBe('yolo11s-100ep-real-scenes-1');
+    expect(runName('yolo11s', 100, ['yolo11s-100ep-512-my-mix-1'], 512, 'my-mix')).toBe('yolo11s-100ep-512-my-mix-2');
+    expect(runName('yolo11s', 100, [], 384, 'standard')).toBe('yolo11s-100ep-1');
+  });
+  it('writes the pipeline into the notebook settings: its augmentation values and repeats, for datasets in the run only', () => {
+    const template = JSON.stringify({ cells: [{ cell_type: 'code', source: ['# LAB-CONFIG'] }] });
+    const real = BUILTIN_PIPELINES.find((x) => x.id === 'real-scenes')!;
+    const cellOf = (pipeline?: typeof real, datasets = [GARBAGE, MALAY]) =>
+      JSON.parse(buildRunNotebook(template, { experiment: 'a', model: 'yolo11s', epochs: 50, pipeline, datasets, relabels: {} })).cells[0].source.join('');
+    const standard = cellOf();
+    expect(standard).toContain('RECIPE = "standard"');
+    expect(standard).toContain('"fliplr":0.5');
+    expect(standard).toContain('REPEAT = json.loads(r"""{}""")');
+    const angles = cellOf(real);
+    expect(angles).toContain('RECIPE = "real-scenes"');
+    expect(angles).toContain('"degrees":15');
+    expect(angles).toContain('"perspective":0.0005');
+    expect(angles).toContain('REPEAT = json.loads(r"""{"malaysian-trash":3}""")');
+    expect(cellOf(real, [GARBAGE])).toContain('REPEAT = json.loads(r"""{}""")');
+  });
+  it('fills the notebook settings cell with the choices and decisions', () => {
+    const template = JSON.stringify({ cells: [{ cell_type: 'markdown', source: ['x'] }, { cell_type: 'code', source: ['# LAB-CONFIG: defaults\n', 'EXPERIMENT = "x"'] }] });
+    const rel = { 'malaysian-trash': { format: 1 as const, photos: {}, boxes: { 'train/10': 'general_waste' } } };
+    const nb = JSON.parse(buildRunNotebook(template, { experiment: 'yolo11m-50ep-1', model: 'yolo11m', epochs: 50, datasets: [GARBAGE, MALAY], relabels: rel }));
+    const src = nb.cells[1].source.join('');
+    expect(src).toContain('EXPERIMENT = "yolo11m-50ep-1"');
+    expect(src).toContain('ARCHITECTURE = "yolo11m"');
+    expect(src).toContain('EPOCHS = 50');
+    expect(src).toContain('"train/10":"general_waste"');
+    expect(src).toContain('"garbage-classification-subset":{"format":1,"photos":{},"boxes":{}}');
+    expect(() => configCell({ experiment: 'Bad Name', model: 'yolo11s', epochs: 50, datasets: [], relabels: {} })).toThrow(/Run names/);
+    expect(() => buildRunNotebook(JSON.stringify({ cells: [] }), { experiment: 'a', model: 'b', epochs: 1, datasets: [], relabels: {} })).toThrow(/LAB-CONFIG/);
+    expect(src).toContain('else Path("/content/snappick_results")');
+    expect(nb.metadata?.accelerator).toBeUndefined();
+  });
+  it('asks Colab for a T4 GPU in Colab notebooks', () => {
+    const template = JSON.stringify({ cells: [{ cell_type: 'code', source: ['# LAB-CONFIG'] }], metadata: { kernelspec: { name: 'python3' } } });
+    const nb = JSON.parse(buildRunNotebook(template, { experiment: 'a', model: 'yolo11s', epochs: 50, datasets: [GARBAGE], relabels: {} }, 'colab'));
+    expect(nb.metadata).toEqual({ kernelspec: { name: 'python3' }, accelerator: 'GPU', colab: { gpuType: 'T4', provenance: [] } });
+  });
+  it('finds the run in a Colab results zip', () => {
+    const enc = (s: string) => new TextEncoder().encode(s);
+    const result = enc(JSON.stringify({ format: 2, experiment: 'yolo11s-100ep-1', map50: 0.9, datasets: [], map50_by_dataset: {} }));
+    expect(runInResultsZip({ 'yolo11s-100ep-1.json': result, 'yolo11s-100ep-1.tflite': enc('x'), 'label_check/label_check.csv': enc('a') })).toBe('yolo11s-100ep-1');
+    expect(() => runInResultsZip({ 'notes.txt': enc('x') })).toThrow(/not a results file/);
+    expect(() => runInResultsZip({ 'old.json': enc('{"format":1,"map50":1}') })).toThrow(/current notebook/);
+  });
+});
+
+describe('results', () => {
+  const run = (name: string, first: number, all: number, fp = 'f1') => parseExperiment(`${name}.json`, JSON.stringify({
+    format: 2, experiment: name, map50: all, datasets: [{ id: 'garbage-classification-subset', name: 'G' }], map50_by_dataset: { 'garbage-classification-subset': first }, test_set_fingerprint: fp,
+  }));
+  it('ranks by the first dataset and spots runs tested on other photos', () => {
+    const rows = sortExperiments([run('a', 0.85, 0.8), run('b', 0.9, 0.7), run('c', 0.85, 0.82, 'f2')]);
+    expect(rows.map((r) => r.result?.experiment)).toEqual(['b', 'c', 'a']);
+    expect(commonFingerprint(rows)).toBe('f1');
+    expect(parseExperiment('x.json', '{"format":1,"map50":1}').error).toMatch(/current notebook/);
+  });
+});
+
+describe('files on this computer', () => {
+  it('saves decisions per dataset, refuses unknown datasets and paths outside a folder, and files run outputs', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-'));
+    fs.writeFileSync(path.join(dir, 'datasets.json'), REGISTRY_TEXT);
+    process.env.DATASET_LAB_ML_DIR = dir;
+    const data = await import('./server/data');
+    const runs = await import('./server/runs');
+    expect(data.insideRoot(dir, '../escape.txt')).toBeNull();
+    await Promise.all([
+      data.saveDecision('malaysian-trash', 'boxes', 'train/10', 'general_waste'),
+      data.saveDecision('malaysian-trash', 'photos', 'train/2', 'drop'),
+    ]);
+    expect(data.readRelabels('malaysian-trash')).toEqual({ format: 1, photos: { 'train/2': 'drop' }, boxes: { 'train/10': 'general_waste' } });
+    await expect(data.saveDecision('../etc', 'photos', 'x', 'drop')).rejects.toThrow(/Unknown dataset/);
+    expect(fs.readdirSync(path.join(dir, 'relabels'))).toEqual(['malaysian-trash.json']);
+    const n = 'yolo11s-100ep-1';
+    expect(runs.outputTarget(n, `${n}.json`)).toEqual([path.join(dir, 'baseline', 'experiments', `${n}.json`), path.join(dir, 'data', 'models', n, `${n}.json`)]);
+    expect(runs.outputTarget(n, 'label_check/label_check.csv')[0]).toBe(path.join(dir, 'data', 'label_check', 'label_check.csv'));
+    expect(runs.outputTarget(n, '../../evil.json')).toEqual([]);
+    expect(runs.outputTarget(n, 'other-run.json')).toEqual([]);
+    expect(runs.readRuns()).toEqual([]);
+  });
+});
+
+describe('preprocessing figure geometry', () => {
+  const box = { x1: 0.2, y1: 0.3, x2: 0.4, y2: 0.7 };
+  it('keeps the centre square of a portrait and a landscape photo', () => {
+    const p = centreSquare(300, 400);
+    expect(p.x1).toBe(0); expect(p.x2).toBe(1);
+    expect(p.y1).toBeCloseTo(0.125); expect(p.y2).toBeCloseTo(0.875);
+    const l = centreSquare(400, 300);
+    expect(l.x1).toBeCloseTo(0.125); expect(l.y1).toBe(0);
+  });
+  it('moves a box onto the centre square', () => {
+    const frame = centreSquare(300, 400);
+    const b = relativeToFrame({ x1: 0, y1: 0.125, x2: 1, y2: 0.875 }, frame);
+    expect(b).toEqual({ x1: 0, y1: 0, x2: 1, y2: 1 });
+  });
+  it('clips boxes and drops those that mostly leave the picture', () => {
+    expect(clipBox({ x1: -0.1, y1: 0.2, x2: 0.3, y2: 0.6 })).toEqual({ x1: 0, y1: 0.2, x2: 0.3, y2: 0.6 });
+    expect(clipBox({ x1: -0.8, y1: 0.2, x2: 0.1, y2: 0.6 })).toBeNull();
+  });
+  it('flips a box left to right', () => {
+    expect(flipBox(box)).toEqual({ x1: 0.6, y1: 0.3, x2: 0.8, y2: 0.7 });
+    const twice = flipBox(flipBox(box));
+    expect(twice.x1).toBeCloseTo(box.x1); expect(twice.x2).toBeCloseTo(box.x2);
+  });
+  it('letterboxes a wide photo into a square with grey bars top and bottom', () => {
+    const lb = letterbox(400, 200, 384);
+    expect([lb.width, lb.height, lb.left, lb.top]).toEqual([384, 192, 0, 96]);
+    expect(lb.move({ x1: 0, y1: 0, x2: 1, y2: 1 })).toEqual({ x1: 0, y1: 0.25, x2: 1, y2: 0.75 });
+  });
+  it('rotates a box about the centre: 0 degrees changes nothing, 90 degrees swaps width and height', () => {
+    const same = rotateBox(box, 0, 384, 384)!;
+    expect(same.x1).toBeCloseTo(0.2); expect(same.y2).toBeCloseTo(0.7);
+    const r = rotateBox({ x1: 0.4, y1: 0.45, x2: 0.6, y2: 0.55 }, 90, 384, 384)!;
+    expect(r.x2 - r.x1).toBeCloseTo(0.1); expect(r.y2 - r.y1).toBeCloseTo(0.2);
+    // A tilted item gets a looser (larger) upright box.
+    const t = rotateBox({ x1: 0.4, y1: 0.45, x2: 0.6, y2: 0.55 }, 15, 384, 384)!;
+    expect((t.x2 - t.x1) * (t.y2 - t.y1)).toBeGreaterThan(0.2 * 0.1);
+    expect(rotatedSize(384, 384, 90)).toEqual({ width: 384, height: 384 });
+  });
+  it('zooms in on the centre and drops boxes that leave', () => {
+    const z = zoomBox({ x1: 0.4, y1: 0.4, x2: 0.6, y2: 0.6 }, 2)!;
+    expect(z.x1).toBeCloseTo(0.3); expect(z.x2).toBeCloseTo(0.7);
+    expect(zoomBox({ x1: 0, y1: 0, x2: 0.1, y2: 0.1 }, 2)).toBeNull();
+  });
+  it('places a box on its tile of the 2 x 2 mosaic', () => {
+    expect(mosaicBox({ x1: 0, y1: 0, x2: 1, y2: 1 }, 1, 0)).toEqual({ x1: 0.5, y1: 0, x2: 1, y2: 0.5 });
+    expect(mosaicBox({ x1: 0, y1: 0, x2: 1, y2: 1 }, 0, 1)).toEqual({ x1: 0, y1: 0.5, x2: 0.5, y2: 1 });
+  });
+  it('shows the crop step only for datasets prepared with a centre crop', () => {
+    expect(stepsFor('centre-crop').map((s) => s.id)).toContain('crop');
+    expect(stepsFor('as-is').map((s) => s.id)).not.toContain('crop');
+    expect(stepsFor(undefined).filter((s) => s.group === 'app')).toHaveLength(3);
+  });
+});
+
+describe('pipelines', () => {
+  it('has built-in pipelines; standard equals the Ultralytics defaults and real-scenes changes some', () => {
+    const [standard, real] = BUILTIN_PIPELINES;
+    expect(standard.augment).toEqual(DEFAULT_AUGMENT);
+    expect(describeChanges(standard)).toBe('Ultralytics defaults');
+    expect(describeChanges(real)).toContain('degrees 15');
+    expect(describeChanges(real)).toContain('malaysian-trash photos x3');
+  });
+  it('checks augmentation values: known names, numbers inside the documented range, whole numbers where needed', () => {
+    expect(checkAugment({ degrees: 20 }).degrees).toBe(20);
+    expect(checkAugment({}).mosaic).toBe(1);
+    expect(() => checkAugment({ perspective: 0.01 })).toThrow(/between 0 and 0.001/);
+    expect(() => checkAugment({ bgr: 1 })).toThrow(/Unknown/);
+    expect(() => checkAugment({ close_mosaic: 2.5 })).toThrow(/whole number/);
+    expect(() => checkAugment({ degrees: 'x' })).toThrow(/number/);
+    expect(() => checkAugment([])).toThrow(/object/);
+  });
+  it('checks repeat settings and leaves out "once"', () => {
+    expect(checkRepeat({ 'malaysian-trash': 3, 'garbage-classification-subset': 1 })).toEqual({ 'malaysian-trash': 3 });
+    expect(() => checkRepeat({ 'malaysian-trash': 9 })).toThrow(/1 to 5/);
+    expect(() => checkRepeat({ 'Bad Id': 2 })).toThrow(/Bad dataset id/);
+  });
+  it('makes ids from names and round-trips a saved pipeline file', () => {
+    expect(slugify('  My mix #1! ')).toBe('my-mix-1');
+    expect(slugify('!!!')).toBe('');
+    const saved = { format: 1 as const, id: 'my-mix', name: 'My mix', about: '', augment: checkAugment({ degrees: 10 }), repeat: { 'malaysian-trash': 2 } };
+    const back = parsePipeline(serializePipeline(saved), 'ml/pipelines/my-mix.json');
+    expect(back).toEqual(saved);
+    expect(() => parsePipeline('{', 'f.json')).toThrow(/not valid JSON/);
+    expect(() => parsePipeline(JSON.stringify({ ...saved, id: 'Not Ok' }), 'f.json')).toThrow(/lowercase/);
+    expect(() => parsePipeline(JSON.stringify({ ...saved, augment: { degrees: 999 } }), 'f.json')).toThrow(/f.json: degrees must be between/);
+  });
+  it('knows which augmentations are on and lists only those as steps', () => {
+    const colour = AUGMENTATIONS.find((x) => x.id === 'colour')!;
+    expect(isOn(colour, DEFAULT_AUGMENT)).toBe(true);
+    expect(isOn(colour, { ...DEFAULT_AUGMENT, hsv_h: 0, hsv_s: 0, hsv_v: 0 })).toBe(false);
+    const ids = (a: Record<string, number>) => stepsFor('centre-crop', a).filter((x) => x.group === 'augment').map((x) => x.id);
+    expect(ids(DEFAULT_AUGMENT)).toEqual(['aug-flip', 'aug-colour', 'aug-zoom', 'aug-shift', 'aug-mosaic']);
+    expect(ids({ ...DEFAULT_AUGMENT, degrees: 15, mosaic: 0, fliplr: 0 })).toEqual(['aug-colour', 'aug-rotate', 'aug-zoom', 'aug-shift']);
+  });
+});
+
+describe('preprocessing geometry for shear, tilt, shift and vertical flip', () => {
+  const box = { x1: 0.4, y1: 0.4, x2: 0.6, y2: 0.6 };
+  it('flips upside-down', () => {
+    expect(flipBoxVertical({ x1: 0.1, y1: 0.2, x2: 0.3, y2: 0.5 })).toEqual({ x1: 0.1, y1: 0.5, x2: 0.3, y2: 0.8 });
+  });
+  it('shears: no change at 0 degrees; a sheared box gets wider', () => {
+    const none = shearBox(box, 0, 384, 384)!;
+    expect(none.x1).toBeCloseTo(0.4); expect(none.x2).toBeCloseTo(0.6);
+    const s = shearBox(box, 10, 384, 384)!;
+    expect(s.x2 - s.x1).toBeGreaterThan(0.2);
+  });
+  it('tilts: no change at 0; the warp and its inverse agree', () => {
+    const none = perspectiveBox(box, 0, 0, 384, 384)!;
+    expect(none.x1).toBeCloseTo(0.4);
+    const [fx, fy] = perspectivePoint(50, -30, 0.0005, 0.0005);
+    const [bx, by] = perspectiveSource(fx, fy, 0.0005, 0.0005);
+    expect(bx).toBeCloseTo(50, 5); expect(by).toBeCloseTo(-30, 5);
+  });
+  it('shifts and drops boxes that leave', () => {
+    expect(shiftBox(box, 0.1)).toEqual({ x1: 0.5, y1: 0.5, x2: 0.7, y2: 0.7 });
+    expect(shiftBox({ x1: 0.9, y1: 0.9, x2: 1, y2: 1 }, 0.5)).toBeNull();
+  });
+});
+
+describe('lab steps', () => {
+  it('is five numbered steps in order: datasets, label, preprocess, train, results', () => {
+    expect(STEPS.map((s) => [s.n, s.href])).toEqual([[1, '/'], [2, '/label'], [3, '/preprocess'], [4, '/train'], [5, '/results']]);
+  });
+  it('finds the step of a page, and none for other paths', () => {
+    expect(stepFor('/')?.n).toBe(1);
+    expect(stepFor('/label')?.n).toBe(2);
+    expect(stepFor('/preprocess')?.n).toBe(3);
+    expect(stepFor('/train')?.n).toBe(4);
+    expect(stepFor('/results')?.n).toBe(5);
+    expect(stepFor('/label/check')?.n).toBe(2);
+    expect(stepFor('/nowhere')).toBeNull();
+  });
+});

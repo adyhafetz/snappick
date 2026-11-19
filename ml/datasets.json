@@ -1,0 +1,227 @@
+{
+  "format": 1,
+  "datasets": [
+    {
+      "id": "garbage-classification-subset",
+      "name": "Garbage Classification (balanced sample)",
+      "about": "Clean photos with one item each: a balanced sample of about 2,300 of the original 8,160 photos.",
+      "source": {
+        "type": "kaggle",
+        "dataset": "adyhafetz/snappick-garbage-subset"
+      },
+      "labels": "yolo",
+      "classIds": [
+        "metal",
+        "general_waste",
+        "glass",
+        "paper",
+        "paper",
+        "plastic",
+        "food_waste"
+      ],
+      "listed": {
+        "photos": 2330,
+        "boxes": {
+          "plastic": 538,
+          "glass": 563,
+          "metal": 1117,
+          "paper": 523,
+          "food_waste": 792,
+          "general_waste": 915
+        }
+      },
+      "prepare": "as-is",
+      "test": {
+        "random": 0.2,
+        "seed": 42
+      },
+      "credit": "sumn2u/garbage-classification-v2-bbox-384 on Kaggle (licence: see the dataset page)"
+    },
+    {
+      "id": "malaysian-trash",
+      "name": "Malaysian Trash",
+      "about": "Busy street and table scenes from Malaysia: the main mixed-scene source. Paper and cardboard are one label; mixed-material items count as general waste.",
+      "source": {
+        "type": "huggingface",
+        "repo": "larmkaixian/malaysia-trash-annotation",
+        "revision": "65bdc20f325f03c0878d3122aaf3aef6ba1d5c87",
+        "annotationFiles": [
+          "train/_annotations.coco.json",
+          "valid/_annotations.coco.json",
+          "test/_annotations.coco.json"
+        ]
+      },
+      "labels": "coco",
+      "classMap": {
+        "m-metal": "metal",
+        "m-glass": "glass",
+        "m-plastic-rigid": "plastic",
+        "m-plastic-film": "plastic",
+        "s-ikat-tepi": "plastic",
+        "s-organic": "food_waste",
+        "s-litter": "general_waste",
+        "m-paper": "paper",
+        "m-composite": "general_waste"
+      },
+      "skipPhotosWith": [
+        "s-e-waste",
+        "s-hazardous",
+        "s-textile",
+        "s-other",
+        "s-cigarette-butt"
+      ],
+      "sidewaysPhotos": "turn-clockwise",
+      "prepare": "centre-crop",
+      "test": {
+        "folders": [
+          "valid"
+        ]
+      },
+      "credit": "Larm, K. X. & Lawi, A. (2026). Malaysian Trash Annotation (MTA), Build 20260418. doi:10.5281/zenodo.17862878. CC BY 4.0"
+    },
+    {
+      "id": "real-world-waste",
+      "name": "Real-World Waste (5 classes)",
+      "about": "Real photos taken on a campus, one item each: the only source with a good amount of metal and paper.",
+      "source": {
+        "type": "kaggle",
+        "dataset": "adyhafetz/snappick-real-world-waste"
+      },
+      "labels": "yolo",
+      "classIds": [
+        "glass",
+        "metal",
+        "food_waste",
+        "paper",
+        "plastic"
+      ],
+      "listed": {
+        "photos": 1599,
+        "boxes": {
+          "plastic": 366,
+          "glass": 330,
+          "metal": 492,
+          "paper": 368,
+          "food_waste": 360,
+          "general_waste": 0
+        }
+      },
+      "prepare": "as-is",
+      "test": {
+        "random": 0.2,
+        "seed": 42
+      },
+      "credit": "Tuhana Sinan et al., Real-World Garbage-Waste Classification (5 classes), Roboflow Universe recycle-yyyqk/my-first-project-sktde v2. CC BY 4.0"
+    },
+    {
+      "id": "household-waste",
+      "name": "Household Waste (piles)",
+      "about": "Dense piles with every item boxed: egg shells, bottles, bags, cutlery. Photos with the ambiguous \"cup\" class are left out.",
+      "source": {
+        "type": "kaggle",
+        "dataset": "adyhafetz/snappick-household-waste"
+      },
+      "labels": "yolo",
+      "classIds": [
+        "food_waste",
+        "glass",
+        null,
+        "plastic",
+        "plastic",
+        "plastic",
+        "plastic",
+        "plastic",
+        "plastic"
+      ],
+      "listed": {
+        "photos": 221,
+        "boxes": {
+          "plastic": 900,
+          "glass": 189,
+          "metal": 0,
+          "paper": 0,
+          "food_waste": 376,
+          "general_waste": 0
+        }
+      },
+      "prepare": "as-is",
+      "test": {
+        "random": 0.2,
+        "seed": 42
+      },
+      "credit": "Roboflow Universe training-model-zgfsy/household-waste-mhpzv v1. CC BY 4.0"
+    },
+    {
+      "id": "mrs-waste",
+      "name": "MRS Waste (phone photos)",
+      "about": "Varied lighting and backgrounds; centre-cropped like the app. Hazards and electronics are left out.",
+      "source": {
+        "type": "kaggle",
+        "dataset": "adyhafetz/snappick-mrs-waste"
+      },
+      "labels": "yolo",
+      "classIds": [
+        null,
+        "food_waste",
+        "glass",
+        "general_waste",
+        null,
+        "general_waste",
+        "general_waste",
+        "plastic",
+        "general_waste",
+        "paper"
+      ],
+      "listed": {
+        "photos": 1460,
+        "boxes": {
+          "plastic": 604,
+          "glass": 360,
+          "metal": 0,
+          "paper": 300,
+          "food_waste": 356,
+          "general_waste": 402
+        }
+      },
+      "prepare": "as-is",
+      "test": {
+        "random": 0.2,
+        "seed": 42
+      },
+      "credit": "Ren, Li & Gao (2024), MRS-YOLO dataset, ModelScope YizheDev/trash_detection. Apache-2.0"
+    },
+    {
+      "id": "bower-waste",
+      "name": "Bower Waste (phone photos)",
+      "about": "Close-up phone photos of household packaging, mostly one or two items: soft and hard plastic, cardboard, metal, glass. Photos with hazardous, electronic or composite items are left out.",
+      "source": {
+        "type": "kaggle",
+        "dataset": "adyhafetz/snappick-bower-waste"
+      },
+      "labels": "yolo",
+      "classIds": [
+        "plastic",
+        "glass",
+        "metal",
+        "paper"
+      ],
+      "listed": {
+        "photos": 1397,
+        "boxes": {
+          "plastic": 985,
+          "glass": 180,
+          "metal": 191,
+          "paper": 545,
+          "food_waste": 0,
+          "general_waste": 0
+        }
+      },
+      "prepare": "as-is",
+      "test": {
+        "random": 0.2,
+        "seed": 42
+      },
+      "credit": "Hugging Face BowerApp/bower-waste-annotations (Bower, Sugi Group AB). MIT"
+    }
+  ]
+}

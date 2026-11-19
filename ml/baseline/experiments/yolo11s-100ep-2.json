@@ -1,0 +1,136 @@
+{
+  "format": 2,
+  "experiment": "yolo11s-100ep-2",
+  "architecture": "yolo11s",
+  "imgsz": 384,
+  "batch": 16,
+  "epochs_max": 100,
+  "patience": 20,
+  "epochs_run": 100,
+  "stopped_early": false,
+  "training_hours": 1.72,
+  "trained_at": "2026-11-15T01:56:47+00:00",
+  "ultralytics": "8.4.212",
+  "datasets": [
+    {
+      "id": "garbage-classification",
+      "name": "Garbage Classification"
+    },
+    {
+      "id": "malaysian-trash",
+      "name": "Malaysian Trash"
+    }
+  ],
+  "map50": 0.8382234175504486,
+  "map50_95": 0.6479026847018731,
+  "map50_by_dataset": {
+    "garbage-classification": 0.8626358092614616,
+    "malaysian-trash": 0.7192303110725096
+  },
+  "per_class_map50": {
+    "metal": 0.9070005452201977,
+    "trash": 0.7178564151065319,
+    "glass": 0.9365687181221567,
+    "paper": 0.8210402049411618,
+    "cardboard": 0.9377831437488515,
+    "plastic": 0.8600638215688471,
+    "biological": 0.6872510741453941
+  },
+  "per_class_map50_by_dataset": {
+    "garbage-classification": {
+      "metal": 0.9058624574103729,
+      "trash": 0.8145587768308702,
+      "glass": 0.9379616240010629,
+      "paper": 0.8278620510142081,
+      "cardboard": 0.9463071157960956,
+      "plastic": 0.8845285624985679,
+      "biological": 0.7213700772790526
+    },
+    "malaysian-trash": {
+      "metal": 0.9416666666666667,
+      "trash": 0.5571573138230221,
+      "glass": 0.8571153846153846,
+      "paper": 0.6361836778885959,
+      "cardboard": 0.807094271946937,
+      "plastic": 0.8094536693508931,
+      "biological": 0.42594119321606694
+    }
+  },
+  "test_photos": {
+    "all": 1860,
+    "garbage-classification": 1617,
+    "malaysian-trash": 243
+  },
+  "test_set_fingerprint": "0ab278eb2d1720ad",
+  "seed": 42,
+  "train_photos": {
+    "garbage-classification": 6495,
+    "malaysian-trash": 965
+  },
+  "train_boxes": {
+    "metal": 1418,
+    "trash": 1399,
+    "glass": 2403,
+    "paper": 1983,
+    "cardboard": 1695,
+    "plastic": 3270,
+    "biological": 1433
+  },
+  "test_boxes": {
+    "metal": 357,
+    "trash": 300,
+    "glass": 591,
+    "paper": 482,
+    "cardboard": 408,
+    "plastic": 753,
+    "biological": 352
+  },
+  "decisions": {
+    "garbage-classification": {
+      "photos": 136,
+      "boxes": 802
+    },
+    "malaysian-trash": {
+      "photos": 66,
+      "boxes": 1046
+    }
+  },
+  "outcomes": {
+    "garbage-classification": {
+      "used": 8112,
+      "skipped by you": 50
+    },
+    "malaysian-trash": {
+      "used": 1146,
+      "contains s-cigarette-butt": 111,
+      "contains s-textile": 32,
+      "contains s-e-waste": 9,
+      "no usable item": 15,
+      "skipped by you": 28,
+      "used (turned to match its labels)": 62,
+      "contains s-other": 121,
+      "contains s-hazardous": 8
+    }
+  },
+  "label_check_flags": {
+    "wrong class?": 120,
+    "missing box?": 249,
+    "box not found": 971
+  },
+  "tflite": {
+    "size_bytes": 37895851,
+    "sha256": "c2e71748c82194b888a8203381a8c7198862a1f26376014cfb61e001a9c01d58",
+    "input": [
+      1,
+      3,
+      384,
+      384
+    ],
+    "output": [
+      1,
+      11,
+      3024
+    ],
+    "matches_app_contract": true
+  }
+}
