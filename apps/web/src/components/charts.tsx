@@ -4,7 +4,9 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 
 export function MonthlyChart({ data }: { data: { label: string; completed: number | null }[] }) {
   if (data.length === 0) return <Empty />;
+  const inProgress = data.some((d) => d.label.includes('(so far)'));
   return (
+    <>
     <div className="h-64 w-full" role="img" aria-label={`Completed pickups per month: ${data.map((d) => `${d.label} ${d.completed ?? 'not enough data'}`).join(', ')}`}>
       <ResponsiveContainer>
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
@@ -15,7 +17,8 @@ export function MonthlyChart({ data }: { data: { label: string; completed: numbe
             </linearGradient>
           </defs>
           <CartesianGrid stroke="#d9e2dc" strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="label" tick={{ fill: '#5b7072', fontSize: 12 }} tickLine={false} axisLine={false} />
+          {/* Show every month: the automatic spacing hid some labels (October vanished). The year is dropped to keep them short. */}
+          <XAxis dataKey="label" interval={data.length <= 12 ? 0 : 'preserveStartEnd'} tickFormatter={(v: string) => v.replace(/ 20\d\d/, '').replace(' (so far)', '*')} tick={{ fill: '#5b7072', fontSize: 12 }} tickLine={false} axisLine={false} />
           <YAxis tick={{ fill: '#5b7072', fontSize: 12 }} tickLine={false} axisLine={false} allowDecimals={false} />
           <Tooltip
             formatter={(v: number | string) => [v, 'Completed']}
@@ -25,6 +28,8 @@ export function MonthlyChart({ data }: { data: { label: string; completed: numbe
         </AreaChart>
       </ResponsiveContainer>
     </div>
+    {inProgress && <p className="mt-1 text-xs text-ink/60">* This month is still in progress.</p>}
+    </>
   );
 }
 

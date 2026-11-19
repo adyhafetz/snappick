@@ -24,10 +24,13 @@ function LoginForm() {
     }
   }, [searchParams]);
 
-  if (!loading && user && isAdmin) {
-    router.replace('/');
-    return null;
-  }
+  const signedInAdmin = !loading && !!user && isAdmin;
+  // Navigating belongs in an effect: calling router.replace while rendering makes React warn and can loop.
+  useEffect(() => {
+    if (signedInAdmin) router.replace('/');
+  }, [signedInAdmin, router]);
+
+  if (signedInAdmin) return null;
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();

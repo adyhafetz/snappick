@@ -33,6 +33,10 @@ const WASTE_CLASSES = [
   { id: 'general_waste', label: 'General waste', icon: Trash2 },
 ];
 
+/** The name people read for a stored class: "food_waste" shows as "Food waste". */
+const classLabel = (id: string | null | undefined): string =>
+  WASTE_CLASSES.find((c) => c.id === (id ?? '').toLowerCase())?.label ?? (id ?? '').replace(/_/g, ' ');
+
 interface PendingReviewItem {
   id: string;
   scan_id: string;
@@ -352,7 +356,7 @@ export default function DatasetRetrainingPage() {
       setNotice(
         isRemoval && !restoreClass
           ? 'Removal kept. The item will not be used for training.'
-          : `Label verified as '${restoreClass}'. Added to the photos ready for training.`
+          : `Label verified as '${classLabel(restoreClass)}'. Added to the photos ready for training.`
       );
       await loadData();
     } catch (err: unknown) {
@@ -564,10 +568,10 @@ export default function DatasetRetrainingPage() {
                   </div>
                   <div className="flex-1 min-w-0 flex flex-col justify-center gap-1">
                     <span className="text-xs font-medium text-muted-foreground line-through capitalize">
-                      {item.original_model_label || 'Unknown'}
+                      {classLabel(item.original_model_label) || 'Unknown'}
                     </span>
                     <span className="text-lg font-black text-[#183e48] tracking-tight capitalize">
-                      {item.corrected_app_class || 'Removed'}
+                      {item.corrected_app_class ? classLabel(item.corrected_app_class) : 'Removed'}
                     </span>
                     <span className="text-[11px] font-medium text-muted-foreground">
                       {new Date(item.created_at).toLocaleDateString([], {
@@ -618,7 +622,7 @@ export default function DatasetRetrainingPage() {
                     <Check size={14} />
                     {item.feedback_type === 'remove'
                       ? item.selected_class
-                        ? `Restore as ${item.selected_class}`
+                        ? `Restore as ${classLabel(item.selected_class)}`
                         : 'Keep removed'
                       : 'Confirm'}
                   </Button>
@@ -651,7 +655,7 @@ export default function DatasetRetrainingPage() {
                       {sample.image_path?.split('/').pop() || sample.id.slice(0, 8)}
                     </div>
                     <div className="text-xs font-medium text-muted-foreground mt-0.5 capitalize truncate">
-                      {[...new Set(sample.labels)].join(', ')}
+                      {[...new Set(sample.labels)].map(classLabel).join(', ')}
                     </div>
                   </div>
                 </div>

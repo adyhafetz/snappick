@@ -27,7 +27,7 @@ const MALAY_ASK = { ...MALAY, classMap: ASK_MAP, ask: { 'm-paper': { question: '
 
 describe('dataset list (ml/datasets.json)', () => {
   it('reads the real file', () => {
-    expect(REGISTRY.map((d) => d.id)).toEqual(['garbage-classification-subset', 'malaysian-trash', 'real-world-waste', 'household-waste', 'mrs-waste']);
+    expect(REGISTRY.map((d) => d.id)).toEqual(['garbage-classification-subset', 'malaysian-trash', 'real-world-waste', 'household-waste', 'mrs-waste', 'bower-waste']);
     expect(MALAY.ask).toBeUndefined();
     expect(MALAY.classMap).toMatchObject({ 'm-paper': 'paper', 'm-composite': 'general_waste' });
   });

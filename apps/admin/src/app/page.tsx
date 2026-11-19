@@ -198,12 +198,14 @@ export default function AdminHomePage() {
                   </div>
                   <div className="min-w-0">
                     <div className="text-sm font-black text-[#183e48] tracking-tight truncate">
-                      {scan.image_path?.split('/').pop() || scan.id.slice(0, 8)}
+                      Scan {scan.id.slice(0, 8)}
                     </div>
                     <div className="text-xs font-medium text-muted-foreground mt-0.5">
-                      {new Date(scan.created_at).toLocaleDateString([], {
+                      {new Date(scan.created_at).toLocaleString([], {
                         month: 'short',
                         day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
                       })}
                     </div>
                   </div>
