@@ -169,7 +169,7 @@ BEGIN
   ) VALUES
     -- Scan 1 detections
     (s_a_1, 'plastic', 'plastic', 0.94, 'detector', 0.12, 0.15, 0.45, 0.65, 'clean_dry', 'eligible', 1, now() - interval '2 hours'),
-    (s_a_1, 'cardboard', 'cardboard', 0.88, 'detector', 0.50, 0.20, 0.88, 0.70, 'clean_dry', 'eligible', 1, now() - interval '2 hours'),
+    (s_a_1, 'paper', 'paper', 0.88, 'detector', 0.50, 0.20, 0.88, 0.70, 'clean_dry', 'eligible', 1, now() - interval '2 hours'),
     (s_a_1, 'paper', 'paper', 0.85, 'detector', 0.20, 0.70, 0.60, 0.90, 'clean_dry', 'eligible', 1, now() - interval '2 hours'),
     -- Scan 2 detections
     (s_a_2, 'metal', 'metal', 0.91, 'detector', 0.10, 0.15, 0.48, 0.58, 'clean_dry', 'eligible', 1, now() - interval '1 day'),
@@ -177,7 +177,7 @@ BEGIN
     -- Scan 3 detections
     (s_a_3, 'plastic', 'plastic', 0.96, 'detector', 0.15, 0.10, 0.50, 0.55, 'clean_dry', 'eligible', 1, now() - interval '3 days'),
     (s_a_3, 'paper', 'paper', 0.89, 'detector', 0.55, 0.12, 0.90, 0.60, 'clean_dry', 'eligible', 1, now() - interval '3 days'),
-    (s_a_3, 'cardboard', 'cardboard', 0.82, 'detector', 0.25, 0.60, 0.75, 0.92, 'clean_dry', 'eligible', 1, now() - interval '3 days'),
+    (s_a_3, 'paper', 'paper', 0.82, 'detector', 0.25, 0.60, 0.75, 0.92, 'clean_dry', 'eligible', 1, now() - interval '3 days'),
     -- Scan 4 detections
     (s_a_4, 'metal', 'metal', 0.93, 'detector', 0.20, 0.25, 0.70, 0.75, 'clean_dry', 'eligible', 1, now() - interval '5 days');
 
@@ -196,7 +196,7 @@ BEGIN
   ) VALUES
     (s_b_1, 'plastic', 'plastic', 0.95, 'detector', 0.15, 0.20, 0.50, 0.65, 'clean_dry', 'eligible', 1, now() - interval '1 hour'),
     (s_b_1, 'metal', 'metal', 0.89, 'detector', 0.55, 0.22, 0.88, 0.68, 'clean_dry', 'eligible', 1, now() - interval '1 hour'),
-    (s_b_2, 'cardboard', 'cardboard', 0.92, 'detector', 0.18, 0.18, 0.75, 0.80, 'clean_dry', 'eligible', 1, now() - interval '1 day'),
+    (s_b_2, 'paper', 'paper', 0.92, 'detector', 0.18, 0.18, 0.75, 0.80, 'clean_dry', 'eligible', 1, now() - interval '1 day'),
     (s_b_3, 'glass', 'glass', 0.86, 'detector', 0.22, 0.25, 0.65, 0.72, 'clean_dry', 'eligible', 1, now() - interval '4 days');
 
   -- =========================================================================
@@ -209,7 +209,7 @@ BEGIN
     material_summary, pickup_window_start, pickup_window_end, approximate_location, created_at, updated_at
   ) VALUES (
     r_a_pending, user_a, null, 'pending', dist_kinta, rule_id, rule_ver,
-    '[{"class": "paper", "quantity": 5}, {"class": "cardboard", "quantity": 3}]'::jsonb,
+    '[{"class": "paper", "quantity": 8}]'::jsonb,
     now() - interval '1 hour', now() + interval '2 days',
     extensions.st_setsrid(extensions.st_makepoint(101.0901, 4.5975), 4326),
     now() - interval '1 hour', now() - interval '1 hour'
@@ -217,7 +217,7 @@ BEGIN
   INSERT INTO public.pickup_request_private_details (request_id, exact_location, unit_number, street, landmark, pickup_note)
   VALUES (r_a_pending, extensions.st_setsrid(extensions.st_makepoint(101.0901, 4.5975), 4326), '12A', 'Jalan Sultan Azlan Shah', 'Near Ipoh community hall', 'Recyclables bagged near front gate');
   INSERT INTO public.pickup_waste_items (request_id, app_class, requester_quantity, preparation_state)
-  VALUES (r_a_pending, 'paper', 5, 'clean_dry'), (r_a_pending, 'cardboard', 3, 'clean_dry');
+  VALUES (r_a_pending, 'paper', 8, 'clean_dry');
 
   -- A.2 Accepted (Active: Assigned to test_b)
   INSERT INTO public.pickup_requests_public (
@@ -241,7 +241,7 @@ BEGIN
     material_summary, pickup_window_start, pickup_window_end, approximate_location, claimed_at, created_at, updated_at
   ) VALUES (
     r_a_in_prog, user_a, user_b, 'in_progress', dist_manjung, rule_id, rule_ver,
-    '[{"class": "cardboard", "quantity": 6}, {"class": "glass", "quantity": 2}]'::jsonb,
+    '[{"class": "glass", "quantity": 2}, {"class": "paper", "quantity": 6}]'::jsonb,
     now() - interval '2 hours', now() + interval '2 days',
     extensions.st_setsrid(extensions.st_makepoint(100.6631, 4.2045), 4326),
     now() - interval '1 hour', now() - interval '3 hours', now() - interval '30 minutes'
@@ -249,7 +249,7 @@ BEGIN
   INSERT INTO public.pickup_request_private_details (request_id, exact_location, unit_number, street, landmark)
   VALUES (r_a_in_prog, extensions.st_setsrid(extensions.st_makepoint(100.6631, 4.2045), 4326), '15', 'Jalan Lumut, Seri Manjung', 'Near waterfront park');
   INSERT INTO public.pickup_waste_items (request_id, app_class, requester_quantity, preparation_state)
-  VALUES (r_a_in_prog, 'cardboard', 6, 'clean_dry'), (r_a_in_prog, 'glass', 2, 'clean_dry');
+  VALUES (r_a_in_prog, 'paper', 6, 'clean_dry'), (r_a_in_prog, 'glass', 2, 'clean_dry');
 
   -- A.4 Awaiting Confirmation (Active: Collector test_b submitted proof photo)
   INSERT INTO public.pickup_requests_public (
@@ -315,7 +315,7 @@ BEGIN
     material_summary, pickup_window_start, pickup_window_end, approximate_location, created_at, updated_at
   ) VALUES (
     r_a_cancelled, user_a, null, 'cancelled', dist_hilir, rule_id, rule_ver,
-    '[{"class": "trash", "quantity": 2}]'::jsonb,
+    '[{"class": "general_waste", "quantity": 2}]'::jsonb,
     now() - interval '2 days', now() - interval '1 day',
     extensions.st_setsrid(extensions.st_makepoint(101.0217, 4.0259), 4326),
     now() - interval '2 days', now() - interval '1 day'
@@ -323,7 +323,7 @@ BEGIN
   INSERT INTO public.pickup_request_private_details (request_id, exact_location, unit_number, street, landmark)
   VALUES (r_a_cancelled, extensions.st_setsrid(extensions.st_makepoint(101.0217, 4.0259), 4326), '9', 'Jalan Ah Cheong, Teluk Intan', 'Leaning tower vicinity');
   INSERT INTO public.pickup_waste_items (request_id, app_class, requester_quantity, preparation_state)
-  VALUES (r_a_cancelled, 'trash', 2, 'clean_dry');
+  VALUES (r_a_cancelled, 'general_waste', 2, 'clean_dry');
 
   -- =========================================================================
   -- GROUP B: test_a is Collector ('Claimed Tasks' tab, requested by test_b)
@@ -335,7 +335,7 @@ BEGIN
     material_summary, pickup_window_start, pickup_window_end, approximate_location, claimed_at, created_at, updated_at
   ) VALUES (
     r_b_accepted, user_b, user_a, 'accepted', dist_kinta, rule_id, rule_ver,
-    '[{"class": "metal", "quantity": 3}, {"class": "cardboard", "quantity": 7}]'::jsonb,
+    '[{"class": "metal", "quantity": 3}, {"class": "paper", "quantity": 7}]'::jsonb,
     now() - interval '30 minutes', now() + interval '2 days',
     extensions.st_setsrid(extensions.st_makepoint(101.1180, 4.6120), 4326),
     now() - interval '30 minutes', now() - interval '2 hours', now() - interval '30 minutes'
@@ -343,7 +343,7 @@ BEGIN
   INSERT INTO public.pickup_request_private_details (request_id, exact_location, unit_number, street, landmark)
   VALUES (r_b_accepted, extensions.st_setsrid(extensions.st_makepoint(101.1180, 4.6120), 4326), '3', 'Jalan Medan Ipoh 6', 'Behind shopping centre');
   INSERT INTO public.pickup_waste_items (request_id, app_class, requester_quantity, preparation_state)
-  VALUES (r_b_accepted, 'metal', 3, 'clean_dry'), (r_b_accepted, 'cardboard', 7, 'clean_dry');
+  VALUES (r_b_accepted, 'metal', 3, 'clean_dry'), (r_b_accepted, 'paper', 7, 'clean_dry');
 
   -- B.2 In Progress (test_a currently on the route)
   INSERT INTO public.pickup_requests_public (
@@ -367,7 +367,7 @@ BEGIN
     material_summary, pickup_window_start, pickup_window_end, approximate_location, claimed_at, created_at, updated_at
   ) VALUES (
     r_b_review, user_b, user_a, 'awaiting_confirmation', dist_manjung, rule_id, rule_ver,
-    '[{"class": "glass", "quantity": 4}, {"class": "cardboard", "quantity": 5}]'::jsonb,
+    '[{"class": "glass", "quantity": 4}, {"class": "paper", "quantity": 5}]'::jsonb,
     now() - interval '2 hours', now() + interval '2 days',
     extensions.st_setsrid(extensions.st_makepoint(100.6900, 4.2150), 4326),
     now() - interval '2 hours', now() - interval '4 hours', now() - interval '10 minutes'
@@ -375,7 +375,7 @@ BEGIN
   INSERT INTO public.pickup_request_private_details (request_id, exact_location, unit_number, street, landmark)
   VALUES (r_b_review, extensions.st_setsrid(extensions.st_makepoint(100.6900, 4.2150), 4326), '22', 'Jalan Teluk Muroh, Sitiawan', 'Near roundabout');
   INSERT INTO public.pickup_waste_items (request_id, app_class, requester_quantity, preparation_state)
-  VALUES (r_b_review, 'glass', 4, 'clean_dry'), (r_b_review, 'cardboard', 5, 'clean_dry');
+  VALUES (r_b_review, 'glass', 4, 'clean_dry'), (r_b_review, 'paper', 5, 'clean_dry');
   INSERT INTO public.pickup_proofs (request_id, uploaded_by, storage_path, captured_at)
   VALUES (r_b_review, user_a, sample_proof_path, now() - interval '10 minutes');
 
@@ -445,7 +445,7 @@ BEGIN
     material_summary, pickup_window_start, pickup_window_end, approximate_location, created_at, updated_at
   ) VALUES (
     m_open_2, user_b, null, 'pending', dist_kk, rule_id, rule_ver,
-    '[{"class": "cardboard", "quantity": 8}]'::jsonb,
+    '[{"class": "paper", "quantity": 8}]'::jsonb,
     now() + interval '2 hours', now() + interval '2 days',
     extensions.st_setsrid(extensions.st_makepoint(101.0722, 4.8188), 4326),
     now() - interval '1 hour', now() - interval '1 hour'
@@ -453,7 +453,7 @@ BEGIN
   INSERT INTO public.pickup_request_private_details (request_id, exact_location, unit_number, street, landmark)
   VALUES (m_open_2, extensions.st_setsrid(extensions.st_makepoint(101.0722, 4.8188), 4326), '55', 'Jalan Besar, Sungai Siput', 'Near wet market');
   INSERT INTO public.pickup_waste_items (request_id, app_class, requester_quantity, preparation_state)
-  VALUES (m_open_2, 'cardboard', 8, 'clean_dry');
+  VALUES (m_open_2, 'paper', 8, 'clean_dry');
 
   -- C.3 Open Listing in Hulu Perak / Gerik
   INSERT INTO public.pickup_requests_public (

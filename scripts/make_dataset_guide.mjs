@@ -50,7 +50,7 @@ How to collect and label your own photos for the waste detector. The goal is a s
 
 | Photo type | Photos | Labelled items |
 |---|---|---|
-| Single item: plastic 36, paper 30, cardboard 30, metal 36, glass 36, trash 30, biological 24 | ${count('single')} | ${boxesOf('single')} |
+| Single item: plastic 36, paper and cardboard 60, metal 36, glass 36, general waste 30, food waste 24 | ${count('single')} | ${boxesOf('single')} |
 | Mixed: 2 to 4 items on a table or the floor | ${count('mixed')} | ${boxesOf('mixed')} |
 | Pile: 5 to 7 items in a bag, bin or on the floor | ${count('pile')} | ${boxesOf('pile')} |
 | Empty: no waste in the picture | ${count('none')} | 0 |
@@ -90,10 +90,10 @@ Use the phone you normally use for SnapPick, portrait orientation, normal camera
 
 - Single item: \`plastic_o01_s1_table-top-near.jpg\`, \`plastic_o01_s2_table-side-far.jpg\`, \`plastic_o01_s3_table-45-near.jpg\`. \`o01\` is one physical object; \`s1\` to \`s3\` are its three shots.
 - Mixed: \`mixed_m001_table-45-near_plastic-metal.jpg\` (the materials in the picture are at the end).
-- Pile: \`pile_p001_bin-top-near_plastic-metal-glass-paper-cardboard.jpg\`.
+- Pile: \`pile_p001_bin-top-near_plastic-metal-glass-paper.jpg\`.
 - Empty: \`none_n001_table-top-far.jpg\`.
 
-The class in the file name is used later by the automatic labelling step, so spell it exactly: \`plastic\`, \`paper\`, \`cardboard\`, \`metal\`, \`glass\`, \`trash\`, \`biological\`. Put all photos in \`ml/data/photos/raw/\`, and copy \`docs/dataset/shot_list.csv\` to \`ml/data/shot_list.csv\` to tick off your own copy (the \`done\` and \`notes\` columns).
+The class in the file name is used later by the automatic labelling step, so spell it exactly: \`plastic\`, \`paper\`, \`metal\`, \`glass\`, \`general_waste\`, \`food_waste\`. Put all photos in \`ml/data/photos/raw/\`, and copy \`docs/dataset/shot_list.csv\` to \`ml/data/shot_list.csv\` to tick off your own copy (the \`done\` and \`notes\` columns).
 
 ## 5. The shot rotation
 
@@ -113,11 +113,8 @@ Set and location follow the rotation above. Split is explained in section 8.
 ### Plastic (12 objects, 36 photos)
 ${classTable('plastic')}
 
-### Paper (10 objects, 30 photos)
+### Paper and cardboard (20 objects, 60 photos)
 ${classTable('paper')}
-
-### Cardboard (10 objects, 30 photos)
-${classTable('cardboard')}
 
 ### Metal (12 objects, 36 photos)
 ${classTable('metal')}
@@ -125,11 +122,11 @@ ${classTable('metal')}
 ### Glass (12 objects, 36 photos)
 ${classTable('glass')}
 
-### Trash: things that cannot be recycled (10 objects, 30 photos)
-${classTable('trash')}
+### General waste: things that cannot be recycled (10 objects, 30 photos)
+${classTable('general_waste')}
 
-### Biological: food scraps (8 objects, 24 photos)
-${classTable('biological')}
+### Food waste: food scraps (8 objects, 24 photos)
+${classTable('food_waste')}
 
 Where an item is not available, use a similar object of the same material and keep the same row (location, set and condition).
 
@@ -143,36 +140,36 @@ Where an item is not available, use a similar object of the same material and ke
 
 The split is by **object**, not by photo, so the three shots of one object never end up in different sets. The CSV already has the split for every photo.
 
-| | Plastic, metal, glass (12 objects) | Paper, cardboard, trash (10) | Biological (8) |
-|---|---|---|---|
-| Train | o01 to o08 | o01 to o07 | o01 to o06 |
-| Validation | o09, o10 | o08 | o07 |
-| Test | o11, o12 | o09, o10 | o08 |
+| | Plastic, metal, glass (12 objects) | Paper and cardboard (20) | General waste (10) | Food waste (8) |
+|---|---|---|---|---|
+| Train | o01 to o08 | o01 to o16 | o01 to o07 | o01 to o06 |
+| Validation | o09, o10 | o17, o18 | o08 | o07 |
+| Test | o11, o12 | o19, o20 | o09, o10 | o08 |
 
 Mixed and pile photos use only objects from their own split (mixed: m001 to m028 train, m029 to m034 validation, m035 to m040 test; pile: p001 to p014 train, p015 to p017 validation, p018 to p020 test). Empty photos: n001 to n021 train, n022 to n025 validation, n026 to n030 test. Never use test photos for training or augmentation, and never touch them while tuning.
 
 ## 9. Labelling
 
 1. **Tool:** Label Studio on your own computer (\`pip install label-studio\`) keeps the photos local. CVAT and Roboflow work too but upload the photos to their servers.
-2. **Labels:** create exactly these 7, in this order (the model's contract depends on it): \`metal, trash, glass, paper, cardboard, plastic, biological\`.
-3. **Boxes:** draw a tight box around each item and choose its label. Label by material, not by condition (a greasy pizza box is cardboard). Box an item if more than about half is visible; skip tiny or blurry ones. Empty photos get no boxes.
+2. **Labels:** create exactly these 6, in this order (the model's contract depends on it): \`plastic, glass, metal, paper, food_waste, general_waste\`.
+3. **Boxes:** draw a tight box around each item and choose its label. Label by material, not by condition (a greasy pizza box is still paper). Box an item if more than about half is visible; skip tiny or blurry ones. Empty photos get no boxes.
 4. **Faster:** for single-item photos the class is in the file name, so an AI detector (Grounding DINO or OWLv2) can draw only the box and take the label from the name. Mixed and pile photos need you to choose each material. Check every automatic box.
 5. **Export:** YOLO format, one \`.txt\` per photo (\`class x_center y_center width height\`, values 0 to 1, an empty file for empty photos).
-6. **Check:** every photo has a \`.txt\`; class numbers are only 0 to 6; the number of boxes in each photo matches \`expected_boxes\` in the CSV; draw the boxes on about 20 random photos and look at them; re-check about 10% of your labels a day later.
+6. **Check:** every photo has a \`.txt\`; class numbers are only 0 to 5; the number of boxes in each photo matches \`expected_boxes\` in the CSV; draw the boxes on about 20 random photos and look at them; re-check about 10% of your labels a day later.
 
 ## 10. Checklist
 
 - [ ] ${rows.length} photos named as in the CSV, none duplicated, all in \`ml/data/photos/raw/\`.
 - [ ] No faces, plates, addresses or personal text; no hazardous items.
 - [ ] Every row of your copy of the CSV is ticked \`done\`.
-- [ ] Labels exported as YOLO, 7 classes in the fixed order, box counts match the CSV.
+- [ ] Labels exported as YOLO, 6 classes in the fixed order, box counts match the CSV.
 - [ ] Photos are split by object using the \`split\` column; test photos are kept aside.
 
 ## 11. After collecting
 
 - **First, a fair comparison:** run the live model (\`v0\`) on the test photos and record its result. Today the accuracy shown on the Models page comes from the public dataset, not from real photos like yours.
 - **Then train a candidate:** fine-tune on the public dataset plus your train and validation photos, with augmentation applied during training (not pre-made copies), and release it through the normal flow as a candidate (\`v1\`, 0% rollout). Compare it with \`v0\` on the same test photos before pressing Use. The bundled \`v0\` is never overwritten.
-- The retraining notebook does not yet start from \`v0\` or weight your photos more heavily; that would be a change to \`ml/notebooks/kaggle_waste_detector_retraining.ipynb\`.
+- The retraining notebook does not yet start from \`v0\` or weight your photos more heavily; that would be a change to \`ml/retraining/kaggle_waste_detector_retraining.ipynb\`.
 `;
 writeFileSync(path.join(root, 'docs/DATASET_COLLECTION.md'), doc);
 console.log(`${doc.split('\n').length} lines written to docs/DATASET_COLLECTION.md`);

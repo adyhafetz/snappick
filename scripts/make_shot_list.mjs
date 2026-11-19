@@ -22,7 +22,7 @@ const SETS = {
   2: [['top', 'far'], ['side', 'near'], ['45', 'far']],
 };
 
-// Objects per class: [item, condition]. Order matters: object number = position + 1.
+// Objects per class (6 labels; paper includes cardboard): [item, condition]. Order matters: object number = position + 1.
 const CLASSES = {
   plastic: [
     ['500 ml clear PET bottle', 'clean'], ['1.5 L PET bottle', 'clean'], ['coloured soft-drink bottle (leave it wet)', 'wet'],
@@ -34,8 +34,6 @@ const CLASSES = {
     ['newspaper', 'clean'], ['stack of A4 sheets', 'clean'], ['magazine (slightly damp)', 'wet'], ['envelope (crumpled)', 'crushed'],
     ['notebook', 'clean'], ['paper bag with stains', 'dirty'], ['flyer or leaflet (crumpled)', 'crushed'], ['poster sheet', 'clean'],
     ['bakery paper bag', 'clean'], ['old exercise book (stained)', 'dirty'],
-  ],
-  cardboard: [
     ['shoebox', 'clean'], ['delivery carton', 'clean'], ['cereal box (slightly damp)', 'wet'], ['egg carton (squashed)', 'crushed'],
     ['instant-noodle carton', 'clean'], ['pizza box (greasy)', 'dirty'], ['tissue box (squashed)', 'crushed'], ['flattened box', 'crushed'],
     ['toilet-roll tube', 'clean'], ['corrugated sheet', 'clean'],
@@ -51,22 +49,22 @@ const CLASSES = {
     ['coffee jar (residue left)', 'dirty'], ['oil bottle', 'clean'], ['cosmetic jar', 'clean'], ['pasta-sauce jar (residue left)', 'dirty'],
     ['intact drinking glass (stained)', 'dirty'], ['small spice jar', 'clean'], ['tall clear water bottle', 'clean'],
   ],
-  trash: [
+  general_waste: [
     ['snack wrapper', 'dirty'], ['polystyrene takeaway box', 'dirty'], ['polystyrene cup (leave it wet)', 'wet'], ['used tissue (crumpled)', 'crushed'],
     ['food-soiled paper napkin', 'dirty'], ['rubber glove', 'clean'], ['sauce sachet (crumpled)', 'crushed'], ['instant-noodle cup (polystyrene)', 'dirty'],
     ['handful of candy wrappers', 'clean'], ['old toothbrush', 'clean'],
   ],
-  biological: [
+  food_waste: [
     ['banana peel', 'fresh'], ['orange peel', 'fresh'], ['vegetable scraps (cut)', 'wet'], ['leftover rice', 'wet'],
     ['eggshell', 'dry'], ['coffee grounds', 'wet'], ['cooked chicken bones', 'dirty'], ['fruit core', 'fresh'],
   ],
 };
-const ORDER = ['plastic', 'metal', 'glass', 'paper', 'cardboard', 'trash', 'biological'];
+const ORDER = ['plastic', 'metal', 'glass', 'paper', 'general_waste', 'food_waste'];
 
 const pad = (n, w) => String(n).padStart(w, '0');
 function splitOfObject(count, k) {
-  const test = count === 8 ? 1 : 2; // biological has only 8 objects
-  const val = count === 8 ? 1 : count === 12 ? 2 : 1;
+  const test = count === 8 ? 1 : 2; // food_waste has only 8 objects
+  const val = count >= 12 ? 2 : 1;
   if (k > count - test) return 'test';
   if (k > count - test - val) return 'val';
   return 'train';
@@ -79,7 +77,7 @@ const rows = [];
 const add = (r) => rows.push({ ...r, shot_id: pad(rows.length + 1, 3), done: '', notes: '' });
 
 // 1. Single-item photos: 3 shots per object.
-for (const cls of ['plastic', 'paper', 'cardboard', 'metal', 'glass', 'trash', 'biological']) {
+for (const cls of ['plastic', 'paper', 'metal', 'glass', 'general_waste', 'food_waste']) {
   const objs = CLASSES[cls];
   objs.forEach(([item, condition], idx) => {
     const k = idx + 1;

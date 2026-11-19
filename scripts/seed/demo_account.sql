@@ -17,7 +17,7 @@ declare
   rver int := (select version from public.pbt_rule_sets where is_active order by created_at limit 1);
   s uuid;
   i int;
-  cls text[] := array['plastic', 'paper', 'cardboard', 'metal', 'glass', 'plastic'];
+  cls text[] := array['plastic', 'paper', 'paper', 'metal', 'glass', 'plastic'];
 begin
   if demo is null or b is null or kinta is null then
     raise exception 'Missing demo user, test_b or the Kinta district.';
@@ -42,7 +42,7 @@ begin
     insert into public.pickup_requests_public (id, requester_id, collector_id, status, district_id, rule_set_id, rule_set_version, material_summary,
         pickup_window_start, pickup_window_end, approximate_location, claimed_at, submitted_at, confirmation_deadline, completed_at, created_at, updated_at)
     values (('de000000-0000-4000-8000-00000000020' || i)::uuid, demo, b, 'completed', kinta, rid, rver,
-        case i when 1 then '[{"class":"plastic","quantity":8},{"class":"paper","quantity":5}]'::jsonb else '[{"class":"cardboard","quantity":6},{"class":"glass","quantity":3}]'::jsonb end,
+        case i when 1 then '[{"class":"plastic","quantity":8},{"class":"paper","quantity":5}]'::jsonb else '[{"class":"paper","quantity":6},{"class":"glass","quantity":3}]'::jsonb end,
         now() - (i * interval '9 days'), now() - (i * interval '9 days') + interval '3 hours',
         extensions.st_snaptogrid(extensions.st_setsrid(extensions.st_makepoint(101.0901, 4.5975), 4326), 0.01),
         now() - (i * interval '9 days') - interval '20 hours', now() - (i * interval '9 days') + interval '2 hours',
@@ -52,7 +52,7 @@ begin
     values (('de000000-0000-4000-8000-00000000020' || i)::uuid, extensions.st_setsrid(extensions.st_makepoint(101.0901, 4.5975), 4326), '12A', 'Jalan Sultan Azlan Shah', 'Near the community hall');
     insert into public.pickup_waste_items (request_id, app_class, requester_quantity, accepted, preparation_state, collector_quantity, source, eligibility)
     select ('de000000-0000-4000-8000-00000000020' || i)::uuid, (j ->> 'class'), (j ->> 'quantity')::int, true, 'clean_dry', (j ->> 'quantity')::int, 'detector', 'eligible'
-    from jsonb_array_elements(case i when 1 then '[{"class":"plastic","quantity":8},{"class":"paper","quantity":5}]'::jsonb else '[{"class":"cardboard","quantity":6},{"class":"glass","quantity":3}]'::jsonb end) j;
+    from jsonb_array_elements(case i when 1 then '[{"class":"plastic","quantity":8},{"class":"paper","quantity":5}]'::jsonb else '[{"class":"paper","quantity":6},{"class":"glass","quantity":3}]'::jsonb end) j;
     insert into public.pickup_ratings (request_id, requester_id, collector_id, rating, created_at)
     values (('de000000-0000-4000-8000-00000000020' || i)::uuid, demo, b, case i when 1 then 5 else 4 end, now() - (i * interval '9 days') + interval '6 hours');
   end loop;
@@ -60,13 +60,13 @@ begin
   -- One pending pickup (waiting for a collector)
   insert into public.pickup_requests_public (id, requester_id, status, district_id, rule_set_id, rule_set_version, material_summary,
       pickup_window_start, pickup_window_end, approximate_location, created_at, updated_at)
-  values ('de000000-0000-4000-8000-000000000301', demo, 'pending', kinta, rid, rver, '[{"class":"paper","quantity":6},{"class":"cardboard","quantity":4}]'::jsonb,
+  values ('de000000-0000-4000-8000-000000000301', demo, 'pending', kinta, rid, rver, '[{"class":"paper","quantity":10}]'::jsonb,
       date_trunc('day', now() + interval '1 day') + interval '9 hours', date_trunc('day', now() + interval '1 day') + interval '12 hours',
       extensions.st_snaptogrid(extensions.st_setsrid(extensions.st_makepoint(101.0830, 4.6010), 4326), 0.01), now() - interval '3 hours', now() - interval '3 hours');
   insert into public.pickup_request_private_details (request_id, exact_location, unit_number, street, landmark, pickup_note)
   values ('de000000-0000-4000-8000-000000000301', extensions.st_setsrid(extensions.st_makepoint(101.0830, 4.6010), 4326), '7', 'Jalan Raja Dr Nazrin Shah', 'Next to the bus stop', 'Bagged by the front gate');
   insert into public.pickup_waste_items (request_id, app_class, requester_quantity, preparation_state, source, eligibility)
-  values ('de000000-0000-4000-8000-000000000301', 'paper', 6, 'clean_dry', 'detector', 'eligible'), ('de000000-0000-4000-8000-000000000301', 'cardboard', 4, 'clean_dry', 'detector', 'eligible');
+  values ('de000000-0000-4000-8000-000000000301', 'paper', 10, 'clean_dry', 'detector', 'eligible');
 
   -- One pickup claimed by test_b and in progress (the proof photo is submitted by seed-demo.mjs)
   insert into public.pickup_requests_public (id, requester_id, collector_id, status, district_id, rule_set_id, rule_set_version, material_summary,

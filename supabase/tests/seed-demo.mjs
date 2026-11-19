@@ -44,15 +44,15 @@ const request = (lat, lng, street, unit, items, days = 1) => ({
 const PINS = {
   B: [
     request(4.6102, 101.0765, 'Jalan Tambun', '3', [item('plastic', 10), item('paper', 6)]),
-    request(4.5851, 101.1003, 'Jalan Gopeng', '18', [item('cardboard', 8)]),
+    request(4.5851, 101.1003, 'Jalan Gopeng', '18', [item('paper', 8)]),
     request(4.6240, 101.0540, 'Jalan Kuala Kangsar', '41', [item('metal', 5), item('glass', 4)], 2),
     request(4.5712, 101.0705, 'Jalan Lahat', '9', [item('plastic', 14)]),
-    request(4.6335, 101.1120, 'Jalan Ampang', '27', [item('paper', 12), item('cardboard', 5)], 2),
+    request(4.6335, 101.1120, 'Jalan Ampang', '27', [item('paper', 17)], 2),
   ],
   A: [
     request(4.5975, 101.0901, 'Jalan Sultan Azlan Shah', '12A', [item('glass', 7), item('plastic', 3)]),
     request(4.6160, 101.0950, 'Jalan Kampar', '5', [item('paper', 9)]),
-    request(4.5790, 101.0850, 'Jalan Bercham', '33', [item('metal', 6), item('cardboard', 4)], 2),
+    request(4.5790, 101.0850, 'Jalan Bercham', '33', [item('metal', 6), item('paper', 4)], 2),
   ],
 };
 

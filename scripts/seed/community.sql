@@ -36,8 +36,8 @@ where pw.name = s.name;
 
 -- Material model (recyclable classes first so the first item of a request is always recyclable).
 create temp table cw (name text, lo numeric, hi numeric) on commit drop;
-insert into cw values ('plastic', 0, 30), ('paper', 30, 50), ('cardboard', 50, 68), ('metal', 68, 80),
-                      ('glass', 80, 92), ('trash', 92, 96), ('biological', 96, 100);
+insert into cw values ('plastic', 0, 30), ('paper', 30, 68), ('metal', 68, 80),
+                      ('glass', 80, 92), ('general_waste', 92, 96), ('food_waste', 96, 100);
 
 create temp table params on commit drop as
 select date_trunc('month', now()) - interval '5 months' as start_ts,
@@ -108,7 +108,7 @@ select s.id, c.name, c.name, round((0.35 + 0.64 * power(rnd.sc, 0.45))::numeric,
        round(least(0.98, rnd.x + 0.2 + rnd.w * 0.3)::numeric, 4), round(least(0.98, rnd.y + 0.2 + rnd.w * 0.3)::numeric, 4),
        'detector',
        (case when rnd.cs < 0.70 then 'clean_dry' when rnd.cs < 0.90 then 'contaminated_wet' when rnd.cs < 0.95 then 'broken_unsafe' else 'unknown' end)::public.condition_state,
-       case when c.name in ('trash', 'biological') then 'not_eligible'
+       case when c.name in ('general_waste', 'food_waste') then 'not_eligible'
             when rnd.cs < 0.70 then 'eligible' when rnd.cs >= 0.95 then 'needs_confirmation' else 'not_eligible' end,
        1, s.created_at
 from demo_scans s
@@ -167,7 +167,7 @@ where slot = 1 or rnd.pr < (case slot when 2 then 0.55 else 0.2 end)
 order by r.id, c.name, slot;
 
 alter table demo_items add column eligibility text;
-update demo_items set eligibility = case when app_class in ('trash', 'biological') then 'not_eligible'
+update demo_items set eligibility = case when app_class in ('general_waste', 'food_waste') then 'not_eligible'
                                           when prep = 'clean_dry' then 'eligible' when prep = 'unknown' then 'needs_confirmation'
                                           else 'not_eligible' end;
 

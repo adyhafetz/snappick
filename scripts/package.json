@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Helper scripts for the linked Supabase project (SQL runner).",
   "dependencies": {
+    "@supabase/supabase-js": "^2.117.2",
     "pg": "^8.23.1"
   }
 }
