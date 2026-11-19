@@ -1,11 +1,10 @@
 export type RecyclingGuideClass =
-  | 'metal'
-  | 'trash'
-  | 'glass'
-  | 'paper'
-  | 'cardboard'
   | 'plastic'
-  | 'biological';
+  | 'glass'
+  | 'metal'
+  | 'paper'
+  | 'food_waste'
+  | 'general_waste';
 
 export interface RecyclingPreparationStep {
   stepNumber: number;
@@ -26,38 +25,6 @@ export interface RecyclingClassGuide {
 }
 
 export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> = {
-  cardboard: {
-    className: 'cardboard',
-    displayName: 'Cardboard & Boxes',
-    shortName: 'Cardboard',
-    category: 'Recyclable',
-    isRecyclable: true,
-    quickSummary: 'Fold flat, strip tape & keep dry',
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Remove Tape',
-        detail: 'Strip heavy adhesive tape and labels.',
-      },
-      {
-        stepNumber: 2,
-        title: 'Fold Flat',
-        detail: 'Flatten completely to save bin space.',
-      },
-      {
-        stepNumber: 3,
-        title: 'Stack & Tie',
-        detail: 'Stack neatly and tie into dry bundles.',
-      },
-    ],
-    importantNote: 'Boxes with food stains or cooking oil (e.g. pizza boxes) go to general waste.',
-    snapBotSuggestions: [
-      'Can I recycle greasy pizza boxes?',
-      'Do I need to remove all packaging tape?',
-      'What happens if my cardboard got slightly wet?',
-    ],
-  },
-
   plastic: {
     className: 'plastic',
     displayName: 'Plastic Bottles & Containers',
@@ -124,11 +91,11 @@ export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> 
 
   paper: {
     className: 'paper',
-    displayName: 'Paper & Newspapers',
+    displayName: 'Paper & Cardboard',
     shortName: 'Paper',
     category: 'Recyclable',
     isRecyclable: true,
-    quickSummary: 'Keep dry, stack flat & tie',
+    quickSummary: 'Keep dry, flatten boxes & tie',
     steps: [
       {
         stepNumber: 1,
@@ -138,19 +105,19 @@ export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> 
       {
         stepNumber: 2,
         title: 'Sort Clean',
-        detail: 'Discard glossy thermal receipts and soiled paper.',
+        detail: 'Discard thermal receipts and anything greasy or soiled.',
       },
       {
         stepNumber: 3,
-        title: 'Tie Bundles',
-        detail: 'Stack newspapers or office paper and tie with string.',
+        title: 'Flatten & Tie',
+        detail: 'Strip tape, fold boxes flat, stack and tie into dry bundles.',
       },
     ],
-    importantNote: 'Wet, moldy, or grease-stained paper cannot be recycled by paper mills.',
+    importantNote: 'Wet, moldy, or grease-stained paper and cardboard (such as pizza boxes) go to general waste.',
     snapBotSuggestions: [
-      'Can shredded paper be recycled in community pickup?',
+      'Can I recycle greasy pizza boxes?',
       'Are thermal supermarket receipts recyclable?',
-      'Do I need to remove staples from paper?',
+      'Do I need to remove all packaging tape from cardboard?',
     ],
   },
 
@@ -186,8 +153,8 @@ export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> 
     ],
   },
 
-  biological: {
-    className: 'biological',
+  food_waste: {
+    className: 'food_waste',
     displayName: 'Organic & Food Waste',
     shortName: 'Organics',
     category: 'Residual Waste',
@@ -218,8 +185,8 @@ export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> 
     ],
   },
 
-  trash: {
-    className: 'trash',
+  general_waste: {
+    className: 'general_waste',
     displayName: 'General Residual Waste',
     shortName: 'Residual Waste',
     category: 'Residual Waste',
@@ -256,5 +223,5 @@ export function getRecyclingGuide(className: string): RecyclingClassGuide {
   if (normalized in RECYCLING_GUIDES) {
     return RECYCLING_GUIDES[normalized];
   }
-  return RECYCLING_GUIDES.trash;
+  return RECYCLING_GUIDES.general_waste;
 }

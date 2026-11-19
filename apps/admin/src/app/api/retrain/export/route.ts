@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/supabase-server';
 import { resolveTrainingClass } from '@/lib/training-labels';
 
-const YOLO_CLASSES = ['metal', 'trash', 'glass', 'paper', 'cardboard', 'plastic', 'biological'];
+const YOLO_CLASSES = ['plastic', 'glass', 'metal', 'paper', 'food_waste', 'general_waste'];
 
 export async function GET() {
   const auth = await requireAdmin();

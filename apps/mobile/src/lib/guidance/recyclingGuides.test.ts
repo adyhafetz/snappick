@@ -3,16 +3,8 @@ import { getRecyclingGuide, RECYCLING_GUIDES, type RecyclingGuideClass } from '.
 import { DETECTOR_LABELS } from '../detector/rules';
 
 describe('Recycling guide dictionary', () => {
-  it('covers all 7 detector labels exactly without missing any', () => {
-    expect(DETECTOR_LABELS).toEqual([
-      'metal',
-      'trash',
-      'glass',
-      'paper',
-      'cardboard',
-      'plastic',
-      'biological',
-    ]);
+  it('covers all 6 detector labels exactly without missing any', () => {
+    expect(DETECTOR_LABELS).toEqual(['plastic', 'glass', 'metal', 'paper', 'food_waste', 'general_waste']);
 
     for (const label of DETECTOR_LABELS) {
       const guide = RECYCLING_GUIDES[label as RecyclingGuideClass];
@@ -30,20 +22,19 @@ describe('Recycling guide dictionary', () => {
   });
 
   it('correctly categorizes recyclables vs residual waste', () => {
-    // Paper, cardboard, plastic, metal and glass are dry recyclables
-    expect(getRecyclingGuide('cardboard').isRecyclable).toBe(true);
+    // Paper (with cardboard), plastic, metal and glass are dry recyclables
     expect(getRecyclingGuide('paper').isRecyclable).toBe(true);
     expect(getRecyclingGuide('plastic').isRecyclable).toBe(true);
     expect(getRecyclingGuide('metal').isRecyclable).toBe(true);
     expect(getRecyclingGuide('glass').isRecyclable).toBe(true);
 
-    // Food/biological and general trash are residual waste
-    expect(getRecyclingGuide('biological').isRecyclable).toBe(false);
-    expect(getRecyclingGuide('trash').isRecyclable).toBe(false);
+    // Food waste and general waste are residual waste
+    expect(getRecyclingGuide('food_waste').isRecyclable).toBe(false);
+    expect(getRecyclingGuide('general_waste').isRecyclable).toBe(false);
   });
 
-  it('falls back gracefully to trash guide if an unknown class is supplied', () => {
+  it('falls back gracefully to the general waste guide if an unknown class is supplied', () => {
     const unknown = getRecyclingGuide('unknown_material');
-    expect(unknown.className).toBe('trash');
+    expect(unknown.className).toBe('general_waste');
   });
 });

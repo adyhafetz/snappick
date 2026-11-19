@@ -27,6 +27,7 @@ import { SnapBotModal } from '@/components/guidance/SnapBotModal';
 import { fetchHomeStats, type HomeStats, DEFAULT_HOME_STATS } from '@/lib/home/stats';
 import { syncOfflineScans } from '@/lib/detector/pending-sessions';
 import { maybePromptForModelUpdate } from '@/lib/detector/model-update-prompt';
+import { ModelDownloadBanner } from '@/components/ModelDownloadBanner';
 import { PERAK_ECO_NEWS } from '@/lib/news/perakNews';
 
 function formatRecentDate(isoString: string): string {
@@ -121,7 +122,7 @@ export default function HomeScreen() {
           )}
         </View>
 
-
+        <ModelDownloadBanner className="mb-4" />
 
         <Animated.View entering={appear(0)}>
           {/* Primary Scan Card (Without Footer) */}

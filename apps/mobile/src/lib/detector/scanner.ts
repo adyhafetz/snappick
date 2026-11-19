@@ -1,3 +1,4 @@
+import { Asset } from 'expo-asset';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { toByteArray } from 'base64-js';
 import jpeg from 'jpeg-js';
@@ -20,6 +21,18 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const MODEL_ASSET = require('../../../assets/models/waste_detector_v0.tflite');
 
+/**
+ * The native TFLite loader only reads URLs and file paths. In a release build the bundled asset resolves to a bare
+ * resource name (not a URL), so copy it to a cache file with expo-asset first and load that file. In a debug build the
+ * asset is an http URL from Metro and is copied the same way.
+ */
+async function bundledModelUrl(): Promise<string> {
+  const asset = Asset.fromModule(MODEL_ASSET);
+  await asset.downloadAsync();
+  if (!asset.localUri) throw new Error('The bundled detector model could not be copied to a local file.');
+  return asset.localUri;
+}
+
 export type ScanTimings = { preprocessMs: number; inferenceMs: number; decodeNmsMs: number };
 export type ScanResult = { detections: Detection[]; timings: ScanTimings; imageWidth: number; imageHeight: number; manifest: ModelManifest };
 
@@ -31,7 +44,7 @@ export async function loadBundledDetector(): Promise<{ model: TensorflowModel; m
   if (!bundledModelPromise) {
     bundledModelPromise = (async () => {
       const manifest = parseManifest(manifestJson);
-      const model = await loadTensorflowModel(MODEL_ASSET, []);
+      const model = await loadTensorflowModel({ url: await bundledModelUrl() }, []);
       const input = model.inputs[0];
       const output = model.outputs[0];
       if (!input || !output) throw new Error('Bundled model has no input or output tensor.');

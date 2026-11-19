@@ -75,8 +75,8 @@ export async function POST() {
     const fs = await import('fs');
     const path = await import('path');
     const candidates = [
-      path.resolve(process.cwd(), '../../ml/notebooks/kaggle_waste_detector_retraining.ipynb'),
-      path.resolve(process.cwd(), 'ml/notebooks/kaggle_waste_detector_retraining.ipynb'),
+      path.resolve(process.cwd(), '../../ml/retraining/kaggle_waste_detector_retraining.ipynb'),
+      path.resolve(process.cwd(), 'ml/retraining/kaggle_waste_detector_retraining.ipynb'),
     ];
     const notebookPath = candidates.find((p) => fs.existsSync(p));
     if (!notebookPath) {

@@ -10,8 +10,8 @@ import {
 } from './rules';
 
 describe('Detector rules and eligibility', () => {
-  it('defines the 7 detector labels and 4 conditions', () => {
-    expect(DETECTOR_LABELS).toEqual(['metal', 'trash', 'glass', 'paper', 'cardboard', 'plastic', 'biological']);
+  it('defines the 6 detector labels and 4 conditions', () => {
+    expect(DETECTOR_LABELS).toEqual(['plastic', 'glass', 'metal', 'paper', 'food_waste', 'general_waste']);
     for (const label of DETECTOR_LABELS) {
       for (const condition of CONDITIONS) {
         expect(evaluateEligibility(label, condition, BUNDLED_RULE_SET).reason.length).toBeGreaterThan(0);
@@ -21,7 +21,7 @@ describe('Detector rules and eligibility', () => {
     expect(evaluateEligibility('paper', 'contaminated_wet').eligibility).toBe('not_eligible');
     expect(evaluateEligibility('glass', 'broken_unsafe').eligibility).toBe('restricted');
     expect(isEligible('paper', 'clean_dry')).toBe(true);
-    expect(isEligible('trash', 'clean_dry')).toBe(false);
+    expect(isEligible('general_waste', 'clean_dry')).toBe(false);
   });
 
   it('defines manual safety labels', () => {

@@ -176,7 +176,7 @@ export default function DisputesPage() {
   function formatMaterials(summary?: MaterialSummaryItem[] | null): string {
     if (!summary || !Array.isArray(summary) || summary.length === 0) return 'Waste materials';
     return summary
-      .map((item) => `${item.quantity ?? 1} × ${item.class ?? 'item'}`)
+      .map((item) => `${item.quantity ?? 1} × ${(item.class ?? 'item').replace(/_/g, ' ')}`)
       .join(', ');
   }
 

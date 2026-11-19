@@ -16,7 +16,6 @@ import {
   Leaf,
   Loader2,
   Milk,
-  Package,
   Play,
   RefreshCw,
   Trash2,
@@ -27,12 +26,11 @@ import { Button } from '@/components/ui/button';
 
 const WASTE_CLASSES = [
   { id: 'plastic', label: 'Plastic', icon: Milk },
-  { id: 'cardboard', label: 'Cardboard', icon: Package },
-  { id: 'paper', label: 'Paper', icon: FileText },
   { id: 'glass', label: 'Glass', icon: Wine },
   { id: 'metal', label: 'Metal', icon: Cylinder },
-  { id: 'trash', label: 'Trash', icon: Trash2 },
-  { id: 'biological', label: 'Biological', icon: Leaf },
+  { id: 'paper', label: 'Paper & cardboard', icon: FileText },
+  { id: 'food_waste', label: 'Food waste', icon: Leaf },
+  { id: 'general_waste', label: 'General waste', icon: Trash2 },
 ];
 
 interface PendingReviewItem {
@@ -69,7 +67,7 @@ type JobPhase = 'idle' | 'queued' | 'training' | 'done' | 'failed';
 
 const JOB_KEY = 'snappick.retrain.job';
 const POLL_MS = 15000;
-const JOB_TIMEOUT_MS = 120 * 60 * 1000;
+const JOB_TIMEOUT_MS = 4 * 60 * 60 * 1000; // generous: v0's 50 epochs took 0.78 h on a T4, about 1 h estimated with MTA; Kaggle keeps running even if this view stops waiting
 
 function formatElapsed(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -99,7 +97,7 @@ export default function DatasetRetrainingPage() {
   const [showJob, setShowJob] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
-  const BUCKET_TARGET = 50;
+  const BUCKET_TARGET = 200; // same threshold as get_ml_retraining_trigger_stats()
 
   // Restore an in-progress run after refresh
   useEffect(() => {
@@ -144,7 +142,7 @@ export default function DatasetRetrainingPage() {
     (jobStatus.state === 'complete'
       ? 'The run finished but no model was registered. Check the notebook log.'
       : elapsedMs > JOB_TIMEOUT_MS
-        ? 'Timed out after 2 hours. Check the notebook on Kaggle.'
+        ? 'Still not finished after 4 hours. Check the notebook on Kaggle.'
         : 'Kaggle reported an error.');
 
   // Freeze the timer when the run ends

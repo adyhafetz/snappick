@@ -1,6 +1,6 @@
 import type { ModelManifest, TensorInfo } from './types';
 
-export const DETECTOR_LABELS = ['metal', 'trash', 'glass', 'paper', 'cardboard', 'plastic', 'biological'];
+export const DETECTOR_LABELS = ['plastic', 'glass', 'metal', 'paper', 'food_waste', 'general_waste'];
 
 export function parseManifest(value: unknown): ModelManifest {
   if (!value || typeof value !== 'object') throw new Error('Model manifest is not a JSON object.');

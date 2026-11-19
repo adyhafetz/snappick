@@ -33,7 +33,6 @@ import {
   ShieldCheck,
   X,
   Milk,
-  Package,
   FileText,
   Wine,
   Cylinder,
@@ -53,7 +52,7 @@ import {
   parseRuleSet,
   type RuleSet,
 } from '@/lib/detector/rules';
-import { materialPresentation, pickupDecision } from '@/lib/detector/presentation';
+import { displayLabel, materialPresentation, pickupDecision } from '@/lib/detector/presentation';
 import type { Condition, Detection } from '@/lib/detector/types';
 import modelManifest from '@/assets/models/model_manifest.json';
 import { getActiveModelVersion } from '@/lib/detector/manager';
@@ -102,17 +101,15 @@ function getMaterialIcon(label: string) {
   switch (label.toLowerCase()) {
     case 'plastic':
       return Milk;
-    case 'cardboard':
-      return Package;
     case 'paper':
       return FileText;
     case 'glass':
       return Wine;
     case 'metal':
       return Cylinder;
-    case 'trash':
+    case 'general_waste':
       return Trash2;
-    case 'biological':
+    case 'food_waste':
       return Leaf;
     default:
       return Sparkles;
@@ -643,7 +640,7 @@ export default function ScanScreen() {
                       style={{ includeFontPadding: false, textAlignVertical: 'center' }}
                       className="text-[11px] font-black text-white capitalize tracking-wide"
                     >
-                      {presentation.label}
+                      {displayLabel(presentation.label)}
                     </Text>
                     <View className="ml-0.5 px-1.5 py-0.5 rounded bg-black/25 items-center justify-center">
                       <Text
@@ -758,7 +755,7 @@ export default function ScanScreen() {
                       {/* Left: Material Icon & Name (press to focus bounding box) */}
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={`Focus ${presentation.label}`}
+                        accessibilityLabel={`Focus ${displayLabel(presentation.label)}`}
                         onPress={() => setSelectedId(item.id)}
                         className="flex-row items-center gap-3 flex-1 mr-2"
                       >
@@ -783,7 +780,7 @@ export default function ScanScreen() {
                               item.removed ? 'text-muted-foreground line-through' : 'text-foreground'
                             }`}
                           >
-                            {presentation.label}
+                            {displayLabel(presentation.label)}
                           </Text>
                           {item.detection?.confidence === 'uncertain' && !item.confirmed && !item.removed && (
                             <Text className="text-[11px] font-medium text-amber-700">
@@ -1308,8 +1305,8 @@ export default function ScanScreen() {
                         >
                           <Icon size={18} color={iconColor} strokeWidth={2.2} />
                         </View>
-                        <Text className="text-sm font-bold capitalize text-foreground">
-                          {label}
+                        <Text className="text-sm font-bold text-foreground">
+                          {displayLabel(label)}
                         </Text>
                       </View>
                       <Badge

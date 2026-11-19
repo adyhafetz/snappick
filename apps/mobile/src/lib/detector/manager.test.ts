@@ -150,6 +150,48 @@ describe('detector/manager', () => {
     expect(AsyncStorage.setItem).not.toHaveBeenCalledWith('snappick_active_model_version', 'v2');
   });
 
+  it('reports download progress and waits for the same download on a second tap', async () => {
+    const files = await import('./model-files');
+    const status = await import('./model-download-status');
+    const seen: string[] = [];
+    const unsubscribe = status.subscribeModelDownload(() => seen.push(status.describeModelDownload(status.getModelDownloadState())));
+    let finish!: () => void;
+    vi.mocked(files.downloadVerifiedModel).mockClear();
+    vi.mocked(files.downloadVerifiedModel).mockImplementationOnce(async (_url, _v, _sha, callbacks) => {
+      callbacks?.onProgress?.(6_000_000, -1);
+      await new Promise<void>((resolve) => { finish = resolve; });
+      callbacks?.onVerifying?.();
+      return 'file:///data/models/waste_detector_v4.tflite';
+    });
+    const model = {
+      version: 'v4', role: 'champion', status: 'approved', sha256: 'abc', size_bytes: 12_000_000,
+      storage_path: 'models/v4.tflite', thresholds: {}, min_app_version: '1.0.0', rollout_percent: 100,
+      user_bucket: 10, is_eligible: true,
+    };
+    const first = activateRemoteModel(model);
+    const second = activateRemoteModel(model);
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'));
+    finish();
+    expect(await first).toBe(true);
+    expect(await second).toBe(true);
+    unsubscribe();
+    expect(files.downloadVerifiedModel).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual(['Downloading V4...', 'Downloading V4 · 50% of 12 MB', 'Checking V4...', '']);
+    expect(status.getModelDownloadState().phase).toBe('idle');
+  });
+
+  it('switches back to the built-in v0 without downloading', async () => {
+    const files = await import('./model-files');
+    const success = await activateRemoteModel({
+      version: 'v0', role: 'bundled_fallback', status: 'stable', sha256: 'x', size_bytes: 1,
+      storage_path: 'models/v0/waste_detector_v0.tflite', thresholds: {}, min_app_version: '1.0.0',
+      rollout_percent: 100, user_bucket: 10, is_eligible: true,
+    });
+    expect(success).toBe(true);
+    expect(files.downloadVerifiedModel).not.toHaveBeenCalled();
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('snappick_active_model_version', 'v0');
+  });
+
   it('retrieves active model config from AsyncStorage', async () => {
     vi.mocked(AsyncStorage.getItem).mockResolvedValueOnce(
       JSON.stringify({ version: 'v1', url: 'https://test.url' })

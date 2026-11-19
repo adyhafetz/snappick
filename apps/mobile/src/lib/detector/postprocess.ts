@@ -55,10 +55,22 @@ export function classWiseNms(input: RawDetection[], iouThreshold: number, maxBox
   return result.sort((a, b) => b.score - a.score).slice(0, maxBoxes);
 }
 
+/**
+ * With a low floor (0.25) the model sometimes draws one big, unsure box around a whole pile or bin (for example
+ * 'paper 29%' over a bin of bottles). Such a box is not one item. An unsure box covering more than this share of the
+ * photo is dropped; a confident one is kept, and the person can still add an item by hand.
+ */
+export const OVERSIZED_BOX_AREA = 0.3;
+
+export function isOversizedUncertain(box: NormalizedBox, confidence: 'confident' | 'uncertain'): boolean {
+  return confidence === 'uncertain' && (box.x2 - box.x1) * (box.y2 - box.y1) > OVERSIZED_BOX_AREA;
+}
+
 export function toDetections(raw: RawDetection[], manifest: ModelManifest): Detection[] {
   return raw.flatMap((d) => {
     const confidence = classifyConfidence(d.score, manifest.labels[d.classId], manifest);
-    return confidence === 'hidden' ? [] : [{ ...d, label: manifest.labels[d.classId], confidence }];
+    if (confidence === 'hidden' || isOversizedUncertain(d, confidence)) return [];
+    return [{ ...d, label: manifest.labels[d.classId], confidence }];
   });
 }
 

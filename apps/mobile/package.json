@@ -16,6 +16,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "expo": "~57.0.27",
+    "expo-asset": "~57.0.21",
     "expo-camera": "57.0.6",
     "expo-constants": "~57.0.21",
     "expo-dev-client": "~57.0.19",
@@ -72,7 +73,8 @@
     "test": "vitest run",
     "db:clean": "node ../../scripts/db-clean.mjs",
     "db:seed": "node ../../scripts/db-seed.mjs",
-    "db:reset": "node ../../scripts/db-reset.mjs"
+    "db:reset": "node ../../scripts/db-reset.mjs",
+    "db:demo": "node ../../scripts/db-demo.mjs"
   },
   "private": true
 }

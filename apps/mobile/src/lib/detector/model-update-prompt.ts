@@ -67,9 +67,12 @@ export async function maybePromptForModelUpdate(): Promise<void> {
         {
           text: 'Update',
           onPress: () => {
+            // Progress shows on the Home screen (ModelDownloadBanner); this confirms the result either way.
             void activateRemoteModel(model).then((ok) => {
-              if (!ok) {
-                Alert.alert('Update failed', 'Could not download the model. The current detector is kept.');
+              if (ok) {
+                Alert.alert('Detector updated', `${model.version.toUpperCase()} is now used for your scans.`);
+              } else {
+                Alert.alert('Update failed', 'Could not download the new detector. Your current detector is kept.');
               }
             });
           },

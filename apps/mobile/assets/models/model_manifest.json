@@ -1,10 +1,10 @@
 {
   "version": "v0",
   "file": "waste_detector_v0.tflite",
-  "sha256": "ffb5240658fdffabbf27ee5de6a9cc33c27a20882467723a0f4771a41468dd7d",
+  "sha256": "b611ef0213795821a1af0ac9419cb0fa3973e648c77e028da12ab3e10735df4a",
   "framework": {
     "name": "ultralytics",
-    "version": "unverified: source notebook did not record the installed version"
+    "version": "8.4.212"
   },
   "role": "bundled_fallback",
   "input": {
@@ -17,7 +17,11 @@
   },
   "output": {
     "format": "yolo_raw",
-    "shape": [1, 11, 3024],
+    "shape": [
+      1,
+      10,
+      3024
+    ],
     "layout": "attributes_first",
     "box_format": "cx,cy,w,h",
     "box_units": "normalised",
@@ -27,19 +31,37 @@
     "iou": 0.5,
     "max_boxes": 30
   },
-  "labels": ["metal", "trash", "glass", "paper", "cardboard", "plastic", "biological"],
+  "labels": [
+    "plastic",
+    "glass",
+    "metal",
+    "paper",
+    "food_waste",
+    "general_waste"
+  ],
   "thresholds": {
-    "default": {"confident": 0.8, "uncertain": 0.4},
+    "default": {
+      "confident": 0.8,
+      "uncertain": 0.25
+    },
     "per_class": {}
   },
   "min_app_version": "1.0.0",
-  "dataset_version": "temporary-kaggle-sumn2u-garbage-classification-v2-bbox-384-unverified",
+  "dataset_version": "Dataset Lab run yolo11s-100ep-mixed-weighted-2 (YOLO11s, stopped at epoch 75 of 100, 6 labels): Garbage Classification balanced sample, Malaysian Trash (x2), Real-World Waste 5-class, Household Waste piles (x3), MRS Waste, Bower Waste; label decisions in ml/relabels as of 2026-11-19; test set fingerprint 1bcabb676be1b200",
   "metrics": {
-    "map50": null,
-    "map50_95": null,
-    "per_class_ap": {},
+    "map50": 0.769,
+    "map50_95": 0.594,
+    "source": "Dataset Lab run yolo11s-100ep-mixed-weighted-2: 1,640 test photos never trained on (466 Garbage Classification sample, 240 Malaysian Trash, 319 Real-World Waste, 44 Household Waste, 292 MRS, 279 Bower), PyTorch weights before TFLite export. Mixed 6-label test set: not comparable with the earlier 7-label 83.8%. Bower alone scored 78.1% on its own held-out 20%, but only 41.7% for the previous model on Bower photos it had never seen, so expect real-world scores well below 76.9%.",
+    "per_class_ap": {
+      "plastic": 0.711,
+      "glass": 0.878,
+      "metal": 0.86,
+      "paper": 0.846,
+      "food_waste": 0.699,
+      "general_waste": 0.617
+    },
     "per_class_recall": {},
     "fp_per_image_negatives": null,
-    "model_size_bytes": 12705251
+    "model_size_bytes": 37894296
   }
 }

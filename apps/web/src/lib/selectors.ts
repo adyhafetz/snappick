@@ -93,7 +93,8 @@ export function formatPct(v: number | null): string {
 }
 
 export function titleCase(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  const words = s.replace(/_/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export { STATE };

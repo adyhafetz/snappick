@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/lib/supabase';
 import { deleteDownloadedModels, downloadVerifiedModel } from './model-files';
+import { downloadFraction, setModelDownloadState } from './model-download-status';
 
 export const ACTIVE_MODEL_STORAGE_KEY = 'snappick_active_model_version';
 export const ACTIVE_MODEL_CONFIG_KEY = 'snappick_active_model_config';
@@ -74,7 +75,28 @@ export async function setActiveModelVersion(version: string): Promise<void> {
  * Activates a new detector: downloads it once to the phone, checks it against its registered SHA-256, then stores
  * its config. On any failure the current detector stays active.
  */
+let inFlight: { version: string; promise: Promise<boolean> } | undefined;
+
 export async function activateRemoteModel(remoteModel: EligibleModel): Promise<boolean> {
+  // The built-in detector is already on the phone: going back to it never downloads anything.
+  if (remoteModel.version === BUNDLED_FALLBACK_VERSION) {
+    await rollbackToBundledFallback();
+    return true;
+  }
+  // A second tap (or the Home prompt and the Profile button together) waits for the same download.
+  if (inFlight?.version === remoteModel.version) return inFlight.promise;
+  const promise = downloadAndActivate(remoteModel).finally(() => {
+    inFlight = undefined;
+    setModelDownloadState({ phase: 'idle' });
+  });
+  inFlight = { version: remoteModel.version, promise };
+  return promise;
+}
+
+async function downloadAndActivate(remoteModel: EligibleModel): Promise<boolean> {
+  const version = remoteModel.version;
+  const expectedBytes = remoteModel.size_bytes > 0 ? remoteModel.size_bytes : null;
+  setModelDownloadState({ phase: 'downloading', version, fraction: null, totalBytes: expectedBytes });
   try {
     const { data: signed, error: signErr } = await supabase.storage
       .from('models')
@@ -86,7 +108,16 @@ export async function activateRemoteModel(remoteModel: EligibleModel): Promise<b
       return false;
     }
 
-    const localUri = await downloadVerifiedModel(modelUrl, remoteModel.version, remoteModel.sha256);
+    const localUri = await downloadVerifiedModel(modelUrl, version, remoteModel.sha256, {
+      onProgress: (bytesWritten, totalBytes) =>
+        setModelDownloadState({
+          phase: 'downloading',
+          version,
+          fraction: downloadFraction(bytesWritten, totalBytes, expectedBytes),
+          totalBytes: totalBytes > 0 ? totalBytes : expectedBytes,
+        }),
+      onVerifying: () => setModelDownloadState({ phase: 'verifying', version }),
+    });
     const config: ActiveModelConfig = {
       version: remoteModel.version,
       localUri,

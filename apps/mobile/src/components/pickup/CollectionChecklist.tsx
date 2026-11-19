@@ -5,13 +5,12 @@ import { Text } from '@/components/ui/text';
 import { type ChecklistRow } from '@/lib/pickup/checklist';
 
 const RECEIPT_CLASSES = [
-  { id: 'metal', label: 'Metal' },
-  { id: 'trash', label: 'Trash' },
-  { id: 'glass', label: 'Glass' },
-  { id: 'paper', label: 'Paper' },
-  { id: 'cardboard', label: 'Cardboard' },
   { id: 'plastic', label: 'Plastic' },
-  { id: 'biological', label: 'Biological' },
+  { id: 'glass', label: 'Glass' },
+  { id: 'metal', label: 'Metal' },
+  { id: 'paper', label: 'Paper & cardboard' },
+  { id: 'food_waste', label: 'Food waste' },
+  { id: 'general_waste', label: 'General waste' },
 ] as const;
 
 export function CollectionChecklist({
@@ -21,13 +20,12 @@ export function CollectionChecklist({
 }) {
   const quantityByClass = useMemo(() => {
     const map: Record<string, number> = {
-      metal: 0,
-      trash: 0,
-      glass: 0,
-      paper: 0,
-      cardboard: 0,
       plastic: 0,
-      biological: 0,
+      glass: 0,
+      metal: 0,
+      paper: 0,
+      food_waste: 0,
+      general_waste: 0,
     };
     for (const r of rows) {
       const key = (r.appClass ?? '').toLowerCase().trim();

@@ -23,7 +23,7 @@ interface RecentScan {
   image_path: string | null;
 }
 
-const DATASET_TARGET = 50;
+const DATASET_TARGET = 200; // same threshold as get_ml_retraining_trigger_stats()
 
 export default function AdminHomePage() {
   const [loading, setLoading] = useState(true);

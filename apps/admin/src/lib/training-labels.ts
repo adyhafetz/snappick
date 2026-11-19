@@ -1,6 +1,6 @@
 /**
  * Which user/admin label edits change what a detection is trained as.
- * Shared by the export route; the Kaggle notebook (ml/notebooks/kaggle_waste_detector_retraining.ipynb)
+ * Shared by the export route; the Kaggle notebook (ml/retraining/kaggle_waste_detector_retraining.ipynb)
  * applies the same rules.
  *
  * - `remove`       -> the detection is dropped from training.

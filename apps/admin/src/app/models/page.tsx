@@ -36,7 +36,7 @@ interface ModelVersion {
   };
 }
 
-const LABELS = ['metal', 'trash', 'glass', 'paper', 'cardboard', 'plastic', 'biological'];
+const LABELS = ['plastic', 'glass', 'metal', 'paper', 'food_waste', 'general_waste'];
 const pct = (n: number) => (n * 100).toFixed(2);
 const ACCURACY_THRESHOLD = 0.65; // 65% mAP threshold for green recommendation
 
@@ -402,30 +402,6 @@ export default function ModelsPage() {
                       day: 'numeric',
                     })}
                   </div>
-                  {!isLive && !isBase && acc != null && liveAcc != null && (
-                    <div className="text-[11px] font-medium text-muted-foreground mt-0.5 truncate">
-                      <span
-                        className={
-                          acc - liveAcc > 0.00005
-                            ? 'text-emerald-700 font-bold'
-                            : acc - liveAcc < -0.00005
-                              ? 'text-rose-700 font-bold'
-                              : ''
-                        }
-                      >
-                        {acc - liveAcc >= 0 ? '+' : ''}
-                        {((acc - liveAcc) * 100).toFixed(2)} points compared with the one in use
-                      </span>
-                      {model.manifest?.community_images != null && (
-                        <> · trained with {model.manifest.community_images} photos from the app</>
-                      )}
-                    </div>
-                  )}
-                  {isLive && model.manifest?.community_images != null && (
-                    <div className="text-[11px] font-medium text-muted-foreground mt-0.5 truncate">
-                      {model.manifest.community_images} community images
-                    </div>
-                  )}
                 </div>
               </div>
 

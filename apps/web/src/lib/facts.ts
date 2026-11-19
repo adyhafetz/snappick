@@ -42,7 +42,7 @@ const ANSWERS: { test: RegExp; make: (s: Snapshot, period: Period, key: string) 
       'The area chart shows completed pickups each month. The bars show recycled materials and which districts completed the most pickups. Amber bars show requests that nobody collected. "Not enough data" means fewer than 5 households, so the figure is hidden to protect privacy.',
   },
   {
-    test: /material|plastic|paper|glass|metal|cardboard|recycle/i,
+    test: /material|plastic|paper|glass|metal|cardboard|food|waste|recycle/i,
     make: (s, p, k) => {
       const m = materialsFor(s, p, k).slice(0, 3);
       return m.length ? `Most recycled in ${districtName(s, k)}: ${m.map((x) => `${x.name} (${formatPct(x.share)})`).join(', ')}.` : 'No material data for this selection yet.';

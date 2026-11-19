@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import manifestJson from '../../../assets/models/model_manifest.json';
 import { parseManifest, validateManifestAgainstTensors } from './manifest';
 import { createInputTensor, createTransform, inputLayoutFromShape, inverseBox, type RgbaImage } from './preprocess';
-import { classWiseNms, classifyConfidence, decodeYoloOutput } from './postprocess';
+import { classWiseNms, classifyConfidence, decodeYoloOutput, toDetections, type RawDetection } from './postprocess';
 import { evaluateEligibility } from './rules';
-import { materialPresentation, pickupDecision } from './presentation';
+import { displayLabel, materialPresentation, pickupDecision } from './presentation';
 import { createReviewRows } from './review';
 
 const manifest = parseManifest(manifestJson);
@@ -47,7 +47,7 @@ function imageWide(): RgbaImage {
 
 describe('YOLO manifest contract', () => {
   it('decodes attributes-first raw output from manifest shape/layout', () => {
-    const compact = { ...manifest, input: { ...manifest.input, width: 10, height: 10 }, output: { ...manifest.output, shape: [1, 11, 1] } };
+    const compact = { ...manifest, input: { ...manifest.input, width: 10, height: 10 }, output: { ...manifest.output, shape: [1, 10, 1] } };
     const values = new Float32Array([0.5, 0.5, 0.4, 0.4, 0.05, 0.1, 0.8, 0.02, 0.01, 0.01, 0.01]);
     const [decoded] = decodeYoloOutput(values, compact);
     expect(decoded?.classId).toBe(2);
@@ -73,7 +73,7 @@ describe('YOLO manifest contract', () => {
     expect(classifyConfidence(0.9, 'metal', overridden)).toBe('uncertain');
   });
   it('reports readable manifest/tensor mismatch details', () => {
-    expect(() => validateManifestAgainstTensors(manifest, { shape: [1, 384, 384, 3], dataType: 'float32' }, { shape: [1, 11, 3024], dataType: 'float32' })).toThrow(/input shape mismatch.*\[1, 3, 384, 384\].*\[1, 384, 384, 3\]/i);
+    expect(() => validateManifestAgainstTensors(manifest, { shape: [1, 384, 384, 3], dataType: 'float32' }, { shape: [1, 10, 3024], dataType: 'float32' })).toThrow(/input shape mismatch.*\[1, 3, 384, 384\].*\[1, 384, 384, 3\]/i);
   });
 });
 
@@ -96,10 +96,27 @@ describe('rules and review rows', () => {
     expect(wetPlastic.classification).toBe('recyclable');
     expect(wetPlastic.color).toBe('#15803d');
     expect(pickupDecision('plastic', 'contaminated_wet', false, false)).toMatchObject({ eligibility: 'not_eligible' });
-    expect(materialPresentation('trash', false, false)).toMatchObject({ classification: 'not_recyclable', color: '#b42318' });
+    expect(materialPresentation('general_waste', false, false)).toMatchObject({ classification: 'not_recyclable', color: '#b42318' });
     expect(materialPresentation('plastic', true, false)).toMatchObject({ classification: 'unsure', color: '#64748b' });
     expect(pickupDecision('plastic', 'clean_dry', true, false).eligibility).toBe('needs_confirmation');
     expect(pickupDecision('plastic', 'clean_dry', true, true).eligibility).toBe('eligible');
   });
-});
 
+  it('shows readable names for detector labels', () => {
+    expect(displayLabel('food_waste')).toBe('Food waste');
+    expect(displayLabel('general_waste')).toBe('General waste');
+    expect(displayLabel('plastic')).toBe('Plastic');
+    expect(displayLabel('some_new_label')).toBe('Some new label');
+  });
+
+  it('drops a huge unsure box but keeps a huge confident box and small unsure boxes', () => {
+    const manifest = parseManifest(manifestJson);
+    const raw: RawDetection[] = [
+      { x1: 0.05, y1: 0.1, x2: 0.9, y2: 0.8, classId: 0, score: 0.5 },   // covers about 60% of the photo, unsure: a whole pile
+      { x1: 0.05, y1: 0.1, x2: 0.9, y2: 0.8, classId: 1, score: 0.9 },   // same size but confident: kept
+      { x1: 0.4, y1: 0.4, x2: 0.6, y2: 0.7, classId: 2, score: 0.3 },    // small and unsure: kept
+    ];
+    const kept = toDetections(raw, manifest);
+    expect(kept.map((d) => d.classId)).toEqual([1, 2]);
+  });
+});

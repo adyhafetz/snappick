@@ -27,7 +27,10 @@ import { useAuth } from '@/providers/AuthProvider';
 import {
   checkForModelUpdate,
   activateRemoteModel,
+  getActiveModelVersion,
+  BUNDLED_FALLBACK_VERSION,
 } from '@/lib/detector/manager';
+import { ModelDownloadBanner, useModelDownload } from '@/components/ModelDownloadBanner';
 import { supabase } from '@/lib/supabase';
 import { formatRating } from '@/lib/pickup/rating';
 import { deleteOwnStoredFiles } from '@/lib/account/delete-stored-files';
@@ -43,6 +46,20 @@ export default function ProfileScreen() {
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [activeVersion, setActiveVersion] = useState<string | null>(null);
+  const modelDownloading = useModelDownload().phase !== 'idle';
+
+  // Refresh after a download too, including one started from the Home screen's prompt.
+  useEffect(() => {
+    if (modelDownloading) return;
+    let active = true;
+    void getActiveModelVersion().then((version) => {
+      if (active) setActiveVersion(version);
+    });
+    return () => {
+      active = false;
+    };
+  }, [modelDownloading]);
 
   useEffect(() => {
     if (notice || error) {
@@ -136,10 +153,12 @@ export default function ProfileScreen() {
               onPress: () => {
                 void (async () => {
                   const ok = await activateRemoteModel(result.remoteModel!);
+                  setActiveVersion(await getActiveModelVersion());
+                  // An alert, not the notice at the top of the page: the user is looking at the button down here.
                   if (ok) {
-                    setNotice(`Model ${targetVersion} activated.`);
+                    Alert.alert('Detector updated', `${targetVersion.toUpperCase()} is now used for your scans.`);
                   } else {
-                    setError('Could not download model. Local detector retained.');
+                    Alert.alert('Update failed', 'Could not download the new detector. Your current detector is kept.');
                   }
                 })();
               },
@@ -463,9 +482,10 @@ export default function ProfileScreen() {
 
           {/* AI Model Updates Action */}
           <View className="pt-3.5 mt-3.5 border-t border-border/40">
+            <ModelDownloadBanner className="mb-3" />
             <Button
               variant="outline"
-              disabled={checkingModel}
+              disabled={checkingModel || modelDownloading}
               onPress={() => void handleCheckModelUpdate()}
               className="w-full h-11 rounded-2xl border-primary/20 bg-primary/5 flex-row items-center justify-center gap-2"
             >
@@ -475,9 +495,15 @@ export default function ProfileScreen() {
                 <RefreshCw size={15} color="#19806d" />
               )}
               <Text className="text-xs font-bold text-primary">
-                {checkingModel ? 'Checking...' : 'Check for Detector Update'}
+                {checkingModel ? 'Checking...' : modelDownloading ? 'Updating detector...' : 'Check for Detector Update'}
               </Text>
             </Button>
+            {activeVersion && (
+              <Text className="text-[11px] text-muted-foreground text-center mt-2">
+                Detector in use: {activeVersion.toUpperCase()}
+                {activeVersion === BUNDLED_FALLBACK_VERSION ? ' (built-in)' : ''}
+              </Text>
+            )}
           </View>
         </Card>
 

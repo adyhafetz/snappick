@@ -53,8 +53,8 @@ describe('Active Learning Classifier', () => {
     const detections: DetectionInput[] = [
       {
         score: 0.88,
-        originalLabel: 'cardboard',
-        currentLabel: 'cardboard',
+        originalLabel: 'paper',
+        currentLabel: 'paper',
         removed: true,
       },
     ];
@@ -103,7 +103,7 @@ describe('Active Learning Classifier', () => {
     const runs = 2000;
     let selectedCount = 0;
     const confidentDetections: DetectionInput[] = [
-      { score: 0.92, originalLabel: 'cardboard', currentLabel: 'cardboard' },
+      { score: 0.92, originalLabel: 'paper', currentLabel: 'paper' },
     ];
 
     for (let i = 0; i < runs; i++) {

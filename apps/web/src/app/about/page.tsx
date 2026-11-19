@@ -59,6 +59,13 @@ export default function About() {
           <p className="mt-4 text-ink/75">
             Detection and advice can be wrong, so the app always asks you to check what it found. We would rather be honest about the limits than promise more than a pilot can deliver.
           </p>
+          <p className="mt-4 text-sm text-ink/60">
+            Data credits: the detector is trained with photos from SnapPick users who agreed to it and with these public datasets: Garbage Classification V2 by Suman Kunwar; the{' '}
+            <a href="https://huggingface.co/datasets/larmkaixian/malaysia-trash-annotation" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
+              Malaysian Trash Annotation dataset
+            </a>{' '}
+            by K. X. Larm and A. Lawi (CC BY 4.0); Real-World Garbage-Waste Classification (5 classes) and Household Waste from Roboflow Universe (CC BY 4.0); and the MRS-YOLO waste dataset by Ren, Li and Gao (Apache-2.0).
+          </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-medium text-white hover:bg-primary-dark">
               See the dashboard <ArrowRight size={18} />
