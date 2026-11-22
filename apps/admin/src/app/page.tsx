@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { CountUp } from '@/components/CountUp';
+import { NewPhotosBar, usePhotoCounts } from '@/components/lab/NewPhotosBar';
 import { Button } from '@/components/ui/button';
 
 interface RecentScan {
@@ -34,6 +35,7 @@ export default function AdminHomePage() {
     openDisputes: 0,
   });
   const [recentScans, setRecentScans] = useState<RecentScan[]>([]);
+  const { counts: photoCounts } = usePhotoCounts();
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -153,29 +155,10 @@ export default function AdminHomePage() {
         ))}
       </div>
 
-      {/* Dataset */}
-      <Link href="/review" className="block mt-3.5">
-        <Card className="p-5 rounded-3xl bg-white border border-border/80 shadow-xs hover:shadow-md transition-shadow">
-          <div className="flex items-end justify-between mb-3">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Photos for the next detector
-              </div>
-              <div className="text-2xl font-black text-[#183e48] tracking-tight mt-1">
-                {stats.readyImages}
-                <span className="text-muted-foreground font-bold text-base"> of {DATASET_TARGET} suggested</span>
-              </div>
-            </div>
-            <ChevronRight size={16} className="text-[#8a9ea0] mb-1" />
-          </div>
-          <div className="w-full h-2.5 rounded-full bg-[#e8efe9] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-500 ease-brand"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </Card>
-      </Link>
+      {/* Photos for the next detector */}
+      <div className="mt-3.5">
+        <NewPhotosBar counts={photoCounts ?? { inFolder: 0, fromApp: 0, added: stats.readyImages }} href="/data" />
+      </div>
 
       {/* Recent */}
       <div className="mt-8 mb-3 flex items-center justify-between">

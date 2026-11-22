@@ -1,0 +1,76 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { CountUp } from '@/components/CountUp';
+
+/** Photos worth having before the next detector is trained (same threshold as get_ml_retraining_trigger_stats()). */
+export const PHOTO_TARGET = 200;
+
+export interface PhotoCounts {
+  /** Photos in the drop folder that were not added yet. */
+  inFolder: number;
+  /** Photos shared by app users that were not brought in yet. */
+  fromApp: number;
+  /** Photos already added (waiting, labelled or approved; not rejected). */
+  added: number;
+}
+
+/** The numbers of the bar, from the local admin routes. ok is false when they cannot be asked (for example on a hosted admin). */
+export function usePhotoCounts(): { counts: PhotoCounts | null; ok: boolean; reload: () => Promise<void> } {
+  const [counts, setCounts] = useState<PhotoCounts | null>(null);
+  const [ok, setOk] = useState(true);
+  const reload = useCallback(async () => {
+    try {
+      const [p, c] = await Promise.all([fetch('/api/lab/pool'), fetch('/api/lab/community')]);
+      if (!p.ok) throw new Error('pool');
+      const pool = await p.json();
+      const app = c.ok ? await c.json() : { pending: null };
+      setCounts({
+        inFolder: pool.drop?.waiting ?? 0,
+        fromApp: app.pending ?? 0,
+        added: pool.counts.total - pool.counts.byStatus.rejected,
+      });
+      setOk(true);
+    } catch {
+      setOk(false);
+    }
+  }, []);
+  useEffect(() => { void reload(); }, [reload]);
+  return { counts, ok, reload };
+}
+
+/**
+ * One bar for every photo that could go into the next detector: the ones waiting in the drop folder, the ones app users
+ * shared and the ones already added. On Overview the whole bar opens the Data page; on the Data page it carries the buttons.
+ */
+export function NewPhotosBar({ counts, href, actions }: { counts: PhotoCounts; href?: string; actions?: React.ReactNode }) {
+  const total = counts.inFolder + counts.fromApp + counts.added;
+  const progress = Math.min(100, Math.round((total / PHOTO_TARGET) * 100));
+  const parts = [
+    counts.inFolder ? `${counts.inFolder} in your folder` : null,
+    counts.fromApp ? `${counts.fromApp} from app users` : null,
+    counts.added ? `${counts.added} added` : null,
+  ].filter(Boolean);
+  const body = (
+    <Card className="p-5 rounded-3xl bg-white border border-border/80 shadow-xs hover:shadow-md transition-shadow">
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
+        <div>
+          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Photos for the next detector</div>
+          <div className="text-2xl font-black text-[#183e48] tracking-tight mt-1">
+            <CountUp value={total} />
+            <span className="text-muted-foreground font-bold text-base"> of {PHOTO_TARGET} suggested</span>
+          </div>
+          {parts.length > 0 && <div className="text-xs text-muted-foreground mt-1">{parts.join(' · ')}</div>}
+        </div>
+        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : <ChevronRight size={16} className="text-[#8a9ea0] mb-1" />}
+      </div>
+      <div className="w-full h-2.5 rounded-full bg-[#e8efe9] overflow-hidden">
+        <div className="h-full rounded-full bg-primary transition-[width] duration-500 ease-brand" style={{ width: `${progress}%` }} />
+      </div>
+    </Card>
+  );
+  return href ? <Link href={href} className="block">{body}</Link> : body;
+}

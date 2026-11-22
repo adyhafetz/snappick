@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, Download, FolderOpen, ImagePlus, RefreshCw } from 'lucide-react';
+import { ArrowRight, Download, FolderOpen, RefreshCw } from 'lucide-react';
 import { ClassBars } from '@/components/lab/ClassBars';
+import { NewPhotosBar } from '@/components/lab/NewPhotosBar';
 import type { DatasetStatus } from '@/lib/lab/server/overview';
 import type { CommunitySync } from '@/lib/lab/server/community';
 import type { PoolCounts } from '@/lib/lab/server/pool';
@@ -124,26 +125,26 @@ export default function DataPage() {
             </div>
           </div>
 
-          <div className={cn('rounded-3xl border p-4 flex flex-wrap items-center gap-3', newCount ? 'bg-amber-500/10 border-amber-500/30' : 'bg-white border-border')}>
-            <ImagePlus size={20} className={newCount ? 'text-amber-700' : 'text-muted-foreground'} />
-            <div className="flex-1 min-w-[12rem]">
-              <p className="font-black">{newCount ? `${plural(newCount, 'new photo')}` : 'No new photos'}</p>
-              {newCount > 0 && <p className="text-xs text-muted-foreground">{[inFolder ? `${inFolder} in your folder` : null, fromApp ? `${fromApp} from app users` : null].filter(Boolean).join(' · ')}</p>}
-            </div>
-            {waiting > 0 && (
-              <Link href="/review" className="h-10 px-3 rounded-xl text-amber-800 text-sm font-bold inline-flex items-center gap-1.5 hover:underline">
-                {waiting.toLocaleString()} to review <ArrowRight size={14} />
-              </Link>
-            )}
-            <button type="button" onClick={() => void openFolder()} disabled={busy !== null} title={pool?.drop.folder}
-              className="h-10 px-4 rounded-xl border border-border bg-white hover:border-primary/40 text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
-              <FolderOpen size={15} /> Open folder
-            </button>
-            <button type="button" onClick={() => void addAll()} disabled={busy !== null || (newCount === 0 && pending !== null)}
-              className="h-10 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
-              {busy === 'add' ? 'Adding…' : 'Add'}
-            </button>
-          </div>
+          <NewPhotosBar
+            counts={{ inFolder, fromApp, added: pool ? pool.counts.total - pool.counts.byStatus.rejected : 0 }}
+            actions={
+              <>
+                {waiting > 0 && (
+                  <Link href="/review" className="h-10 px-3 rounded-xl text-sm font-bold text-primary inline-flex items-center gap-1.5 hover:underline">
+                    {waiting.toLocaleString()} to review <ArrowRight size={14} />
+                  </Link>
+                )}
+                <button type="button" onClick={() => void openFolder()} disabled={busy !== null} title={pool?.drop.folder}
+                  className="h-10 px-4 rounded-xl border border-border bg-white hover:border-primary/40 text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
+                  <FolderOpen size={15} /> Open folder
+                </button>
+                <button type="button" onClick={() => void addAll()} disabled={busy !== null || (newCount === 0 && pending !== null)}
+                  className="h-10 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
+                  {busy === 'add' ? 'Adding…' : 'Add'}
+                </button>
+              </>
+            }
+          />
 
           <div>
             <h2 className="text-sm font-black uppercase tracking-wide text-muted-foreground mb-2">Public datasets <span className="font-mono normal-case tracking-normal font-normal text-xs">ml/data/public</span></h2>

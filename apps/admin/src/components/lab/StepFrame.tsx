@@ -12,8 +12,8 @@ export function StepFrame({ children }: { children: React.ReactNode }) {
   if (!step) return <>{children}</>;
   const prev = STEPS[step.n - 2], next = STEPS[step.n];
   return (
-    <div className="space-y-5">
-      <div className="space-y-3">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <nav className="flex gap-1 overflow-x-auto" aria-label="Detector steps">
           {STEPS.map((s) => {
             const active = s.n === step.n, done = s.n < step.n;
@@ -28,10 +28,7 @@ export function StepFrame({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="rounded-2xl bg-secondary/60 px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <p className="text-xs font-black uppercase tracking-wide text-primary">Step {step.n} of {STEPS.length}</p>
-          <p className="text-sm text-muted-foreground flex-1 min-w-[16rem]">{step.hint}</p>
-        </div>
+        <p className="hidden lg:block text-xs font-bold text-muted-foreground">Step {step.n} of {STEPS.length} · {step.hint}</p>
       </div>
       {children}
       <div className="flex justify-between gap-3 border-t border-border pt-5">

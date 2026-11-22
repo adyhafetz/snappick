@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Bot, Check, Loader2, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
 import { BoxEditor } from '@/components/lab/BoxEditor';
 import { CLASS_NAMES } from '@/lib/lab/classes';
-import type { Box, LabelledBy, OwnPhoto, PhotoStatus } from '@/lib/lab/own-photos';
+import type { LabelledBy, OwnPhoto, PhotoItem, PhotoStatus } from '@/lib/lab/own-photos';
 import type { PoolCounts } from '@/lib/lab/server/pool';
+import { CLASS_COLORS } from '@/lib/lab/preprocess';
 import { cn } from '@/lib/utils';
 
 interface PoolData { classes: string[]; photos: OwnPhoto[]; counts: PoolCounts }
@@ -18,7 +19,50 @@ const STATUS_TEXT: Record<PhotoStatus, string> = { new: 'To label', labelled: 'L
 const STATUS_STYLE: Record<PhotoStatus, string> = {
   new: 'bg-amber-500 text-white', labelled: 'bg-sky-600 text-white', approved: 'bg-primary text-white', rejected: 'bg-black/60 text-white',
 };
-const same = (a: Box | null, b: Box | null) => (a === null || b === null ? a === b : a.every((v, i) => Math.abs(v - b[i]) < 1e-6));
+const same = (a: PhotoItem[], b: PhotoItem[]) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Makes an element as tall as the space left on the screen below it, so the whole page fits without scrolling. */
+function useFitHeight(): [React.RefObject<HTMLDivElement | null>, number | null] {
+  const ref = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    function fit() {
+      if (!ref.current) return;
+      if (window.innerWidth < 1024) { setHeight(null); return; }
+      setHeight(Math.max(440, Math.floor(window.innerHeight - ref.current.getBoundingClientRect().top - 24)));
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  return [ref, height];
+}
+
+/** The height of an element, kept up to date, for sizing the photo to its frame. */
+function useHeight(): [React.RefObject<HTMLDivElement | null>, number] {
+  const ref = useRef<HTMLDivElement>(null);
+  const [h, setH] = useState(0);
+  const attach = useCallback(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setH(el.clientHeight));
+    ro.observe(el);
+    setH(el.clientHeight);
+    return () => ro.disconnect();
+  }, []);
+  // The frame only exists once a photo is open, so look for it after every render until it is found.
+  const seen = useRef<HTMLDivElement | null>(null);
+  const stop = useRef<(() => void) | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (ref.current !== seen.current) {
+      stop.current?.();
+      seen.current = ref.current;
+      stop.current = attach();
+    }
+  });
+  useEffect(() => () => stop.current?.(), []);
+  return [ref, h];
+}
 
 export default function InboxPage() {
   const [data, setData] = useState<PoolData | null>(null);
@@ -26,10 +70,13 @@ export default function InboxPage() {
   const [note, setNote] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusFilter>('waiting');
   const [stem, setStem] = useState<string | null>(null);
-  const [cls, setCls] = useState<string | null>(null);
-  const [box, setBox] = useState<Box | null>(null);
+  const [items, setItems] = useState<PhotoItem[]>([]);
+  const [sel, setSel] = useState<number | null>(null);
+  const [cls, setCls] = useState<PhotoItem['cls']>('plastic');
   const [whole, setWhole] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [rootRef, fitHeight] = useFitHeight();
+  const [stageRef, stageHeight] = useHeight();
 
   const apply = useCallback((body: Partial<PoolData> & Pick<PoolData, 'photos' | 'counts'>) => setData((prev) => ({ classes: body.classes ?? prev?.classes ?? [], photos: body.photos, counts: body.counts })), []);
   const load = useCallback(async () => {
@@ -51,18 +98,31 @@ export default function InboxPage() {
     if (!stem || (!list.some((p) => p.stem === stem) && !photo)) setStem(list[0].stem);
   }, [list, stem, photo]);
 
-  // Opening another photo loads its saved class and box; a shot with no label yet starts with the class of the previous shot of the item.
+  // Opening another photo loads its boxes; a photo with none starts with the class of the previous shot of the same item.
   useEffect(() => {
-    if (!photo) { setCls(null); setBox(null); return; }
+    if (!photo) { setItems([]); setSel(null); return; }
     const prev = photos.filter((p) => p.group === photo.group && p.stem !== photo.stem && p.items.length).slice(-1)[0];
-    setCls(photo.items[0]?.cls ?? prev?.items[0]?.cls ?? null);
-    setBox(photo.items[0]?.box ?? null);
+    setItems(photo.items.map((i) => ({ ...i })));
+    setSel(photo.items.length ? 0 : null);
+    setCls(photo.items[0]?.cls ?? prev?.items[0]?.cls ?? 'plastic');
   }, [photo?.stem]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // One box: draw and pick as you like. Several boxes (a scan with more items): fix each item's class.
-  const editable = !!photo && photo.items.length <= 1;
-  const askOk = photo?.source === 'own';
-  const dirty = !!photo && editable && (cls !== (photo.items[0]?.cls ?? null) || !same(box, photo.items[0]?.box ?? null));
+  const dirty = !!photo && !same(items, photo.items);
+
+  function edit(next: PhotoItem[], nextSel: number | null) {
+    setItems(next);
+    setSel(nextSel);
+    if (nextSel !== null && next[nextSel]) setCls(next[nextSel].cls);
+  }
+  function pickClass(k: PhotoItem['cls']) {
+    setCls(k);
+    if (sel !== null) setItems((cur) => cur.map((it, i) => (i === sel ? { ...it, cls: k } : it)));
+  }
+  function deleteBox() {
+    if (sel === null) return;
+    setItems((cur) => cur.filter((_, i) => i !== sel));
+    setSel(null);
+  }
 
   async function call(label: string, url: string, method: string, body: unknown): Promise<PoolData | null> {
     setBusy(label);
@@ -85,10 +145,14 @@ export default function InboxPage() {
   const nextStem = () => list[index + 1]?.stem ?? list[index - 1]?.stem ?? null;
 
   async function approve() {
-    if (!photo) return;
+    if (!photo || !items.length) return;
     const go = nextStem();
     const change: Record<string, unknown> = { stem: photo.stem, status: 'approved' };
-    if (dirty) { change.cls = cls; change.box = box; change.wholeGroup = whole && cls !== (photo.items[0]?.cls ?? null); }
+    if (dirty) {
+      change.items = items;
+      // One item whose class changed: the same class goes to the other shots of the item, if asked.
+      if (whole && items.length === 1 && photo.items.length === 1 && items[0].cls !== photo.items[0].cls) { change.cls = items[0].cls; change.wholeGroup = true; }
+    }
     if (await call('approve', '/api/lab/pool', 'PUT', change)) setStem(go);
   }
   async function reject() {
@@ -107,18 +171,11 @@ export default function InboxPage() {
   async function setSameItem(sameItem: boolean) {
     if (photo) await call('item', '/api/lab/pool', 'PUT', { stem: photo.stem, newItem: !sameItem });
   }
-  async function fixItem(i: number, to: string) {
-    if (!photo) return;
-    await call('item', '/api/lab/pool', 'PUT', { stem: photo.stem, items: photo.items.map((it, k) => (k === i ? { ...it, cls: to } : it)) });
-  }
-  async function dropItem(i: number) {
-    if (!photo) return;
-    await call('item', '/api/lab/pool', 'PUT', { stem: photo.stem, items: photo.items.filter((_, k) => k !== i) });
-  }
-  async function useAi() {
-    if (!photo?.ai?.cls) return;
-    setCls(photo.ai.cls);
-    if (photo.ai.box) setBox(photo.ai.box);
+  function useAi() {
+    const ai = photo?.ai;
+    if (!ai?.cls) return;
+    if (!items.length && ai.box) { setItems([{ cls: ai.cls, box: ai.box }]); setSel(0); setCls(ai.cls); }
+    else pickClass(ai.cls);
   }
 
   async function askAi(stems: string[] | 'all') {
@@ -131,7 +188,7 @@ export default function InboxPage() {
       if (!r.ok) throw new Error(out.error);
       apply(out);
       const failed = out.failed as { stem: string; error: string }[];
-      if (out.asked) setNote(`AI looked at ${out.asked} photo${out.asked === 1 ? '' : 's'}. Check what it suggested before you approve.`);
+      if (out.asked) setNote(`AI looked at ${out.asked} photo${out.asked === 1 ? '' : 's'}. Check its suggestions before you approve.`);
       if (failed.length) setError(`${failed.length} could not be labelled: ${failed[0].error}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -144,20 +201,20 @@ export default function InboxPage() {
     const waiting = photos.filter((p) => p.status === 'labelled' && p.items.length);
     if (!waiting.length) return;
     const by = (Object.keys(BY) as LabelledBy[]).map((k) => [k, waiting.filter((p) => p.by === k).length] as const).filter(([, n]) => n);
-    const text = by.map(([k, n]) => `${n} labelled by ${BY[k]}`).join(', ');
-    if (!confirm(`Approve ${waiting.length} labelled photos (${text}) so training can use them? Photos that are still unlabelled stay here.`)) return;
+    if (!confirm(`Approve ${waiting.length} labelled photos (${by.map(([k, n]) => `${n} labelled by ${BY[k]}`).join(', ')}) so training can use them? Photos that are still unlabelled stay here.`)) return;
     const out = await call('approve-all', '/api/lab/pool', 'PUT', { approveWaiting: {} });
-    if (out) setNote(`${(out as unknown as { approved: number }).approved} photos approved. They are in the training pool now.`);
+    if (out) setNote(`${(out as unknown as { approved: number }).approved} photos approved.`);
   }
 
-  // Keys: 1-6 pick the class, Enter approves, arrows move between photos.
+  // Keys: 1-6 pick the class, Delete removes the selected box, Enter approves, arrows move between photos.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const tag = (e.target as HTMLElement)?.tagName;
-      if (!data || !editable || tag === 'INPUT' || tag === 'SELECT') return;
+      if (!data || !photo || tag === 'INPUT' || tag === 'SELECT') return;
       const n = Number(e.key);
-      if (n >= 1 && n <= data.classes.length) setCls(data.classes[n - 1]);
-      else if (e.key === 'Enter' && photo && photo.status !== 'approved' && (photo.items.length || (cls && box))) void approve();
+      if (n >= 1 && n <= data.classes.length) pickClass(data.classes[n - 1] as PhotoItem['cls']);
+      else if (e.key === 'Delete' || e.key === 'Backspace') deleteBox();
+      else if (e.key === 'Enter' && photo.status !== 'approved' && items.length) void approve();
       else if (e.key === 'ArrowRight') setStem(list[Math.min(list.length - 1, index + 1)]?.stem ?? null);
       else if (e.key === 'ArrowLeft') setStem(list[Math.max(0, index - 1)]?.stem ?? null);
     }
@@ -171,183 +228,161 @@ export default function InboxPage() {
   const askable = photos.filter((p) => p.source === 'own' && p.status !== 'rejected' && !p.ai).length;
   const prev = index > 0 ? list[index - 1] : undefined;
   const sameAsPrevious = !!photo && !!prev && prev.group === photo.group && prev.source === photo.source;
-  const canApprove = !!photo && photo.status !== 'approved' && (editable ? !!(cls && box) || photo.items.length > 0 : photo.items.length > 0);
-  const aiDiffers = !!photo?.ai?.cls && photo.ai.cls !== cls;
+  const shots = photo ? photos.filter((p) => p.group === photo.group).length : 0;
+  const askOk = photo?.source === 'own';
+  const aiDiffers = !!photo?.ai?.cls && (sel === null ? true : photo.ai.cls !== items[sel]?.cls);
 
   const FILTERS: { id: StatusFilter; label: string; n: number }[] = c ? [
-    { id: 'waiting', label: 'Waiting for you', n: waiting },
+    { id: 'waiting', label: 'Waiting', n: waiting },
     { id: 'approved', label: 'Approved', n: c.byStatus.approved },
     { id: 'rejected', label: 'Rejected', n: c.byStatus.rejected },
   ] : [];
 
   return (
-    <div className="animate-appear space-y-5">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <Link href="/review/labels" className="mr-auto text-xs font-bold text-muted-foreground hover:text-foreground">Dataset labels</Link>
-        <div className="flex flex-wrap items-center gap-2">
+    <div ref={rootRef} style={fitHeight ? { height: fitHeight } : undefined} className="flex flex-col gap-3 animate-appear">
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        {FILTERS.map((f) => (
+          <button key={f.id} type="button" onClick={() => setFilter(f.id)}
+            className={cn('h-9 px-3 rounded-xl border text-sm font-bold', filter === f.id ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-white text-muted-foreground hover:text-foreground')}>
+            {f.label} <span className="tabular-nums opacity-70">{f.n}</span>
+          </button>
+        ))}
+        <Link href="/review/labels" className="ml-1 text-xs font-bold text-muted-foreground hover:text-foreground">Dataset labels</Link>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => void askAi('all')} disabled={busy !== null || askable === 0}
-            className="h-10 px-4 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 hover:border-primary/40 disabled:opacity-50">
-            {busy === 'ai' ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} className="text-primary" />} Ask AI to label {askable || ''}
+            className="h-9 px-3 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 hover:border-primary/40 disabled:opacity-50">
+            {busy === 'ai' ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} className="text-primary" />} Ask AI {askable || ''}
           </button>
           <button type="button" onClick={() => void approveAll()} disabled={busy !== null || approvable === 0}
-            className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50">
-            <Check size={15} /> Approve all labelled {approvable || ''}
+            className="h-9 px-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50">
+            <Check size={14} /> Approve all {approvable || ''}
           </button>
         </div>
       </div>
 
-      {error && <p className="rounded-2xl bg-destructive/10 border border-destructive/20 p-3 text-sm font-semibold text-destructive">{error}</p>}
-      {note && <p className="rounded-2xl bg-primary/10 border border-primary/20 p-3 text-sm font-semibold text-primary">{note}</p>}
+      {error && <p className="shrink-0 rounded-xl bg-destructive/10 border border-destructive/20 px-3 py-2 text-sm font-semibold text-destructive">{error}</p>}
+      {note && <p className="shrink-0 rounded-xl bg-primary/10 border border-primary/20 px-3 py-2 text-sm font-semibold text-primary">{note}</p>}
       {!data && !error && <p className="text-sm text-muted-foreground">Loading…</p>}
 
-      {data && c && (
-        <div className="flex flex-wrap items-center gap-2">
-          {FILTERS.map((f) => (
-            <button key={f.id} type="button" onClick={() => setFilter(f.id)}
-              className={cn('h-9 px-3 rounded-xl border text-sm font-bold', filter === f.id ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-white text-muted-foreground hover:text-foreground')}>
-              {f.label} <span className="tabular-nums opacity-70">{f.n}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {data && c && c.total === 0 && (
-        <div className="rounded-3xl bg-white border border-dashed border-border p-10 text-center">
-          <p className="font-black">No photos yet</p>
-          <p className="text-sm text-muted-foreground mt-1">Add photos on the <Link href="/data" className="font-bold text-primary">Data page</Link>.</p>
-        </div>
-      )}
-      {data && c && c.total > 0 && list.length === 0 && (
+      {data && c && (c.total === 0 || list.length === 0) && (
         <div className="rounded-3xl bg-white border border-border p-8 text-center">
-          <p className="font-black">{filter === 'waiting' ? 'All reviewed' : 'No photos here'}</p>
-          <p className="text-sm text-muted-foreground mt-1">{filter === 'waiting' ? `${c.byStatus.approved} approved` : ''}</p>
+          <p className="font-black">{c.total === 0 ? 'No photos yet' : filter === 'waiting' ? 'All reviewed' : 'No photos here'}</p>
+          {c.total === 0 && <p className="text-sm text-muted-foreground mt-1">Add photos on the <Link href="/data" className="font-bold text-primary">Data page</Link>.</p>}
         </div>
       )}
 
       {data && photo && list.length > 0 && (
-        <div className="grid gap-5 lg:grid-cols-[1fr_15rem]">
-          <div className="rounded-3xl bg-white border border-border p-4 space-y-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className={cn('rounded-md px-2 py-0.5 font-bold', STATUS_STYLE[photo.status])}>{STATUS_TEXT[photo.status]}</span>
-              {photo.by && photo.items.length > 0 && <span className="text-muted-foreground">labelled by {BY[photo.by]}</span>}
-              <span className="ml-auto text-muted-foreground">{index + 1} of {list.length}</span>
-            </div>
+        <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_17rem_4.5rem]">
+          <div ref={stageRef} className="min-h-[18rem] rounded-2xl bg-white border border-border p-2 flex items-center justify-center overflow-hidden">
+            <BoxEditor key={photo.stem} src={urlFor(photo.stem)} items={items} sel={sel} defaultCls={cls} maxHeight={Math.max(200, stageHeight - 16)} onChange={edit} />
+          </div>
 
-            <div className="flex justify-center">
-              {editable
-                ? <BoxEditor key={photo.stem} src={urlFor(photo.stem)} box={box} onChange={setBox} />
-                : <BoxEditor key={photo.stem} src={urlFor(photo.stem)} others={photo.items} />}
+          <div className="rounded-2xl bg-white border border-border p-3 flex flex-col gap-3 overflow-y-auto min-h-0">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className={cn('rounded-md px-2 py-0.5 font-bold', STATUS_STYLE[photo.status])}>{STATUS_TEXT[photo.status]}</span>
+              {photo.by && photo.items.length > 0 && <span className="text-muted-foreground">by {BY[photo.by]}</span>}
+              <span className="ml-auto text-muted-foreground tabular-nums">{index + 1} / {list.length}</span>
             </div>
 
             {(photo.edits?.length || photo.removed?.length) ? (
-              <div className="rounded-2xl bg-amber-500/10 p-3 text-sm space-y-1">
+              <div className="rounded-xl bg-amber-500/10 px-2.5 py-2 text-xs space-y-1">
                 {photo.edits?.map((e) => (
-                  <p key={e.id}>{e.type === 'remove' ? `The user removed a ${CLASS_NAMES[e.from ?? ''] ?? 'detected'} item.` : `The user changed ${CLASS_NAMES[e.from ?? ''] ?? 'a label'} to ${CLASS_NAMES[e.to ?? ''] ?? 'another label'}.`}</p>
+                  <p key={e.id}>{e.type === 'remove' ? `User removed a ${CLASS_NAMES[e.from ?? ''] ?? 'detected'} item.` : `User changed ${CLASS_NAMES[e.from ?? ''] ?? 'a label'} to ${CLASS_NAMES[e.to ?? ''] ?? 'another label'}.`}</p>
                 ))}
                 {photo.removed?.map((r, i) => (
                   <p key={i} className="flex items-center gap-2">
                     Removed: {CLASS_NAMES[r.cls]}
                     <button type="button" disabled={busy !== null} onClick={() => void call('item', '/api/lab/pool', 'PUT', { stem: photo.stem, putBack: i })}
-                      className="h-7 px-2 rounded-lg bg-white border border-border text-xs font-bold hover:border-primary/40 disabled:opacity-50">Put back</button>
+                      className="h-6 px-2 rounded-md bg-white border border-border text-[11px] font-bold hover:border-primary/40 disabled:opacity-50">Put back</button>
                   </p>
                 ))}
               </div>
             ) : null}
 
-            {editable ? (
-              <div className="space-y-3">
-                <div>
-                  <p className="text-sm font-bold mb-2">What is it?</p>
-                  <div className="flex flex-wrap gap-2">
-                    {data.classes.map((k, i) => (
-                      <button key={k} type="button" onClick={() => setCls(k)}
-                        className={cn('h-10 px-4 rounded-xl border text-sm font-bold transition-colors', cls === k ? 'border-primary bg-primary text-white' : 'border-border bg-white hover:border-primary/40')}>
-                        <span className="opacity-60 mr-1.5">{i + 1}</span>{CLASS_NAMES[k] ?? k}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {askOk && (
-
-
-                <div className="rounded-2xl bg-secondary/50 p-3 flex flex-wrap items-center gap-3 text-sm">
-                  <Bot size={16} className="text-primary shrink-0" />
-                  {photo.ai ? (
-                    <>
-                      <span>AI says <span className="font-bold">{photo.ai.cls ? CLASS_NAMES[photo.ai.cls] : 'no waste item or not sure'}</span>{photo.ai.cls ? ` (${Math.round(photo.ai.confidence * 100)}%)` : ''}{photo.ai.cls && !photo.ai.box ? ', no box' : ''}.</span>
-                      {aiDiffers && <button type="button" onClick={() => void useAi()} className="h-8 px-3 rounded-lg bg-white border border-border text-xs font-bold hover:border-primary/40">Use it</button>}
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-muted-foreground">No AI answer</span>
-                      <button type="button" onClick={() => void askAi([photo.stem])} disabled={busy !== null}
-                        className="h-8 px-3 rounded-lg bg-white border border-border text-xs font-bold hover:border-primary/40 disabled:opacity-50">Ask AI</button>
-                    </>
-                  )}
-                </div>
-
-
-                )}
-                {photos.filter((p) => p.group === photo.group).length > 1 && (
-                <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} className="h-4 w-4 accent-[#19806d]" />
-                  Same class for the other shots of this item ({photos.filter((p) => p.group === photo.group).length} shots)
-                </label>
-                )}
-                {prev && prev.source === 'own' && photo.source === 'own' && (
-                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <input type="checkbox" checked={sameAsPrevious} disabled={busy !== null} onChange={(e) => void setSameItem(e.target.checked)} className="h-4 w-4 accent-[#19806d]" />
-                    Same item as the photo before
-                  </label>
+            <div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {data.classes.map((k, i) => {
+                  const active = (sel !== null ? items[sel]?.cls : cls) === k;
+                  return (
+                    <button key={k} type="button" onClick={() => pickClass(k as PhotoItem['cls'])}
+                      className={cn('h-9 px-2 rounded-lg border text-xs font-bold transition-colors flex items-center gap-1.5 text-left', active ? 'text-white border-transparent' : 'border-border bg-white hover:border-primary/40')}
+                      style={active ? { background: CLASS_COLORS[k as PhotoItem['cls']] } : undefined}>
+                      <span className="opacity-60">{i + 1}</span><span className="truncate">{CLASS_NAMES[k] ?? k}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                <span>{items.length ? `${items.length} box${items.length === 1 ? '' : 'es'}` : 'Drag on the photo to draw a box'}</span>
+                {sel !== null && (
+                  <button type="button" onClick={deleteBox} className="font-bold text-muted-foreground hover:text-destructive inline-flex items-center gap-1"><Trash2 size={11} /> Delete box</button>
                 )}
               </div>
-            ) : (
-              <div className="space-y-2">
-                <p className="text-sm font-bold">Items found ({photo.items.length})</p>
-                {photo.items.map((it, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <select value={it.cls} onChange={(e) => void fixItem(i, e.target.value)} disabled={busy !== null} className="h-9 rounded-xl border border-border bg-white px-2 text-sm font-bold">
-                      {data.classes.map((k) => <option key={k} value={k}>{CLASS_NAMES[k] ?? k}</option>)}
-                    </select>
-                    <button type="button" onClick={() => void dropItem(i)} disabled={busy !== null} className="h-9 px-3 rounded-xl border border-border bg-white text-xs font-bold text-muted-foreground hover:text-destructive">Not an item</button>
-                  </div>
-                ))}
+            </div>
+
+            {askOk && (
+              <div className="rounded-xl bg-secondary/50 px-2.5 py-2 flex flex-wrap items-center gap-2 text-xs">
+                <Bot size={14} className="text-primary shrink-0" />
+                {photo.ai ? (
+                  <>
+                    <span className="flex-1 min-w-0">{photo.ai.cls ? <><span className="font-bold">{CLASS_NAMES[photo.ai.cls]}</span> {Math.round(photo.ai.confidence * 100)}%</> : 'Not sure'}</span>
+                    {photo.ai.cls && aiDiffers && <button type="button" onClick={useAi} className="h-7 px-2 rounded-md bg-white border border-border font-bold hover:border-primary/40">Use</button>}
+                  </>
+                ) : (
+                  <>
+                    <span className="flex-1 text-muted-foreground">No AI answer</span>
+                    <button type="button" onClick={() => void askAi([photo.stem])} disabled={busy !== null} className="h-7 px-2 rounded-md bg-white border border-border font-bold hover:border-primary/40 disabled:opacity-50">Ask AI</button>
+                  </>
+                )}
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+            {(shots > 1 || (prev && askOk)) && (
+              <div className="space-y-1.5 text-xs text-muted-foreground">
+                {shots > 1 && (
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} className="h-3.5 w-3.5 accent-[#19806d]" />
+                    Same class for all {shots} shots
+                  </label>
+                )}
+                {prev && askOk && prev.source === 'own' && (
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={sameAsPrevious} disabled={busy !== null} onChange={(e) => void setSameItem(e.target.checked)} className="h-3.5 w-3.5 accent-[#19806d]" />
+                    Same item as the one before
+                  </label>
+                )}
+              </div>
+            )}
+
+            <div className="mt-auto space-y-2 pt-1">
               {photo.status !== 'approved' && (
-                <button type="button" onClick={() => void approve()} disabled={busy !== null || !canApprove}
-                  className="h-11 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50">
+                <button type="button" onClick={() => void approve()} disabled={busy !== null || items.length === 0}
+                  className="w-full h-10 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50">
                   <Check size={15} /> Approve and next
                 </button>
               )}
-              {photo.status === 'rejected'
-                ? <button type="button" onClick={() => void restore()} disabled={busy !== null} className="h-11 px-4 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 disabled:opacity-50"><RotateCcw size={15} /> Put back</button>
-                : <button type="button" onClick={() => void reject()} disabled={busy !== null} className="h-11 px-4 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 disabled:opacity-50"><X size={15} /> Reject</button>}
-              {photo.status === 'approved' && <span className="text-sm text-primary font-bold">In the training pool. Changing it sends it back here for approval.</span>}
-              <button type="button" onClick={() => void remove()} disabled={busy !== null}
-                className="h-11 px-4 rounded-xl border border-border bg-white text-sm font-bold text-muted-foreground hover:text-destructive flex items-center gap-2 disabled:opacity-50 ml-auto"><Trash2 size={15} /> Remove</button>
+              {photo.status === 'approved' && <p className="text-xs font-bold text-primary">In the training pool. Changing it sends it back here.</p>}
+              <div className="grid grid-cols-2 gap-2">
+                {photo.status === 'rejected'
+                  ? <button type="button" onClick={() => void restore()} disabled={busy !== null} className="h-9 rounded-lg border border-border bg-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"><RotateCcw size={13} /> Put back</button>
+                  : <button type="button" onClick={() => void reject()} disabled={busy !== null} className="h-9 rounded-lg border border-border bg-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"><X size={13} /> Reject</button>}
+                <button type="button" onClick={() => void remove()} disabled={busy !== null} className="h-9 rounded-lg border border-border bg-white text-xs font-bold text-muted-foreground hover:text-destructive flex items-center justify-center gap-1.5 disabled:opacity-50"><Trash2 size={13} /> Remove</button>
+              </div>
             </div>
           </div>
 
-          <div className="rounded-3xl bg-white border border-border p-3 max-h-[78vh] overflow-y-auto">
-            <ul className="grid grid-cols-3 lg:grid-cols-2 gap-2">
-              {list.map((p) => (
-                <li key={p.stem}>
-                  <button type="button" onClick={() => setStem(p.stem)} aria-label={`Photo ${p.stem}`}
-                    className={cn('relative block w-full aspect-square rounded-xl overflow-hidden border-2', p.stem === stem ? 'border-primary' : 'border-transparent hover:border-primary/40')}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={urlFor(p.stem)} alt="" loading="lazy" className="h-full w-full object-cover" />
-                    <span className={cn('absolute bottom-1 left-1 right-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold truncate', STATUS_STYLE[p.status])}>
-                      {p.status === 'labelled' && p.items[0] ? `${CLASS_NAMES[p.items[0].cls]}${p.items.length > 1 ? ` +${p.items.length - 1}` : ''}` : STATUS_TEXT[p.status]}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="hidden lg:flex flex-col gap-1.5 overflow-y-auto min-h-0 pr-0.5">
+            {list.map((p) => (
+              <li key={p.stem} className="shrink-0">
+                <button type="button" onClick={() => setStem(p.stem)} aria-label={`Photo ${p.stem}`}
+                  className={cn('relative block w-full aspect-square rounded-lg overflow-hidden border-2', p.stem === stem ? 'border-primary' : 'border-transparent hover:border-primary/40')}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={urlFor(p.stem)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <span className={cn('absolute top-1 right-1 h-2.5 w-2.5 rounded-full ring-2 ring-white', STATUS_STYLE[p.status].split(' ')[0])} />
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
