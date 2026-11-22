@@ -76,6 +76,8 @@ export default function InboxPage() {
   const [cls, setCls] = useState<PhotoItem['cls']>('plastic');
   const [whole, setWhole] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  // Two-step buttons instead of browser pop-ups, which some embedded browsers swallow.
+  const [confirming, setConfirming] = useState<'all' | 'remove' | null>(null);
   const [rootRef, fitHeight] = useFitHeight();
   const [stageRef, stageHeight] = useHeight();
 
@@ -165,7 +167,8 @@ export default function InboxPage() {
     if (photo) await call('restore', '/api/lab/pool', 'PUT', { stem: photo.stem, status: 'new' });
   }
   async function remove() {
-    if (!photo || !confirm('Remove this photo for good?')) return;
+    if (!photo) return;
+    setConfirming(null);
     const go = nextStem();
     if (await call('remove', '/api/lab/pool', 'DELETE', { stem: photo.stem })) setStem(go);
   }
@@ -199,10 +202,7 @@ export default function InboxPage() {
   }
 
   async function approveAll() {
-    const waiting = photos.filter((p) => p.status === 'labelled' && p.items.length);
-    if (!waiting.length) return;
-    const by = (Object.keys(BY) as LabelledBy[]).map((k) => [k, waiting.filter((p) => p.by === k).length] as const).filter(([, n]) => n);
-    if (!confirm(`Approve ${waiting.length} labelled photos (${by.map(([k, n]) => `${n} labelled by ${BY[k]}`).join(', ')}) so training can use them? Photos that are still unlabelled stay here.`)) return;
+    setConfirming(null);
     const out = await call('approve-all', '/api/lab/pool', 'PUT', { approveWaiting: {} });
     if (out) setNote(`${(out as unknown as { approved: number }).approved} photos approved.`);
   }
@@ -254,10 +254,18 @@ export default function InboxPage() {
             className="h-9 px-3 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 hover:border-primary/40 disabled:opacity-50">
             {busy === 'ai' ? <Loader2 size={14} className="animate-spin" /> : <SnapBotMark size={16} />} Ask SnapBot {askable || ''}
           </button>
-          <button type="button" onClick={() => void approveAll()} disabled={busy !== null || approvable === 0}
-            className="h-9 px-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50">
-            <Check size={14} /> Approve all {approvable || ''}
-          </button>
+          {confirming === 'all' ? (
+            <span className="flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/5 pl-3 pr-1 h-9 text-sm font-bold">
+              Approve {approvable}?
+              <button type="button" onClick={() => void approveAll()} disabled={busy !== null} className="h-7 px-3 rounded-lg bg-primary text-white text-xs font-bold disabled:opacity-50">Yes</button>
+              <button type="button" onClick={() => setConfirming(null)} className="h-7 px-2 rounded-lg text-xs font-bold text-muted-foreground">No</button>
+            </span>
+          ) : (
+            <button type="button" onClick={() => setConfirming('all')} disabled={busy !== null || approvable === 0}
+              className="h-9 px-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50">
+              <Check size={14} /> Approve all {approvable || ''}
+            </button>
+          )}
         </div>
       </div>
 
@@ -367,7 +375,14 @@ export default function InboxPage() {
                 {photo.status === 'rejected'
                   ? <button type="button" onClick={() => void restore()} disabled={busy !== null} className="h-9 rounded-lg border border-border bg-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"><RotateCcw size={13} /> Put back</button>
                   : <button type="button" onClick={() => void reject()} disabled={busy !== null} className="h-9 rounded-lg border border-border bg-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"><X size={13} /> Reject</button>}
-                <button type="button" onClick={() => void remove()} disabled={busy !== null} className="h-9 rounded-lg border border-border bg-white text-xs font-bold text-muted-foreground hover:text-destructive flex items-center justify-center gap-1.5 disabled:opacity-50"><Trash2 size={13} /> Remove</button>
+                {confirming === 'remove' ? (
+                  <span className="flex items-center justify-center gap-1 h-9 rounded-lg border border-destructive/40 text-xs font-bold">
+                    <button type="button" onClick={() => void remove()} disabled={busy !== null} className="px-2 text-destructive disabled:opacity-50">Remove</button>
+                    <button type="button" onClick={() => setConfirming(null)} className="px-2 text-muted-foreground">Keep</button>
+                  </span>
+                ) : (
+                  <button type="button" onClick={() => setConfirming('remove')} disabled={busy !== null} className="h-9 rounded-lg border border-border bg-white text-xs font-bold text-muted-foreground hover:text-destructive flex items-center justify-center gap-1.5 disabled:opacity-50"><Trash2 size={13} /> Remove</button>
+                )}
               </div>
             </div>
           </div>
