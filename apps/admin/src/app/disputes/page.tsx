@@ -282,7 +282,7 @@ export default function DisputesPage() {
                 style={{ animationDelay: `${Math.min(i, 5) * 70}ms` }}
                 className="animate-appear block w-full text-left"
               >
-                <Card className="p-3.5 rounded-3xl bg-white border border-border/80 shadow-xs hover:shadow-md transition-shadow flex items-center justify-between">
+                <Card className="p-3.5 rounded-3xl bg-white border border-border/80 shadow-xs flex items-center justify-between">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div
                       className={`h-11 w-11 rounded-2xl border flex items-center justify-center shrink-0 ${style.tint}`}

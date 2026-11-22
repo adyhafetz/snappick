@@ -103,7 +103,7 @@ async function download(url: string, target: string): Promise<void> {
 /** Downloads a Hugging Face dataset's annotation files (a few MB). Photos come later, one by one. */
 export async function downloadLabels(ds: DatasetEntry): Promise<number> {
   if (ds.source.type !== 'huggingface' || !ds.source.annotationFiles?.length) {
-    throw new Error(`${ds.name}: download it by hand into ml/data/public/${ds.id}/ (see docs/BASELINE_GUIDE.md).`);
+    throw new Error(`${ds.name}: put its files in its folder under data/public (see docs/BASELINE_GUIDE.md).`);
   }
   for (const f of ds.source.annotationFiles) {
     const target = insideRoot(datasetDir(ds), f);

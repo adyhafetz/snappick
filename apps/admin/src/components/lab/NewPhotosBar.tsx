@@ -55,7 +55,7 @@ export function NewPhotosBar({ counts, href, actions }: { counts: PhotoCounts; h
     counts.added ? `${counts.added} added` : null,
   ].filter(Boolean);
   const body = (
-    <Card className="p-5 rounded-3xl bg-white border border-border/80 shadow-xs hover:shadow-md transition-shadow">
+    <Card className="p-5 rounded-3xl bg-white border border-border/80 shadow-xs">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
         <div>
           <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Photos for the next detector</div>

@@ -22,19 +22,20 @@ export const askable = (photos: OwnPhoto[]) => photos.filter((p) => p.source ===
 async function ask(supabase: SupabaseClient, stem: string): Promise<void> {
   const photo = readPool().find((p) => p.stem === stem);
   if (!photo) throw new Error('No such photo.');
-  if (photo.source !== 'own') throw new Error('Photos shared from the app are never sent to an AI service.');
+  if (photo.source !== 'own') throw new Error('SnapBot only looks at photos we added. Photos shared from the app are never sent.');
   const jpeg = await sharp(fs.readFileSync(imageFile(stem))).resize({ width: SEND_SIDE, height: SEND_SIDE, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
   const { data, error } = await supabase.functions.invoke(FUNCTION, { body: { image: jpeg.toString('base64') } });
   if (error) {
     // The function's own message (for example "AI is not configured") is in the response body.
     let detail = error.message;
     try { const body = await (error as unknown as { context?: Response }).context?.json(); detail = body?.error ?? body?.message ?? detail; } catch { /* keep the generic message */ }
-    if (/not found|404|non-2xx/i.test(detail) && !/AI is not configured|Admins only|Sign in/i.test(detail)) detail = 'AI labelling is not set up yet: the ai-label function is not deployed to Supabase.';
+    if (/not found|404|non-2xx/i.test(detail) && !/AI is not configured|Admins only|Sign in/i.test(detail)) detail = 'SnapBot is not set up yet: the ai-label function is not deployed to Supabase.';
     throw new Error(detail);
   }
   const cls = typeof data?.class === 'string' && (CLASSES as readonly string[]).includes(data.class) ? (data.class as (typeof CLASSES)[number]) : null;
   const box: Box | null = isBox(data?.box) ? data.box : null;
-  applyAi(stem, { cls, box, confidence: Number(data?.confidence) || 0, at: Date.now() });
+  const reason = typeof data?.reason === 'string' ? data.reason.slice(0, 160) : undefined;
+  applyAi(stem, { cls, box, confidence: Number(data?.confidence) || 0, ...(reason ? { reason } : {}), at: Date.now() });
 }
 
 /** Asks AI about these photos, a few at a time. A failure on one photo does not stop the rest. */

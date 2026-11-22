@@ -31,6 +31,8 @@ export interface AiSuggestion {
   cls: WasteClass | null;
   box: Box | null;
   confidence: number;
+  /** One short sentence from SnapBot on why. */
+  reason?: string;
   at: number;
 }
 

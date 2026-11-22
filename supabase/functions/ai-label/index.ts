@@ -13,7 +13,7 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-const PROMPT = `You label photos of single waste items for a recycling app's training data. The photo shows one main item (sometimes a few shots of the same item) on a floor.
+const PROMPT = `You are SnapBot, the SnapPick recycling assistant, helping an admin label photos of single waste items for the app's training data. The photo shows one main item (sometimes a few shots of the same item) on a floor.
 Pick the material of the main item:
 - plastic: bottles, containers, bags, film, wrappers made of plastic, caps, cutlery, bubble wrap
 - glass: bottles, jars
@@ -23,7 +23,8 @@ Pick the material of the main item:
 - general_waste: anything else that cannot be recycled, or mixed materials (for example padded mailers)
 If the photo shows batteries, electronics, bulbs, chemicals or no waste item at all, answer "none".
 Also give a tight box around the whole item as fractions of the photo: [x1, y1, x2, y2] with 0,0 at the top left and 1,1 at the bottom right.
-Answer with JSON only: {"class": "<one of the materials or none>", "confidence": <0 to 1>, "box": [x1, y1, x2, y2] or null}`;
+Add a "reason" of at most 12 words saying what you saw (for example "clear PET bottle with a blue label").
+Answer with JSON only: {"class": "<one of the materials or none>", "confidence": <0 to 1>, "box": [x1, y1, x2, y2] or null, "reason": "<short>"}`;
 
 Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -56,7 +57,7 @@ Deno.serve(async (request: Request) => {
       body: JSON.stringify({
         model: Deno.env.get('OPENAI_LABEL_MODEL') ?? Deno.env.get('OPENAI_MODEL') ?? 'gpt-4o-mini',
         temperature: 0,
-        max_tokens: 120,
+        max_tokens: 160,
         response_format: { type: 'json_object' },
         messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image}`, detail: 'low' } }] }],
       }),
@@ -67,7 +68,8 @@ Deno.serve(async (request: Request) => {
     const cls = CLASSES.includes(parsed.class) ? parsed.class : null;
     const box = Array.isArray(parsed.box) && parsed.box.length === 4 && parsed.box.every((n) => typeof n === 'number' && n >= 0 && n <= 1) && parsed.box[2] - parsed.box[0] >= 0.02 && parsed.box[3] - parsed.box[1] >= 0.02 ? parsed.box : null;
     const confidence = Math.min(1, Math.max(0, Number(parsed.confidence) || 0));
-    return json({ class: cls, box, confidence });
+    const reason = typeof parsed.reason === 'string' ? parsed.reason.slice(0, 160) : '';
+    return json({ class: cls, box, confidence, reason });
   } catch {
     return json({ error: 'The AI service did not answer.' }, 502);
   }

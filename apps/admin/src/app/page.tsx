@@ -141,7 +141,7 @@ export default function AdminHomePage() {
         {tiles.map(({ href, label, value, icon: Icon, color, tint, ring }, i) => (
           <Link key={label} href={href} className="block animate-appear" style={{ animationDelay: `${i * 70}ms` }}>
             <Card
-              className={`p-4 rounded-3xl bg-white border ${ring} shadow-xs hover:shadow-md transition-shadow`}
+              className={`p-4 rounded-3xl bg-white border ${ring} shadow-xs`}
             >
               <div
                 className={`h-9 w-9 rounded-2xl border flex items-center justify-center mb-3 ${tint}`}

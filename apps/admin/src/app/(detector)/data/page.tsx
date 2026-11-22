@@ -147,7 +147,7 @@ export default function DataPage() {
           />
 
           <div>
-            <h2 className="text-sm font-black uppercase tracking-wide text-muted-foreground mb-2">Public datasets <span className="font-mono normal-case tracking-normal font-normal text-xs">ml/data/public</span></h2>
+            <h2 className="text-sm font-black uppercase tracking-wide text-muted-foreground mb-2">Public datasets</h2>
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               {publicSets.map((d) => (
                 <div key={d.id} title={d.credit ?? undefined} className="rounded-2xl bg-white border border-border px-4 py-3 flex items-center justify-between gap-3">

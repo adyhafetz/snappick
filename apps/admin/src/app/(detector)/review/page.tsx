@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Bot, Check, Loader2, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
+import { Check, Loader2, RotateCcw, Trash2, X } from 'lucide-react';
 import { BoxEditor } from '@/components/lab/BoxEditor';
 import { CLASS_NAMES } from '@/lib/lab/classes';
 import type { LabelledBy, OwnPhoto, PhotoItem, PhotoStatus } from '@/lib/lab/own-photos';
 import type { PoolCounts } from '@/lib/lab/server/pool';
 import { CLASS_COLORS } from '@/lib/lab/preprocess';
+import { SnapBotMark } from '@/components/lab/SnapBotMark';
 import { cn } from '@/lib/utils';
 
 interface PoolData { classes: string[]; photos: OwnPhoto[]; counts: PoolCounts }
@@ -188,7 +189,7 @@ export default function InboxPage() {
       if (!r.ok) throw new Error(out.error);
       apply(out);
       const failed = out.failed as { stem: string; error: string }[];
-      if (out.asked) setNote(`AI looked at ${out.asked} photo${out.asked === 1 ? '' : 's'}. Check its suggestions before you approve.`);
+      if (out.asked) setNote(`SnapBot looked at ${out.asked} photo${out.asked === 1 ? '' : 's'}. Check its suggestions before you approve.`);
       if (failed.length) setError(`${failed.length} could not be labelled: ${failed[0].error}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -251,7 +252,7 @@ export default function InboxPage() {
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => void askAi('all')} disabled={busy !== null || askable === 0}
             className="h-9 px-3 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 hover:border-primary/40 disabled:opacity-50">
-            {busy === 'ai' ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} className="text-primary" />} Ask AI {askable || ''}
+            {busy === 'ai' ? <Loader2 size={14} className="animate-spin" /> : <SnapBotMark size={16} />} Ask SnapBot {askable || ''}
           </button>
           <button type="button" onClick={() => void approveAll()} disabled={busy !== null || approvable === 0}
             className="h-9 px-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50">
@@ -322,16 +323,16 @@ export default function InboxPage() {
 
             {askOk && (
               <div className="rounded-xl bg-secondary/50 px-2.5 py-2 flex flex-wrap items-center gap-2 text-xs">
-                <Bot size={14} className="text-primary shrink-0" />
+                <SnapBotMark size={18} />
                 {photo.ai ? (
                   <>
-                    <span className="flex-1 min-w-0">{photo.ai.cls ? <><span className="font-bold">{CLASS_NAMES[photo.ai.cls]}</span> {Math.round(photo.ai.confidence * 100)}%</> : 'Not sure'}</span>
+                    <span className="flex-1 min-w-0">{photo.ai.cls ? <><span className="font-bold">{CLASS_NAMES[photo.ai.cls]}</span> {Math.round(photo.ai.confidence * 100)}%</> : 'Not sure'}{photo.ai.reason && <span className="block text-muted-foreground">{photo.ai.reason}</span>}</span>
                     {photo.ai.cls && aiDiffers && <button type="button" onClick={useAi} className="h-7 px-2 rounded-md bg-white border border-border font-bold hover:border-primary/40">Use</button>}
                   </>
                 ) : (
                   <>
-                    <span className="flex-1 text-muted-foreground">No AI answer</span>
-                    <button type="button" onClick={() => void askAi([photo.stem])} disabled={busy !== null} className="h-7 px-2 rounded-md bg-white border border-border font-bold hover:border-primary/40 disabled:opacity-50">Ask AI</button>
+                    <span className="flex-1 text-muted-foreground">SnapBot has not looked yet</span>
+                    <button type="button" onClick={() => void askAi([photo.stem])} disabled={busy !== null} className="h-7 px-2 rounded-md bg-white border border-border font-bold hover:border-primary/40 disabled:opacity-50">Ask SnapBot</button>
                   </>
                 )}
               </div>
