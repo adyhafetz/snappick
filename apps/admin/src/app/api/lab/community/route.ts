@@ -4,12 +4,12 @@ import { requireAdmin } from '@/lib/supabase-server';
 
 export const dynamic = 'force-dynamic';
 
-/** When the "Photos from the app" dataset was last updated, and what it holds. */
+/** When the shared photos were last checked, and what happened. */
 export async function GET() {
   return respond(() => ({ sync: communityStatus() }));
 }
 
-/** Copies the shared photos that are ready (no label edit waiting for review) to this computer, as the "Photos from the app" dataset. */
+/** Brings new shared photos (no label edit waiting for review) into the inbox of the SnapPick pool. Photos already there stay as they are. */
 export async function POST() {
   return respond(async () => {
     const admin = await requireAdmin();

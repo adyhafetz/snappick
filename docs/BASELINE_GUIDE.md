@@ -32,20 +32,24 @@ Tick which datasets take part and see how many photos and items of each material
 | **Household piles** | About 220 dense piles with every item boxed | Nothing (`snappick-household-waste`). |
 | **Phone photos: varied backgrounds** | About 1,500 phone photos in different light, centre-cropped | Nothing (`snappick-mrs-waste`). |
 | **Close-ups of packaging** | About 1,400 close-up phone photos | Nothing (`snappick-bower-waste`). |
-| **My photos** | Your own single-item photos, several shots per item | Data > My photos: import a folder, check the suggested items, give each a material and a box. |
-| **Photos from the app** | Scans people chose to share | **Update from the app**: pulls consented, verified scans into a folder (see below). |
+| **SnapPick photos** | Photos we add ourselves plus photos shared by app users, in one pool | Add them (two ways, below), then approve them in Review. Only approved photos are used. |
 
 The Kaggle datasets are made from raw downloads by `node scripts/curate-datasets.mjs`: one copy of each photo (Roboflow exports repeat photos with augmented copies, which would leak between training and test), photos with unmappable classes left out, and a capped, balanced sample so training stays short. To rebuild, put the raw downloads in `ml/data/_incoming`, run the script, then upload the output folders as private Kaggle datasets.
 
-**My photos.** Import a folder of photos from the phone (for example `adb pull /sdcard/DCIM/Camera`). Photos are turned upright, shrunk to 1024 px and stripped of location data. The app suggests which shots show the same item (by colour, close in time); fix the suggestions by hand. Giving an item its material applies to every shot of it. A photo is used for training only when it has a material and a box. All shots of one item go to training or to testing together, so the test score stays honest.
+### Two ways to add photos
 
-**Photos from the app.** Only scans from people who turned on both Photo Backup and AI Model Training are used. Label edits that no admin has checked yet stay out. Each update rebuilds the folder, crops the photo to its centre square like the phone does and clips boxes to it.
+Both end in the **New photos** inbox in Review. Nothing reaches training before it is approved there.
 
-Local datasets (My photos, Photos from the app) reach Kaggle as a zip in the private `training-data` bucket behind a 24 hour link, so no Supabase keys go to Kaggle.
+- **Upload photos** (Data page): choose photos, or give a folder on this computer (for example copied from the phone with `adb pull /sdcard/DCIM/Camera`). Photos are turned upright, shrunk to 1024 px and stripped of location data. Shots of the same item are suggested from colour and time; fix them in Review. All shots of one item go to training or to testing together, so the test score stays honest.
+- **From app users** (Data page, "Check for new photos"): scans from people who turned on both Photo Backup and AI Model Training. Photos whose label edits no admin has checked yet wait until they are checked on Review > App label edits. Each photo is cut to the centre square like the phone sees it and arrives with the boxes the app found. Photos already in the pool are not touched, and photos whose owner stopped sharing are removed on the next check.
+
+Photos made here reach Kaggle as a zip in the private `training-data` bucket behind a 24 hour link (only approved photos are packed), so no Supabase keys go to Kaggle.
 
 ## Review
 
-- **Photos from the app**: label edits people made while scanning (see MODEL_LIFECYCLE.md).
+- **New photos**: the inbox. Each photo shows its box and material. Fix them if needed, then **Approve and next** (or Enter), **Reject**, or **Remove**. A photo moves through To label, Labelled, Approved or Rejected; changing an approved photo sends it back for approval. You can label by hand, or press **Ask AI** (one photo) or **Ask AI to label** (all your own photos that have no answer yet). AI fills only photos that have no label, shows its suggestion beside anything already labelled, and never approves. **Approve all labelled** approves everything labelled in one go after a confirmation that lists who labelled them (you, AI, Claude, the app).
+  - AI works through the admin-only `ai-label` edge function (the OpenAI key stays in Supabase). Only photos we added are ever sent; photos from app users never are.
+- **App label edits**: label changes people made while scanning (see MODEL_LIFECYCLE.md).
 - **Dataset labels**: with six labels there is nothing you must label before training. This tab is for fixing mistakes: after a run, the notebook lists photos where the model disagrees with the label ("wrong class?", "missing box?", "box not found"). Most flags are the model being wrong, so look before you change anything. Pick the material and save.
 
 | Key | Does |

@@ -4,8 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import sharp from 'sharp';
 import { resolveTrainingClass } from '@/lib/training-labels';
 import { CLASSES } from '../classes';
-import { datasetDir, writeAtomic } from './data';
-import { COMMUNITY_ID } from './local-photos';
+import { PATHS, writeAtomic } from './data';
+import { addAppPhoto, appRefs, dropWithdrawn, POOL_ID } from './pool';
 
 export const YOLO_CLASSES: readonly string[] = CLASSES;
 
@@ -20,7 +20,7 @@ export interface CommunitySample {
 /**
  * The photos people chose to share for training (storage consent and training opt-in) with their boxes. A scan whose label
  * edit an admin has not checked yet is left out; checked edits change or remove the box. Shared by the JSON export and the
- * sync that fills the "Photos from the app" dataset.
+ * sync that fills the pool's inbox.
  */
 export async function communitySamples(supabase: SupabaseClient): Promise<CommunitySample[]> {
   const { data: scans, error: scansErr } = await supabase
@@ -86,10 +86,9 @@ export function centreSquareBoxes(width: number, height: number, boxes: { cls: n
   return { side, left, top, boxes: out };
 }
 
-export interface CommunitySync { photos: number; boxes: number; skipped: number; byClass: Record<string, number>; syncedAt: string }
+export interface CommunitySync { added: number; alreadyThere: number; skipped: number; removed: number; syncedAt: string }
 
-const root = () => path.join(datasetDir({ id: COMMUNITY_ID } as never));
-const statusFile = () => path.join(root(), '_sync.json');
+const statusFile = () => path.join(PATHS.data, POOL_ID, '_sync.json');
 
 export function communityStatus(): CommunitySync | null {
   try {
@@ -99,17 +98,25 @@ export function communityStatus(): CommunitySync | null {
   }
 }
 
-/** Copies the shared photos that are ready to ml/data/community-photos, cut to the centre square like the phone sees them, each with its labels. The folder is rebuilt every time. */
+/** The scans whose owners still share them for training (both consents on), whether or not a label edit waits for review. */
+async function sharedScanIds(supabase: SupabaseClient): Promise<Set<string>> {
+  const { data, error } = await supabase.from('scans').select('id').eq('image_storage_consent', true).eq('training_opt_in', true).not('image_path', 'is', null);
+  if (error) throw error;
+  return new Set((data ?? []).map((s) => s.id as string));
+}
+
+/**
+ * Brings new shared photos into the pool's inbox, cut to the centre square like the phone sees them, each with the items the
+ * app found (and the user's checked edits). Photos already in the pool are left alone (they may be reviewed), and photos
+ * whose owner stopped sharing are removed.
+ */
 export async function syncCommunity(supabase: SupabaseClient): Promise<CommunitySync> {
+  const removed = dropWithdrawn(await sharedScanIds(supabase));
+  const known = appRefs();
   const samples = await communitySamples(supabase);
-  const staging = path.join(root(), '.staging');
-  const images = path.join(staging, 'images'), labels = path.join(staging, 'labels');
-  fs.rmSync(staging, { recursive: true, force: true });
-  fs.mkdirSync(images, { recursive: true });
-  fs.mkdirSync(labels, { recursive: true });
-  let photos = 0, boxes = 0, skipped = 0;
-  const byClass: Record<string, number> = {};
+  let added = 0, alreadyThere = 0, skipped = 0;
   for (const s of samples) {
+    if (known.has(s.scan_id)) { alreadyThere += 1; continue; }
     if (!s.image_storage_path || !s.annotations.length) { skipped += 1; continue; }
     const dl = await supabase.storage.from('scans').download(s.image_storage_path);
     if (dl.error || !dl.data) { skipped += 1; continue; }
@@ -118,19 +125,12 @@ export async function syncCommunity(supabase: SupabaseClient): Promise<Community
     if (!meta.width || !meta.height) { skipped += 1; continue; }
     const cut = centreSquareBoxes(meta.width, meta.height, s.annotations.map((a) => ({ cls: a.class_index, cx: a.bbox[0], cy: a.bbox[1], w: a.bbox[2], h: a.bbox[3] })));
     if (!cut.boxes.length) { skipped += 1; continue; }
-    await sharp(input).rotate().extract({ left: Math.floor(cut.left), top: Math.floor(cut.top), width: Math.floor(cut.side), height: Math.floor(cut.side) }).jpeg({ quality: 88 }).toFile(path.join(images, `${s.scan_id}.jpg`));
-    fs.writeFileSync(path.join(labels, `${s.scan_id}.txt`), cut.boxes.map((b) => `${b.cls} ${b.cx.toFixed(6)} ${b.cy.toFixed(6)} ${b.w.toFixed(6)} ${b.h.toFixed(6)}`).join('\n') + '\n');
-    photos += 1;
-    boxes += cut.boxes.length;
-    for (const b of cut.boxes) byClass[CLASSES[b.cls]] = (byClass[CLASSES[b.cls]] ?? 0) + 1;
+    const jpeg = await sharp(input).rotate().extract({ left: Math.floor(cut.left), top: Math.floor(cut.top), width: Math.floor(cut.side), height: Math.floor(cut.side) }).jpeg({ quality: 88 }).toBuffer();
+    const items = cut.boxes.map((b) => ({ cls: CLASSES[b.cls], box: [b.cx - b.w / 2, b.cy - b.h / 2, b.cx + b.w / 2, b.cy + b.h / 2].map((v) => Math.min(1, Math.max(0, v))) as [number, number, number, number] }));
+    addAppPhoto(jpeg, items, s.scan_id, Date.parse(s.created_at) || null);
+    added += 1;
   }
-  // Swap the new folders in only after everything was written.
-  for (const sub of ['images', 'labels']) {
-    fs.rmSync(path.join(root(), sub), { recursive: true, force: true });
-    fs.renameSync(path.join(staging, sub), path.join(root(), sub));
-  }
-  fs.rmSync(staging, { recursive: true, force: true });
-  const result: CommunitySync = { photos, boxes, skipped, byClass, syncedAt: new Date().toISOString() };
+  const result: CommunitySync = { added, alreadyThere, skipped, removed, syncedAt: new Date().toISOString() };
   writeAtomic(statusFile(), JSON.stringify(result, null, 1) + '\n');
   return result;
 }

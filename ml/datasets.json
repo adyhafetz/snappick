@@ -224,9 +224,9 @@
       "credit": "Hugging Face BowerApp/bower-waste-annotations (Bower, Sugi Group AB). MIT"
     },
     {
-      "id": "own-malaysia",
-      "name": "My photos",
-      "about": "Single items photographed on a floor at home, several shots of each, labelled here in the admin (Data, My photos). All shots of one item stay together, either for training or for testing.",
+      "id": "snappick-photos",
+      "name": "SnapPick photos",
+      "about": "Photos we add ourselves (single items, several shots of each) and photos people share from the app. Each one is labelled and approved in Review before it is used. All shots of one item stay together, either for training or for testing.",
       "source": {
         "type": "upload"
       },
@@ -245,30 +245,7 @@
         "seed": 42,
         "groups": true
       },
-      "credit": "Own photos"
-    },
-    {
-      "id": "community-photos",
-      "name": "Photos from the app",
-      "about": "Scans people chose to share for training, with label edits an admin has checked (Review). Update them from the app on the Data page.",
-      "source": {
-        "type": "upload"
-      },
-      "labels": "yolo",
-      "classIds": [
-        "plastic",
-        "glass",
-        "metal",
-        "paper",
-        "food_waste",
-        "general_waste"
-      ],
-      "prepare": "as-is",
-      "test": {
-        "random": 0.2,
-        "seed": 42
-      },
-      "credit": "SnapPick users who agreed to share photos for training"
+      "credit": "SnapPick: our own photos and photos shared by app users who agreed to it"
     }
   ]
 }

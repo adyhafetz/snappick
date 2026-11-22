@@ -5,7 +5,7 @@ import { zipSync } from 'fflate';
 import type { DatasetEntry } from '../datasets';
 import { packName } from '../own-photos';
 import { datasetDir } from './data';
-import { OWN_ID, readOwn } from './local-photos';
+import { POOL_ID, readPool } from './pool';
 
 /** The private storage bucket that carries photos made here (your own, from the app) to a training run. Admins only (migration 20261122000100). */
 export const BUCKET = 'training-data';
@@ -15,26 +15,23 @@ const MAX_BYTES = 48 * 1024 * 1024;
 const LINK_SECONDS = 24 * 3600;
 const KEEP = 2;
 
-/** The labelled photos of a dataset made on this computer, as one zip (images/ and labels/). */
+/** The approved photos of the pool as one zip (images/ and labels/). */
 export function packDataset(ds: DatasetEntry): { zip: Uint8Array; photos: number } {
+  if (ds.id !== POOL_ID) throw new Error(`${ds.name} is not a dataset made on this computer.`);
   const dir = datasetDir(ds);
   const files: Record<string, Uint8Array> = {};
   let photos = 0;
-  // Your own photos go under group-first names, so the run keeps shots of one item on one side of the test split.
-  const groups = ds.id === OWN_ID ? new Map(readOwn().map((p) => [p.stem, p.group])) : null;
-  const images = path.join(dir, 'images');
-  if (fs.existsSync(images)) {
-    for (const f of fs.readdirSync(images).filter((n) => /\.(jpe?g|png|webp)$/i.test(n)).sort()) {
-      const label = path.join(dir, 'labels', f.replace(/\.[^.]+$/, '.txt'));
-      if (!fs.existsSync(label) || !fs.readFileSync(label, 'utf8').trim()) continue;
-      const stem = f.replace(/\.[^.]+$/, '');
-      const name = groups ? packName(groups.get(stem) ?? 0, stem) : stem;
-      files[`images/${name}${f.slice(stem.length)}`] = new Uint8Array(fs.readFileSync(path.join(images, f)));
-      files[`labels/${name}.txt`] = new Uint8Array(fs.readFileSync(label));
-      photos += 1;
-    }
+  // Photos go under group-first names, so the run keeps shots of one item on one side of the test split.
+  for (const p of readPool().filter((x) => x.status === 'approved' && x.items.length)) {
+    const image = path.join(dir, 'images', `${p.stem}.jpg`);
+    const label = path.join(dir, 'labels', `${p.stem}.txt`);
+    if (!fs.existsSync(image) || !fs.existsSync(label)) continue;
+    const name = packName(p.group, p.stem);
+    files[`images/${name}.jpg`] = new Uint8Array(fs.readFileSync(image));
+    files[`labels/${name}.txt`] = new Uint8Array(fs.readFileSync(label));
+    photos += 1;
   }
-  if (!photos) throw new Error(`${ds.name} has no labelled photos yet.`);
+  if (!photos) throw new Error(`${ds.name} has no approved photos yet. Approve some in Review first.`);
   // JPEG photos do not shrink in a zip, so store them as they are (level 0): fast, and the size is predictable.
   return { zip: zipSync(files, { level: 0 }), photos };
 }

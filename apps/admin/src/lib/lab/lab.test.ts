@@ -27,7 +27,7 @@ const MALAY_ASK = { ...MALAY, classMap: ASK_MAP, ask: { 'm-paper': { question: '
 
 describe('dataset list (ml/datasets.json)', () => {
   it('reads the real file', () => {
-    expect(REGISTRY.map((d) => d.id)).toEqual(['garbage-classification-subset', 'malaysian-trash', 'real-world-waste', 'household-waste', 'mrs-waste', 'bower-waste', 'own-malaysia', 'community-photos']);
+    expect(REGISTRY.map((d) => d.id)).toEqual(['garbage-classification-subset', 'malaysian-trash', 'real-world-waste', 'household-waste', 'mrs-waste', 'bower-waste', 'snappick-photos']);
     expect(MALAY.ask).toBeUndefined();
     expect(MALAY.classMap).toMatchObject({ 'm-paper': 'paper', 'm-composite': 'general_waste' });
   });
@@ -460,12 +460,12 @@ describe('own photos', () => {
     expect(yoloLine('general_waste', [0, 0, 1, 1])).toBe('5 0.500000 0.500000 1.000000 1.000000');
   });
   it('lists the shots of one item', () => {
-    const p = (stem: string, group: number) => ({ stem, group, takenAt: null, cls: null, box: null });
+    const p = (stem: string, group: number) => ({ stem, group, takenAt: null, source: 'own' as const, status: 'new' as const, by: null, items: [] });
     expect(groupMembers([p('p0001', 1), p('p0002', 1), p('p0003', 2)], 'p0002').map((x) => x.stem)).toEqual(['p0001', 'p0002']);
     expect(groupMembers([p('p0001', 1)], 'nope')).toEqual([]);
   });
-  it('is a dataset the registry accepts, tested by whole items', () => {
-    const ds = JSON.parse(REGISTRY_TEXT).datasets.find((d: { id: string }) => d.id === 'own-malaysia');
+  it('is one dataset the registry accepts for photos made here, tested by whole items', () => {
+    const ds = JSON.parse(REGISTRY_TEXT).datasets.find((d: { id: string }) => d.id === 'snappick-photos');
     expect(ds.source.type).toBe('upload');
     expect(ds.test.groups).toBe(true);
     expect(() => parseRegistry(REGISTRY_TEXT)).not.toThrow();
@@ -481,7 +481,7 @@ describe('own photos and comparison groups on this computer', () => {
     return dir;
   }
 
-  it('imports photos, suggests items from colours, saves labels as YOLO files and packs the labelled ones', async () => {
+  it('moves photos through the inbox: import, label, approve, and packs only the approved ones', async () => {
     const sharp = (await import('sharp')).default;
     // A light floor with one coloured item on it: the same colour is the same item.
     const item = async (colour: string, w = 600, h = 800) =>
@@ -491,46 +491,93 @@ describe('own photos and comparison groups on this computer', () => {
     const dir = await tmpLab();
     process.env.LAB_ML_DIR = dir;
     vi.resetModules(); // the data folder is read when the module loads
-    const own = await import('./server/local-photos');
+    const pool = await import('./server/pool');
     const uploads = await import('./server/uploads');
     const { datasetById } = await import('./server/data');
     const t0 = 1_700_000_000_000;
-    const a = await own.importOwnPhoto(await item('#c02020', 2000, 3000), t0);
-    const b = await own.importOwnPhoto(await item('#cc2828', 800, 600), t0 + 8_000);
-    const c = await own.importOwnPhoto(await item('#2030c0', 800, 600), t0 + 16_000);
+    const a = await pool.importOwnPhoto(await item('#c02020', 2000, 3000), t0);
+    const b = await pool.importOwnPhoto(await item('#cc2828', 800, 600), t0 + 8_000);
+    const c = await pool.importOwnPhoto(await item('#2030c0', 800, 600), t0 + 16_000);
     expect([a.stem, b.stem, c.stem]).toEqual(['p0001', 'p0002', 'p0003']);
     expect([a.group, b.group, c.group]).toEqual([1, 1, 2]);
+    expect(pool.readPool().map((p) => [p.source, p.status])).toEqual([['own', 'new'], ['own', 'new'], ['own', 'new']]);
     // the stored photo is shrunk to 1024 px on its long side
-    const stored = await sharp(path.join(dir, 'data', 'own-malaysia', 'images', 'p0001.jpg')).metadata();
+    const stored = await sharp(path.join(dir, 'data', 'snappick-photos', 'images', 'p0001.jpg')).metadata();
     expect(Math.max(stored.width!, stored.height!)).toBe(1024);
-    // a class for the whole item, a box for one shot
-    own.saveOwnLabel(a.stem, { cls: 'glass', box: [0.1, 0.2, 0.6, 0.9] }, true);
-    expect(own.readOwn().filter((p) => p.cls === 'glass').map((p) => p.stem)).toEqual(['p0001', 'p0002']);
-    expect(fs.readFileSync(path.join(dir, 'data', 'own-malaysia', 'labels', 'p0001.txt'), 'utf8')).toBe('1 0.350000 0.550000 0.500000 0.700000\n');
-    expect(fs.existsSync(path.join(dir, 'data', 'own-malaysia', 'labels', 'p0002.txt'))).toBe(false); // no box yet
-    expect(() => own.saveOwnLabel(a.stem, { box: [0.5, 0.5, 0.51, 0.9] }, false)).toThrow(/box must be/);
-    expect(() => own.saveOwnLabel(a.stem, { cls: 'wood' }, false)).toThrow(/Unknown class/);
-    // the person says the third photo shows the same item as the second after all, then that it does not
-    own.saveOwnLabel(c.stem, { newItem: false }, false);
-    expect(own.readOwn().map((p) => p.group)).toEqual([1, 1, 1]);
-    own.saveOwnLabel(c.stem, { newItem: true }, false);
-    expect(own.readOwn().map((p) => p.group)).toEqual([1, 1, 2]);
-    const ds = datasetById('own-malaysia')!;
-    expect(own.localCounts(ds)).toMatchObject({ labelled: 1, unlabelled: 2, boxes: { glass: 1 } });
+    // a label makes the photo "labelled"; the class goes to every other shot of the item that has a box
+    pool.saveLabel(b.stem, { cls: 'glass', box: [0.2, 0.2, 0.7, 0.8] }, false);
+    pool.saveLabel(a.stem, { cls: 'glass', box: [0.1, 0.2, 0.6, 0.9] }, true);
+    expect(pool.readPool().map((p) => [p.stem, p.status, p.by, p.items[0]?.cls])).toEqual([['p0001', 'labelled', 'me', 'glass'], ['p0002', 'labelled', 'me', 'glass'], ['p0003', 'new', null, undefined]]);
+    expect(fs.readFileSync(path.join(dir, 'data', 'snappick-photos', 'labels', 'p0001.txt'), 'utf8')).toBe('1 0.350000 0.550000 0.500000 0.700000\n');
+    expect(fs.existsSync(path.join(dir, 'data', 'snappick-photos', 'labels', 'p0003.txt'))).toBe(false); // no box yet
+    expect(() => pool.saveLabel(a.stem, { box: [0.5, 0.5, 0.51, 0.9] }, false)).toThrow(/box must be/);
+    expect(() => pool.saveLabel(a.stem, { cls: 'wood' }, false)).toThrow(/Unknown class/);
+    expect(() => pool.saveLabel(c.stem, { status: 'approved' }, false)).toThrow(/Label the photo/);
+    expect(() => pool.saveLabel(c.stem, { cls: 'glass' }, false)).toThrow(/draw a box/);
+    // nothing is ready until a photo is approved
+    const ds = datasetById('snappick-photos')!;
+    expect(() => uploads.packDataset(ds)).toThrow(/no approved photos/);
+    pool.saveLabel(a.stem, { status: 'approved' }, false);
+    expect(pool.poolCounts()).toMatchObject({ total: 3, byStatus: { new: 1, labelled: 1, approved: 1, rejected: 0 }, boxes: { glass: 1 } });
+    // editing an approved photo sends it back to the inbox
+    pool.saveLabel(a.stem, { box: [0.1, 0.2, 0.7, 0.9] }, false);
+    expect(pool.readPool()[0].status).toBe('labelled');
+    expect(pool.approveWaiting({ by: 'ai' }).approved).toBe(0);
+    expect(pool.approveWaiting({ source: 'own' }).approved).toBe(2);
     // the zip names photos group first, so a run keeps an item on one side of the test split
     const { zip, photos } = uploads.packDataset(ds);
-    expect(photos).toBe(1);
+    expect(photos).toBe(2);
     const { unzipSync } = await import('fflate');
-    expect(Object.keys(unzipSync(zip)).sort()).toEqual(['images/g001_p0001.jpg', 'labels/g001_p0001.txt']);
-    own.deleteOwn(c.stem);
-    expect(own.readOwn().map((p) => p.stem)).toEqual(['p0001', 'p0002']);
+    expect(Object.keys(unzipSync(zip)).sort()).toEqual(['images/g001_p0001.jpg', 'images/g001_p0002.jpg', 'labels/g001_p0001.txt', 'labels/g001_p0002.txt']);
+    // a rejected photo is never packed and keeps no label file
+    pool.saveLabel(b.stem, { status: 'rejected' }, false);
+    expect(fs.existsSync(path.join(dir, 'data', 'snappick-photos', 'labels', 'p0002.txt'))).toBe(false);
+    expect(uploads.packDataset(ds).photos).toBe(1);
+    // the person says the third photo shows the same item as the second after all, then that it does not
+    pool.saveLabel(c.stem, { newItem: false }, false);
+    expect(pool.readPool().map((p) => p.group)).toEqual([1, 1, 1]);
+    pool.saveLabel(c.stem, { newItem: true }, false);
+    expect(pool.readPool().map((p) => p.group)).toEqual([1, 1, 2]);
+    pool.deletePhoto(c.stem);
+    expect(pool.readPool().map((p) => p.stem)).toEqual(['p0001', 'p0002']);
     // a whole folder, in the order of the times in the file names
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'cam-'));
     for (const [n, col] of [['IMG_20261122_135541.jpg', '#20a020'], ['IMG_20261122_135547.jpg', '#28a828'], ['IMG_20261122_140245.jpg', '#a020a0']]) fs.writeFileSync(path.join(folder, n), await item(col));
     fs.writeFileSync(path.join(folder, 'notes.txt'), 'x');
-    expect(await own.importOwnFolder(folder)).toEqual({ added: 3, failed: [] });
-    expect(own.readOwn().slice(2).map((p) => [p.stem, p.group])).toEqual([['p0003', 2], ['p0004', 2], ['p0005', 3]]);
-    await expect(own.importOwnFolder('relative/path')).rejects.toThrow(/full path/);
+    expect(await pool.importOwnFolder(folder)).toEqual({ added: 3, failed: [] });
+    expect(pool.readPool().slice(2).map((p) => [p.stem, p.group])).toEqual([['p0003', 2], ['p0004', 2], ['p0005', 3]]);
+    await expect(pool.importOwnFolder('relative/path')).rejects.toThrow(/full path/);
+  });
+
+  it('adds photos from the app to the inbox once, keeps their groups apart from ours and drops withdrawn ones', async () => {
+    const sharp = (await import('sharp')).default;
+    const dir = await tmpLab();
+    process.env.LAB_ML_DIR = dir;
+    vi.resetModules();
+    const pool = await import('./server/pool');
+    const jpeg = await sharp({ create: { width: 400, height: 400, channels: 3, background: '#808080' } }).jpeg().toBuffer();
+    const items = [{ cls: 'plastic' as const, box: [0.1, 0.1, 0.5, 0.5] as [number, number, number, number] }, { cls: 'metal' as const, box: [0.5, 0.5, 0.9, 0.9] as [number, number, number, number] }];
+    const x = pool.addAppPhoto(jpeg, items, 'scan-1', 1000);
+    expect(pool.addAppPhoto(jpeg, items, 'scan-1', 1000).stem).toBe(x.stem); // the same scan is added once
+    const y = pool.addAppPhoto(jpeg, items, 'scan-2', 2000);
+    expect([x.stem, x.source, x.status, x.by, x.group]).toEqual(['a0001', 'app', 'labelled', 'app', 1_000_001]);
+    expect(y.group).toBe(1_000_002);
+    expect(pool.appRefs()).toEqual(new Set(['scan-1', 'scan-2']));
+    expect(fs.readFileSync(path.join(dir, 'data', 'snappick-photos', 'labels', 'a0001.txt'), 'utf8').trim().split('\n')).toHaveLength(2);
+    // a photo of ours does not take an app photo's group, and items of an app photo can be fixed one by one
+    const own = await pool.importOwnPhoto(jpeg, 3000);
+    expect(own.group).toBe(1);
+    pool.saveLabel('a0001', { items: [{ cls: 'glass', box: items[0].box }, items[1]] }, false);
+    expect(pool.readPool().find((p) => p.stem === 'a0001')!.items.map((i) => i.cls)).toEqual(['glass', 'metal']);
+    expect(() => pool.saveLabel('a0001', { newItem: false }, false)).toThrow(/own item/);
+    // the person stops sharing scan-2: its photo goes, scan-1 stays
+    expect(pool.dropWithdrawn(new Set(['scan-1']))).toBe(1);
+    expect(pool.readPool().map((p) => p.stem)).toEqual(['a0001', 'p0003']);
+    // AI fills a photo with no label, but never overwrites one that has a label
+    pool.applyAi(own.stem, { cls: 'paper', box: [0.2, 0.2, 0.8, 0.8], confidence: 0.9, at: 1 });
+    expect(pool.readPool().find((p) => p.stem === own.stem)).toMatchObject({ status: 'labelled', by: 'ai', items: [{ cls: 'paper' }] });
+    pool.applyAi('a0001', { cls: 'plastic', box: null, confidence: 0.5, at: 2 });
+    expect(pool.readPool().find((p) => p.stem === 'a0001')!.items.map((i) => i.cls)).toEqual(['glass', 'metal']);
   });
 
   it('starts four models on identical settings and starts the next one when the one before ends', async () => {

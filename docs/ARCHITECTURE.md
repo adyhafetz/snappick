@@ -16,7 +16,7 @@ SnapPick is a community recycling app for Perak, Malaysia (Android only). Reside
                                  ▼
                      Supabase (Postgres + PostGIS)
               Auth · RLS · RPCs · Realtime · Storage · pg_cron
-              Edge functions: snapbot-chat, dashboard-ai, notify,
+              Edge functions: snapbot-chat, dashboard-ai, ai-label, notify,
               get-pickup-private-details, get-pickup-proof
                                  ▲                     ▲
  Admin dashboard (Next.js) ──────┘                     │ admin session (Send to Release)
@@ -72,7 +72,7 @@ All schema changes are files in `supabase/migrations/` (applied to the linked re
 
 **Public statistics** (read by `apps/web` with the anon key only): `public_meta`, `public_stats_period`, `public_stats_monthly`, `public_stats_materials`, `public_stats_hotspots`, rebuilt hourly by `refresh_public_stats()`; `get_public_districts()` (map outlines) and `get_public_range_stats(from, to)` (figures for a chosen date range). Any figure based on fewer than 5 households is returned as null. See [PUBLIC_WEBSITE_AND_DASHBOARD.md](./PUBLIC_WEBSITE_AND_DASHBOARD.md).
 
-**Edge functions** (`supabase/functions/`): `snapbot-chat` (recycling chat assistant, signed-in users only), `dashboard-ai` (language-model gateway for the public website, same `OPENAI_API_KEY` secret, accepts only the shared secret `DASHBOARD_AI_SECRET`), `notify` (push notifications on status changes via Firebase), `get-pickup-private-details` and `get-pickup-proof` (return the address or a signed proof link to the people allowed to see them).
+**Edge functions** (`supabase/functions/`): `snapbot-chat` (recycling chat assistant, signed-in users only), `dashboard-ai` (language-model gateway for the public website, same `OPENAI_API_KEY` secret, accepts only the shared secret `DASHBOARD_AI_SECRET`), `ai-label` (admins only: suggests a material and a box for one photo the admin added to the training pool, same `OPENAI_API_KEY` secret; never receives photos from app users), `notify` (push notifications on status changes via Firebase), `get-pickup-private-details` and `get-pickup-proof` (return the address or a signed proof link to the people allowed to see them).
 
 ## Admin dashboard (`apps/admin`)
 
@@ -81,7 +81,7 @@ Next.js 15 (App Router) on port 3001. Sign-in requires an account with `profiles
 | Page | What the admin does |
 |---|---|
 | Overview | Live model, items waiting for review, open disputes, dataset progress. |
-| Detector (Data, Review, Recipe, Train, Compare, Release) | Build datasets (public, own photos, community photos), review label edits (Confirm, Discard, Keep removed, Restore as…), train and compare YOLOv8n/s and YOLO11n/s on Kaggle with identical settings, send a finished run to Release as a candidate, then make a version live with **Use**, delete a rejected one, reset to the built-in model or upload a `.tflite`. The lab pages need the repo on the computer running the admin app. |
+| Detector (Data, Review, Recipe, Train, Compare, Release) | Build datasets (public datasets plus the SnapPick photo pool: photos we upload and photos from app users, each approved in Review first), review label edits (Confirm, Discard, Keep removed, Restore as…), train and compare YOLOv8n/s and YOLO11n/s on Kaggle with identical settings, send a finished run to Release as a candidate, then make a version live with **Use**, delete a rejected one, reset to the built-in model or upload a `.tflite`. The lab pages need the repo on the computer running the admin app. |
 | Disputes | Open the proof photo and uphold, reject or close a dispute. |
 
 ## Retraining (`ml/`)

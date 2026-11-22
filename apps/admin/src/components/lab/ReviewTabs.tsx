@@ -5,11 +5,12 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 const TABS = [
-  { href: '/review', label: 'Photos from the app', hint: 'Label edits people made while scanning' },
+  { href: '/review', label: 'New photos', hint: 'Photos we added and photos from app users, waiting for your OK' },
+  { href: '/review/edits', label: 'App label edits', hint: 'Label changes people made while scanning' },
   { href: '/review/labels', label: 'Dataset labels', hint: 'Items the datasets or the model flag' },
 ];
 
-/** The two places data gets reviewed, one tab apart. */
+/** The places data gets reviewed, one tab apart. */
 export function ReviewTabs() {
   const pathname = usePathname();
   return (

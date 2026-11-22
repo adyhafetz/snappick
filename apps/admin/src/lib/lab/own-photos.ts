@@ -1,8 +1,30 @@
 import { CLASSES, type WasteClass } from './classes';
 
-/** Your own photos: single items photographed on a floor, several shots of each. */
+export type Box = [number, number, number, number];
+/** Where a photo came from: added by the admin, or shared by someone using the app. */
+export type PhotoSource = 'own' | 'app';
+/** new: no label yet. labelled: has boxes, waiting for the admin. approved: in the training pool. rejected: never used. */
+export type PhotoStatus = 'new' | 'labelled' | 'approved' | 'rejected';
+/** Who made the current label: the admin, an AI model, Claude in a coding session, or the app's own detector (as people saw it). */
+export type LabelledBy = 'me' | 'ai' | 'claude' | 'app';
+
+export interface PhotoItem {
+  cls: WasteClass;
+  /** x1, y1, x2, y2, each 0 to 1 of the photo. */
+  box: Box;
+}
+
+/** What an AI model suggested for a photo. It never changes a label that someone already made. */
+export interface AiSuggestion {
+  cls: WasteClass | null;
+  box: Box | null;
+  confidence: number;
+  at: number;
+}
+
+/** A photo in the SnapPick photo pool: single items photographed by the admin (several shots each) or scans people shared from the app. */
 export interface OwnPhoto {
-  /** File name without extension, "p0042": the order of adding. */
+  /** File name without extension, "p0042" (added by the admin) or "a0042" (from the app). */
   stem: string;
   /** Which item it shows. Shots of one item share a group, and the training run holds out whole groups as test photos. */
   group: number;
@@ -10,12 +32,16 @@ export interface OwnPhoto {
   takenAt: number | null;
   /** Colours of the item against the floor (see signature), used to suggest which photos show the same item. */
   sig?: number[];
-  cls: WasteClass | null;
-  /** The item's box as x1, y1, x2, y2, each 0 to 1 of the photo. */
-  box: [number, number, number, number] | null;
-  /** The person left this photo out of training. */
-  skipped?: boolean;
+  source: PhotoSource;
+  status: PhotoStatus;
+  by: LabelledBy | null;
+  items: PhotoItem[];
+  ai?: AiSuggestion;
+  /** The scan a photo from the app came from, so it is added once and can be removed when sharing is withdrawn. */
+  ref?: string;
 }
+
+export const hasLabel = (p: Pick<OwnPhoto, 'items'>) => p.items.length > 0;
 
 /** The next photo of the same item is taken within this time (otherwise it is surely another item). */
 export const SAME_ITEM_MAX_GAP_MS = 120_000;

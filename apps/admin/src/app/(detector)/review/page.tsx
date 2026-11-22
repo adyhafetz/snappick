@@ -1,463 +1,352 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
-import {
-  Camera,
-  Check,
-  Cylinder,
-  Download,
-  FileText,
-  Leaf,
-  Milk,
-  RefreshCw,
-  Trash2,
-  Wine,
-} from 'lucide-react';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Bot, Check, Loader2, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
+import { BoxEditor } from '@/components/lab/BoxEditor';
 import { ReviewTabs } from '@/components/lab/ReviewTabs';
+import { CLASS_NAMES } from '@/lib/lab/classes';
+import type { Box, LabelledBy, OwnPhoto, PhotoStatus } from '@/lib/lab/own-photos';
+import type { PoolCounts } from '@/lib/lab/server/pool';
+import { cn } from '@/lib/utils';
 
-const WASTE_CLASSES = [
-  { id: 'plastic', label: 'Plastic', icon: Milk },
-  { id: 'glass', label: 'Glass', icon: Wine },
-  { id: 'metal', label: 'Metal', icon: Cylinder },
-  { id: 'paper', label: 'Paper & cardboard', icon: FileText },
-  { id: 'food_waste', label: 'Food waste', icon: Leaf },
-  { id: 'general_waste', label: 'General waste', icon: Trash2 },
-];
+interface PoolData { classes: string[]; photos: OwnPhoto[]; counts: PoolCounts }
+type StatusFilter = 'waiting' | PhotoStatus;
+type SourceFilter = 'all' | 'own' | 'app';
 
-/** The name people read for a stored class: "food_waste" shows as "Food waste". */
-const classLabel = (id: string | null | undefined): string =>
-  WASTE_CLASSES.find((c) => c.id === (id ?? '').toLowerCase())?.label ?? (id ?? '').replace(/_/g, ' ');
+const urlFor = (stem: string) => `/api/lab/image?dataset=snappick-photos&ref=${encodeURIComponent(`images/${stem}.jpg`)}`;
+const BY: Record<LabelledBy, string> = { me: 'you', ai: 'AI', claude: 'Claude', app: 'the app' };
+const STATUS_TEXT: Record<PhotoStatus, string> = { new: 'To label', labelled: 'Labelled', approved: 'Approved', rejected: 'Rejected' };
+const STATUS_STYLE: Record<PhotoStatus, string> = {
+  new: 'bg-amber-500 text-white', labelled: 'bg-sky-600 text-white', approved: 'bg-primary text-white', rejected: 'bg-black/60 text-white',
+};
+const same = (a: Box | null, b: Box | null) => (a === null || b === null ? a === b : a.every((v, i) => Math.abs(v - b[i]) < 1e-6));
 
-interface PendingReviewItem {
-  id: string;
-  scan_id: string;
-  feedback_type: string;
-  original_model_label: string;
-  corrected_app_class: string | null;
-  created_at: string;
-  selected_class: string;
-  image_url: string | null;
-  scans?: {
-    image_path: string | null;
-    image_width: number;
-    image_height: number;
-  } | null;
-}
+export default function InboxPage() {
+  const [data, setData] = useState<PoolData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [filter, setFilter] = useState<StatusFilter>('waiting');
+  const [source, setSource] = useState<SourceFilter>('all');
+  const [stem, setStem] = useState<string | null>(null);
+  const [cls, setCls] = useState<string | null>(null);
+  const [box, setBox] = useState<Box | null>(null);
+  const [whole, setWhole] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
 
-interface ReadySampleItem {
-  id: string;
-  image_path: string | null;
-  image_url?: string | null;
-  created_at: string;
-  labels: string[];
-}
+  const apply = useCallback((body: Partial<PoolData> & Pick<PoolData, 'photos' | 'counts'>) => setData((prev) => ({ classes: body.classes ?? prev?.classes ?? [], photos: body.photos, counts: body.counts })), []);
+  const load = useCallback(async () => {
+    const r = await fetch('/api/lab/pool');
+    const body = await r.json();
+    if (!r.ok) setError(body.error);
+    else apply(body);
+  }, [apply]);
+  useEffect(() => { void load(); }, [load]);
 
-export default function CommunityReviewPage() {
-  const [loading, setLoading] = useState(true);
-  const [readyCount, setReadyCount] = useState<number>(0);
-  // Verified images added since the latest trained model, so the admin knows when retraining is worthwhile.
-  const [sinceLast, setSinceLast] = useState<{ version: string; count: number } | null>(null);
-  const [pendingReviews, setPendingReviews] = useState<PendingReviewItem[]>([]);
-  const [readySamples, setReadySamples] = useState<ReadySampleItem[]>([]);
-  const [activeTab, setActiveTab] = useState<'pending' | 'ready'>('pending');
-  const [notice, setNotice] = useState<string | null>(null);
-  const [actionBusy, setActionBusy] = useState<string | null>(null);
-  const BUCKET_TARGET = 200; // same threshold as get_ml_retraining_trigger_stats()
+  const photos = useMemo(() => data?.photos ?? [], [data]);
+  const list = useMemo(() => photos.filter((p) => (source === 'all' || p.source === source) && (filter === 'waiting' ? p.status === 'new' || p.status === 'labelled' : p.status === filter)), [photos, source, filter]);
+  const photo = photos.find((p) => p.stem === stem) ?? null;
+  const index = list.findIndex((p) => p.stem === stem);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      // 1. Fetch consented scans
-      const { data: scans } = await supabase
-        .from('scans')
-        .select('id, image_path, created_at')
-        .eq('image_storage_consent', true)
-        .eq('training_opt_in', true)
-        .not('image_path', 'is', null)
-        .order('created_at', { ascending: false });
-
-      const scanList = scans || [];
-      const scanIds = scanList.map((s) => s.id);
-
-      // 2. Fetch feedback (corrections)
-      const { data: feedback } = await supabase
-        .from('label_feedback')
-        .select(`
-          id,
-          scan_id,
-          feedback_type,
-          original_model_label,
-          corrected_app_class,
-          collector_verified_at,
-          created_at,
-          scans (
-            image_path,
-            image_width,
-            image_height
-          )
-        `)
-        .order('created_at', { ascending: false });
-
-      const allFeedback = feedback || [];
-
-      // Detections
-      const detectionMap: Record<string, string[]> = {};
-      if (scanIds.length > 0) {
-        const { data: detections } = await supabase
-          .from('detections')
-          .select('scan_id, app_class, model_label')
-          .in('scan_id', scanIds);
-
-        (detections || []).forEach((d) => {
-          const arr = detectionMap[d.scan_id] || [];
-          arr.push(d.app_class || d.model_label);
-          detectionMap[d.scan_id] = arr;
-        });
-      }
-
-      // Filter unverified items: user edited/removed label and admin hasn't confirmed yet
-      const unverified = allFeedback.filter(
-        (f) =>
-          (f.feedback_type === 'change_label' || f.feedback_type === 'remove') &&
-          !f.collector_verified_at
-      );
-
-      // Generate signed image URLs for unverified items
-      const enrichedPending: PendingReviewItem[] = [];
-      for (const item of unverified) {
-        let signedUrl: string | null = null;
-        const imgPath = (item.scans as unknown as { image_path: string | null } | null)?.image_path;
-        if (imgPath) {
-          try {
-            const { data: signed } = await supabase.storage.from('scans').createSignedUrl(imgPath, 3600);
-            signedUrl = signed?.signedUrl ?? null;
-          } catch {
-            // ignore signed URL error
-          }
-        }
-
-        enrichedPending.push({
-          id: item.id,
-          scan_id: item.scan_id,
-          feedback_type: item.feedback_type,
-          original_model_label: item.original_model_label,
-          corrected_app_class: item.corrected_app_class,
-          created_at: item.created_at,
-          // For a removal nothing is selected: the default action is "Keep removed".
-          selected_class:
-            item.feedback_type === 'remove'
-              ? ''
-              : item.corrected_app_class || item.original_model_label || 'plastic',
-          image_url: signedUrl,
-          scans: item.scans as unknown as {
-            image_path: string | null;
-            image_width: number;
-            image_height: number;
-          } | null,
-        });
-      }
-
-      setPendingReviews(enrichedPending);
-
-      // Scans ready for training: consented, and no pending unverified edits!
-      const unverifiedScanIdSet = new Set(unverified.map((u) => u.scan_id));
-      const readyScans = scanList.filter((s) => !unverifiedScanIdSet.has(s.id));
-
-      setReadyCount(readyScans.length);
-
-      const { data: lastModel } = await supabase
-        .from('model_versions')
-        .select('version, created_at')
-        .neq('version', 'v0')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (lastModel) {
-        const trainedAt = new Date(lastModel.created_at).getTime();
-        setSinceLast({
-          version: String(lastModel.version),
-          count: readyScans.filter((s) => new Date(s.created_at).getTime() > trainedAt).length,
-        });
-      } else {
-        setSinceLast(null);
-      }
-      setReadySamples(
-        readyScans.map((s) => ({
-          id: s.id,
-          image_path: s.image_path,
-          created_at: s.created_at,
-          labels: detectionMap[s.id] || ['clean_item'],
-        }))
-      );
-    } catch (err) {
-      console.warn('Failed to load dataset data:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
+  // Keep a photo of the list open: the first one when nothing (or something no longer in the list) is open.
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    if (!list.length) { if (stem !== null && !photo) setStem(null); return; }
+    if (!stem || (!list.some((p) => p.stem === stem) && !photo)) setStem(list[0].stem);
+  }, [list, stem, photo]);
 
-  // Handle label selection for a pending review item (admin tweak)
-  function handleSelectMaterial(itemId: string, materialId: string) {
-    setPendingReviews((prev) =>
-      prev.map((item) => (item.id === itemId ? { ...item, selected_class: materialId } : item))
-    );
-  }
+  // Opening another photo loads its saved class and box; a shot with no label yet starts with the class of the previous shot of the item.
+  useEffect(() => {
+    if (!photo) { setCls(null); setBox(null); return; }
+    const prev = photos.filter((p) => p.group === photo.group && p.stem !== photo.stem && p.items.length).slice(-1)[0];
+    setCls(photo.items[0]?.cls ?? prev?.items[0]?.cls ?? null);
+    setBox(photo.items[0]?.box ?? null);
+  }, [photo?.stem]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Admin approves / confirms the edited label -> moves to ready dataset
-  async function handleConfirmLabel(item: PendingReviewItem) {
-    setActionBusy(item.id);
-    setNotice(null);
+  const isOwn = photo?.source === 'own';
+  const dirty = !!photo && isOwn && (cls !== (photo.items[0]?.cls ?? null) || !same(box, photo.items[0]?.box ?? null));
+
+  async function call(label: string, url: string, method: string, body: unknown): Promise<PoolData | null> {
+    setBusy(label);
+    setError(null);
+    setNote(null);
     try {
-      const isRemoval = item.feedback_type === 'remove';
-      const restoreClass = item.selected_class;
-
-      // A removal stays a removal ("Keep removed") unless the admin picks a class to restore it as.
-      const patch =
-        isRemoval && !restoreClass
-          ? { collector_verified_at: new Date().toISOString() }
-          : {
-              corrected_app_class: restoreClass,
-              feedback_type: 'change_label',
-              collector_verified_at: new Date().toISOString(),
-            };
-
-      const { error } = await supabase.from('label_feedback').update(patch).eq('id', item.id);
-
-      if (error) throw error;
-
-      setNotice(
-        isRemoval && !restoreClass
-          ? 'Removal kept. The item will not be used for training.'
-          : `Label verified as '${classLabel(restoreClass)}'. Added to the photos ready for training.`
-      );
-      await loadData();
-    } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Verification failed');
+      const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error);
+      apply(out);
+      return out;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      return null;
     } finally {
-      setActionBusy(null);
+      setBusy(null);
     }
   }
 
-  // Admin discards an incorrect user edit
-  async function handleDiscardItem(item: PendingReviewItem) {
-    setActionBusy(item.id);
-    try {
-      const { error } = await supabase
-        .from('label_feedback')
-        .update({
-          collector_verified_at: new Date().toISOString(),
-          feedback_type: 'discarded',
-        })
-        .eq('id', item.id);
+  const nextStem = () => list[index + 1]?.stem ?? list[index - 1]?.stem ?? null;
 
-      if (error) throw error;
-      setNotice('User edit discarded.');
-      await loadData();
-    } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Discard failed');
+  async function approve() {
+    if (!photo) return;
+    const go = nextStem();
+    const change: Record<string, unknown> = { stem: photo.stem, status: 'approved' };
+    if (dirty) { change.cls = cls; change.box = box; change.wholeGroup = whole && cls !== (photo.items[0]?.cls ?? null); }
+    if (await call('approve', '/api/lab/pool', 'PUT', change)) setStem(go);
+  }
+  async function reject() {
+    if (!photo) return;
+    const go = nextStem();
+    if (await call('reject', '/api/lab/pool', 'PUT', { stem: photo.stem, status: 'rejected' })) setStem(go);
+  }
+  async function restore() {
+    if (photo) await call('restore', '/api/lab/pool', 'PUT', { stem: photo.stem, status: 'new' });
+  }
+  async function remove() {
+    if (!photo || !confirm('Remove this photo for good?')) return;
+    const go = nextStem();
+    if (await call('remove', '/api/lab/pool', 'DELETE', { stem: photo.stem })) setStem(go);
+  }
+  async function setSameItem(sameItem: boolean) {
+    if (photo) await call('item', '/api/lab/pool', 'PUT', { stem: photo.stem, newItem: !sameItem });
+  }
+  async function fixItem(i: number, to: string) {
+    if (!photo) return;
+    await call('item', '/api/lab/pool', 'PUT', { stem: photo.stem, items: photo.items.map((it, k) => (k === i ? { ...it, cls: to } : it)) });
+  }
+  async function dropItem(i: number) {
+    if (!photo) return;
+    await call('item', '/api/lab/pool', 'PUT', { stem: photo.stem, items: photo.items.filter((_, k) => k !== i) });
+  }
+  async function useAi() {
+    if (!photo?.ai?.cls) return;
+    setCls(photo.ai.cls);
+    if (photo.ai.box) setBox(photo.ai.box);
+  }
+
+  async function askAi(stems: string[] | 'all') {
+    setBusy('ai');
+    setError(null);
+    setNote(null);
+    try {
+      const r = await fetch('/api/lab/pool/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(stems === 'all' ? { all: true } : { stems }) });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error);
+      apply(out);
+      const failed = out.failed as { stem: string; error: string }[];
+      if (out.asked) setNote(`AI looked at ${out.asked} photo${out.asked === 1 ? '' : 's'}. Check what it suggested before you approve.`);
+      if (failed.length) setError(`${failed.length} could not be labelled: ${failed[0].error}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setActionBusy(null);
+      setBusy(null);
     }
   }
 
-  const progress = Math.min(100, Math.round((readyCount / BUCKET_TARGET) * 100));
+  async function approveAll() {
+    const waiting = photos.filter((p) => p.status === 'labelled' && p.items.length);
+    if (!waiting.length) return;
+    const by = (Object.keys(BY) as LabelledBy[]).map((k) => [k, waiting.filter((p) => p.by === k).length] as const).filter(([, n]) => n);
+    const text = by.map(([k, n]) => `${n} labelled by ${BY[k]}`).join(', ');
+    if (!confirm(`Approve ${waiting.length} labelled photos (${text}) so training can use them? Photos that are still unlabelled stay here.`)) return;
+    const out = await call('approve-all', '/api/lab/pool', 'PUT', { approveWaiting: {} });
+    if (out) setNote(`${(out as unknown as { approved: number }).approved} photos approved. They are in the training pool now.`);
+  }
 
-  const tabs = [
-    { id: 'pending' as const, label: 'Review', count: pendingReviews.length },
-    { id: 'ready' as const, label: 'Ready for training', count: readyCount },
-  ];
+  // Keys: 1-6 pick the class, Enter approves, arrows move between photos.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (!data || !isOwn || tag === 'INPUT' || tag === 'SELECT') return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= data.classes.length) setCls(data.classes[n - 1]);
+      else if (e.key === 'Enter' && photo && photo.status !== 'approved' && (photo.items.length || (cls && box))) void approve();
+      else if (e.key === 'ArrowRight') setStem(list[Math.min(list.length - 1, index + 1)]?.stem ?? null);
+      else if (e.key === 'ArrowLeft') setStem(list[Math.max(0, index - 1)]?.stem ?? null);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const c = data?.counts;
+  const waiting = c ? c.byStatus.new + c.byStatus.labelled : 0;
+  const approvable = photos.filter((p) => p.status === 'labelled' && p.items.length).length;
+  const askable = photos.filter((p) => p.source === 'own' && p.status !== 'rejected' && !p.ai).length;
+  const prev = index > 0 ? list[index - 1] : undefined;
+  const sameAsPrevious = !!photo && !!prev && prev.group === photo.group && prev.source === photo.source;
+  const canApprove = !!photo && photo.status !== 'approved' && (isOwn ? !!(cls && box) || photo.items.length > 0 : photo.items.length > 0);
+  const aiDiffers = !!photo?.ai?.cls && photo.ai.cls !== cls;
+
+  const FILTERS: { id: StatusFilter; label: string; n: number }[] = c ? [
+    { id: 'waiting', label: 'Waiting for you', n: waiting },
+    { id: 'approved', label: 'Approved', n: c.byStatus.approved },
+    { id: 'rejected', label: 'Rejected', n: c.byStatus.rejected },
+  ] : [];
 
   return (
-    <>
+    <div className="animate-appear space-y-5">
       <ReviewTabs />
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3 mb-6">
-        <h1 className="text-3xl font-black text-[#183e48] tracking-tight">Review</h1>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void loadData()}
-            disabled={loading}
-            aria-label="Refresh"
-            className="h-9 w-9 p-0 rounded-xl bg-white border-border/80"
-          >
-            <RefreshCw size={14} className={loading ? 'animate-spin text-primary' : 'text-primary'} />
-          </Button>
-          <a href="/api/lab/community/export" download="snappick-dataset-bundle.json" aria-label="Export">
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 w-9 p-0 rounded-xl bg-white border-border/80"
-              tabIndex={-1}
-            >
-              <Download size={14} className="text-primary" />
-            </Button>
-          </a>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight">New photos</h1>
+          <p className="text-sm text-muted-foreground mt-1 max-w-3xl">Photos you add and photos people share from the app wait here. Check the material and box, then approve. Only approved photos are used for training.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => void askAi('all')} disabled={busy !== null || askable === 0}
+            title="Asks an AI model to suggest a material and a box for the photos you added. Photos from the app are never sent."
+            className="h-10 px-4 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 hover:border-primary/40 disabled:opacity-50">
+            {busy === 'ai' ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} className="text-primary" />} Ask AI to label {askable || ''}
+          </button>
+          <button type="button" onClick={() => void approveAll()} disabled={busy !== null || approvable === 0}
+            className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50">
+            <Check size={15} /> Approve all labelled {approvable || ''}
+          </button>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="inline-flex p-1 rounded-2xl bg-[#e8efe9] mb-5 gap-1">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`h-9 px-4 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
-              activeTab === tab.id
-                ? 'bg-white text-[#183e48] shadow-xs'
-                : 'text-muted-foreground hover:text-[#183e48]'
-            }`}
-          >
-            {tab.label}
-            <span
-              className={`min-w-[20px] h-5 px-1.5 rounded-full text-[10px] flex items-center justify-center ${
-                tab.id === 'pending' && tab.count > 0
-                  ? 'bg-amber-500/15 text-amber-700'
-                  : 'bg-primary/10 text-primary'
-              }`}
-            >
-              {tab.count}
-            </span>
-          </button>
-        ))}
-      </div>
+      {error && <p className="rounded-2xl bg-destructive/10 border border-destructive/20 p-3 text-sm font-semibold text-destructive">{error}</p>}
+      {note && <p className="rounded-2xl bg-primary/10 border border-primary/20 p-3 text-sm font-semibold text-primary">{note}</p>}
+      {!data && !error && <p className="text-sm text-muted-foreground">Loading…</p>}
 
-      {/* Review */}
-      {activeTab === 'pending' &&
-        (pendingReviews.length === 0 ? (
-          <Card className="p-5 rounded-3xl border border-dashed border-border/80 bg-white/60 flex flex-col items-center justify-center text-center">
-            <span className="text-sm font-bold text-[#183e48]">Nothing to review</span>
-            <span className="text-xs text-muted-foreground mt-1">When someone changes or removes an item the app found, it appears here for you to check.</span>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {pendingReviews.map((item, i) => (
-              <Card
-                key={item.id}
-                style={{ animationDelay: `${Math.min(i, 5) * 70}ms` }}
-                className="animate-appear p-4 rounded-3xl bg-white border border-border/80 shadow-xs"
-              >
-                <div className="flex gap-4 mb-4">
-                  <div className="h-24 w-24 rounded-2xl bg-secondary/60 border border-border/80 shrink-0 overflow-hidden flex items-center justify-center">
-                    {item.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.image_url} alt="Scan" className="h-full w-full object-cover" />
-                    ) : (
-                      <Camera size={20} className="text-[#8a9ea0]" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0 flex flex-col justify-center gap-1">
-                    <span className="text-xs font-medium text-muted-foreground line-through capitalize">
-                      {classLabel(item.original_model_label) || 'Unknown'}
-                    </span>
-                    <span className="text-lg font-black text-[#183e48] tracking-tight capitalize">
-                      {item.corrected_app_class ? classLabel(item.corrected_app_class) : 'Removed'}
-                    </span>
-                    <span className="text-[11px] font-medium text-muted-foreground">
-                      {new Date(item.created_at).toLocaleDateString([], {
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                    </span>
-                  </div>
-                </div>
+      {data && c && (
+        <div className="flex flex-wrap items-center gap-2">
+          {FILTERS.map((f) => (
+            <button key={f.id} type="button" onClick={() => setFilter(f.id)}
+              className={cn('h-9 px-3 rounded-xl border text-sm font-bold', filter === f.id ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-white text-muted-foreground hover:text-foreground')}>
+              {f.label} <span className="tabular-nums opacity-70">{f.n}</span>
+            </button>
+          ))}
+          <span className="mx-1 h-6 w-px bg-border" />
+          {([['all', 'All sources'], ['own', `Added by us ${c.bySource.own}`], ['app', `From app users ${c.bySource.app}`]] as const).map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setSource(id)}
+              className={cn('h-9 px-3 rounded-xl border text-sm font-bold', source === id ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-white text-muted-foreground hover:text-foreground')}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {WASTE_CLASSES.map((mat) => {
-                    const selected = item.selected_class.toLowerCase() === mat.id;
-                    return (
-                      <button
-                        key={mat.id}
-                        type="button"
-                        onClick={() => handleSelectMaterial(item.id, mat.id)}
-                        className={`h-8 px-3 rounded-full text-[11px] font-bold border transition-colors ${
-                          selected
-                            ? 'bg-primary text-white border-primary'
-                            : 'bg-secondary/40 text-foreground border-border/60 hover:bg-secondary/80'
-                        }`}
-                      >
-                        {mat.label}
+      {data && c && c.total === 0 && (
+        <div className="rounded-3xl bg-white border border-dashed border-border p-10 text-center">
+          <p className="font-black">Nothing here yet</p>
+          <p className="text-sm text-muted-foreground mt-1">Add photos on the <Link href="/data" className="font-bold text-primary">Data page</Link>: upload your own, or check for photos shared from the app.</p>
+        </div>
+      )}
+      {data && c && c.total > 0 && list.length === 0 && (
+        <div className="rounded-3xl bg-white border border-border p-8 text-center">
+          <p className="font-black">{filter === 'waiting' ? 'Everything is reviewed' : 'No photos here'}</p>
+          <p className="text-sm text-muted-foreground mt-1">{filter === 'waiting' ? `${c.byStatus.approved} approved photos are in the training pool.` : 'Try another filter.'}</p>
+        </div>
+      )}
+
+      {data && photo && list.length > 0 && (
+        <div className="grid gap-5 lg:grid-cols-[1fr_15rem]">
+          <div className="rounded-3xl bg-white border border-border p-4 space-y-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className={cn('rounded-md px-2 py-0.5 font-bold', STATUS_STYLE[photo.status])}>{STATUS_TEXT[photo.status]}</span>
+              <span className="rounded-md px-2 py-0.5 font-bold bg-secondary">{isOwn ? 'Added by us' : 'From an app user'}</span>
+              {photo.by && photo.items.length > 0 && <span className="text-muted-foreground">labelled by {BY[photo.by]}</span>}
+              <span className="ml-auto text-muted-foreground">{index + 1} of {list.length}</span>
+            </div>
+
+            <div className="flex justify-center">
+              {isOwn
+                ? <BoxEditor key={photo.stem} src={urlFor(photo.stem)} box={box} onChange={setBox} />
+                : <BoxEditor key={photo.stem} src={urlFor(photo.stem)} others={photo.items} />}
+            </div>
+            <p className="text-xs text-muted-foreground text-center">
+              {isOwn ? 'Drag on the photo to draw a box around the item. Drag the box to move it and a corner to resize it.' : 'The boxes are what the app found, with any label edit you already checked.'}
+            </p>
+
+            {isOwn ? (
+              <div className="space-y-3">
+                <div>
+                  <p className="text-sm font-bold mb-2">What is it?</p>
+                  <div className="flex flex-wrap gap-2">
+                    {data.classes.map((k, i) => (
+                      <button key={k} type="button" onClick={() => setCls(k)}
+                        className={cn('h-10 px-4 rounded-xl border text-sm font-bold transition-colors', cls === k ? 'border-primary bg-primary text-white' : 'border-border bg-white hover:border-primary/40')}>
+                        <span className="opacity-60 mr-1.5">{i + 1}</span>{CLASS_NAMES[k] ?? k}
                       </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleDiscardItem(item)}
-                    disabled={actionBusy === item.id}
-                    aria-label="Discard"
-                    className="h-10 w-10 p-0 rounded-xl text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 size={15} />
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => handleConfirmLabel(item)}
-                    disabled={actionBusy === item.id}
-                    className="flex-1 h-10 rounded-xl font-bold text-xs gap-1.5 bg-primary hover:bg-primary-dark text-white"
-                  >
-                    <Check size={14} />
-                    {item.feedback_type === 'remove'
-                      ? item.selected_class
-                        ? `Restore as ${classLabel(item.selected_class)}`
-                        : 'Keep removed'
-                      : 'Confirm'}
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
-        ))}
-
-      {/* Ready */}
-      {activeTab === 'ready' &&
-        (readySamples.length === 0 ? (
-          <Card className="p-5 rounded-3xl border border-dashed border-border/80 bg-white/60 flex flex-col items-center justify-center text-center">
-            <span className="text-sm font-bold text-[#183e48]">No photos ready yet</span>
-            <span className="text-xs text-muted-foreground mt-1">Checked photos from people who turned on AI Model Training collect here and are used for the next detector.</span>
-          </Card>
-        ) : (
-          <div className="space-y-2.5">
-            {readySamples.map((sample) => (
-              <Card
-                key={sample.id}
-                className="p-3.5 rounded-3xl bg-white border border-border/80 shadow-xs flex items-center justify-between"
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="h-11 w-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-                    <Camera size={19} color="#19806d" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-sm font-black text-[#183e48] tracking-tight truncate">
-                      {sample.image_path?.split('/').pop() || sample.id.slice(0, 8)}
-                    </div>
-                    <div className="text-xs font-medium text-muted-foreground mt-0.5 capitalize truncate">
-                      {[...new Set(sample.labels)].map(classLabel).join(', ')}
-                    </div>
+                    ))}
                   </div>
                 </div>
-                <span className="text-xs font-medium text-muted-foreground shrink-0 ml-3">
-                  {new Date(sample.created_at).toLocaleDateString([], {
-                    month: 'short',
-                    day: 'numeric',
-                  })}
-                </span>
-              </Card>
-            ))}
-          </div>
-        ))}
 
-    </>
+                <div className="rounded-2xl bg-secondary/50 p-3 flex flex-wrap items-center gap-3 text-sm">
+                  <Bot size={16} className="text-primary shrink-0" />
+                  {photo.ai ? (
+                    <>
+                      <span>AI says <span className="font-bold">{photo.ai.cls ? CLASS_NAMES[photo.ai.cls] : 'no waste item or not sure'}</span>{photo.ai.cls ? ` (${Math.round(photo.ai.confidence * 100)}%)` : ''}{photo.ai.cls && !photo.ai.box ? ', no box' : ''}.</span>
+                      {aiDiffers && <button type="button" onClick={() => void useAi()} className="h-8 px-3 rounded-lg bg-white border border-border text-xs font-bold hover:border-primary/40">Use it</button>}
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-muted-foreground">No AI suggestion yet.</span>
+                      <button type="button" onClick={() => void askAi([photo.stem])} disabled={busy !== null}
+                        className="h-8 px-3 rounded-lg bg-white border border-border text-xs font-bold hover:border-primary/40 disabled:opacity-50">Ask AI</button>
+                    </>
+                  )}
+                </div>
+
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} className="h-4 w-4 accent-[#19806d]" />
+                  When I change the class, use it for the other shots of this item too ({photos.filter((p) => p.source === 'own' && p.group === photo.group).length} shots)
+                </label>
+                {prev && prev.source === 'own' && (
+                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <input type="checkbox" checked={sameAsPrevious} disabled={busy !== null} onChange={(e) => void setSameItem(e.target.checked)} className="h-4 w-4 accent-[#19806d]" />
+                    Same item as the photo before this one (suggested from the colours; fix it if it is wrong)
+                  </label>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-sm font-bold">Items found ({photo.items.length})</p>
+                {photo.items.map((it, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <select value={it.cls} onChange={(e) => void fixItem(i, e.target.value)} disabled={busy !== null} className="h-9 rounded-xl border border-border bg-white px-2 text-sm font-bold">
+                      {data.classes.map((k) => <option key={k} value={k}>{CLASS_NAMES[k] ?? k}</option>)}
+                    </select>
+                    <button type="button" onClick={() => void dropItem(i)} disabled={busy !== null} className="h-9 px-3 rounded-xl border border-border bg-white text-xs font-bold text-muted-foreground hover:text-destructive">Not an item</button>
+                  </div>
+                ))}
+                <p className="text-xs text-muted-foreground">This photo came from an app user, so it is never sent to an AI service.</p>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+              {photo.status !== 'approved' && (
+                <button type="button" onClick={() => void approve()} disabled={busy !== null || !canApprove}
+                  className="h-11 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50">
+                  <Check size={15} /> Approve and next
+                </button>
+              )}
+              {photo.status === 'rejected'
+                ? <button type="button" onClick={() => void restore()} disabled={busy !== null} className="h-11 px-4 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 disabled:opacity-50"><RotateCcw size={15} /> Put back</button>
+                : <button type="button" onClick={() => void reject()} disabled={busy !== null} className="h-11 px-4 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 disabled:opacity-50"><X size={15} /> Reject</button>}
+              {photo.status === 'approved' && <span className="text-sm text-primary font-bold">In the training pool. Changing it sends it back here for approval.</span>}
+              <button type="button" onClick={() => void remove()} disabled={busy !== null}
+                className="h-11 px-4 rounded-xl border border-border bg-white text-sm font-bold text-muted-foreground hover:text-destructive flex items-center gap-2 disabled:opacity-50 ml-auto"><Trash2 size={15} /> Remove</button>
+            </div>
+            {isOwn && <p className="text-[11px] text-muted-foreground">Keys: 1 to 6 pick the material, Enter approves, the arrow keys move between photos.</p>}
+          </div>
+
+          <div className="rounded-3xl bg-white border border-border p-3 max-h-[78vh] overflow-y-auto">
+            <ul className="grid grid-cols-3 lg:grid-cols-2 gap-2">
+              {list.map((p) => (
+                <li key={p.stem}>
+                  <button type="button" onClick={() => setStem(p.stem)} aria-label={`Photo ${p.stem}`}
+                    className={cn('relative block w-full aspect-square rounded-xl overflow-hidden border-2', p.stem === stem ? 'border-primary' : 'border-transparent hover:border-primary/40')}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={urlFor(p.stem)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <span className={cn('absolute bottom-1 left-1 right-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold truncate', STATUS_STYLE[p.status])}>
+                      {p.status === 'labelled' && p.items[0] ? `${CLASS_NAMES[p.items[0].cls]}${p.items.length > 1 ? ` +${p.items.length - 1}` : ''}` : STATUS_TEXT[p.status]}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

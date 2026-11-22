@@ -18,7 +18,7 @@ KAGGLE_KERNEL_SLUG="your_username/snappick-ml"
 
 Restart `npm run dev` after editing `.env.local`, sign in to the admin app, open **Detector > Train** and start a run (or **Compare models**). The admin app pushes `ml/baseline/baseline_training.ipynb` to your account as the fixed notebook above, with GPU and internet enabled. Each run adds a new version to the same notebook.
 
-The notebook needs **no Supabase secrets**: local datasets (my own photos, community photos) are handed to it as a 24 hour signed link, and a finished model is registered by the admin app itself (Compare > Send to Release). The service-role key never goes to Kaggle.
+The notebook needs **no Supabase secrets**: local datasets (the SnapPick photos) are handed to it as a 24 hour signed link, and a finished model is registered by the admin app itself (Compare > Send to Release). The service-role key never goes to Kaggle.
 
 The admin app must run on the computer that holds the repository, because the lab reads and writes `ml/`.
 

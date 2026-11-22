@@ -13,6 +13,7 @@ interface Draft { name: string; augment: Augment; repeat: Record<string, number>
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 // The repeat settings (how often a dataset's photos are shown) belong to Train, so a recipe only carries them along unchanged.
 const fromPipeline = (p: Pipeline): Draft => ({ name: p.builtin ? `${p.name} (copy)` : p.name, augment: { ...p.augment }, repeat: { ...p.repeat } });
+const enc = encodeURIComponent;
 
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -23,7 +24,8 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
   );
 }
 
-function Change({ def, augment, setAugment }: { def: AugDef; augment: Augment; setAugment: (a: Augment) => void }) {
+/** One change: a switch, its sliders and, once it is on, the example photo before and after it. */
+function Change({ def, augment, setAugment, before, after }: { def: AugDef; augment: Augment; setAugment: (a: Augment) => void; before: string | null; after: string | null }) {
   const on = isOn(def, augment);
   const memory = useRef<Augment>({});
   const toggle = (v: boolean) => {
@@ -36,20 +38,41 @@ function Change({ def, augment, setAugment }: { def: AugDef; augment: Augment; s
     setAugment(next);
   };
   return (
-    <div className={cn('rounded-2xl border p-3 space-y-2', on ? 'border-primary/40 bg-white' : 'border-border bg-secondary/30')}>
-      <div className="flex items-center gap-3">
+    <div className={cn('rounded-3xl border p-5 space-y-4', on ? 'border-primary/40 bg-white' : 'border-border bg-secondary/30')}>
+      <div className="flex items-start gap-3">
         <Switch on={on} onChange={toggle} label={def.title} />
-        <p className="text-sm font-bold flex-1">{def.title}</p>
+        <div className="flex-1 min-w-0">
+          <p className="font-black leading-6">{def.title}</p>
+          <p className="text-xs text-muted-foreground">{def.about}</p>
+        </div>
       </div>
-      <p className="text-xs text-muted-foreground">{def.about}</p>
-      {on && def.params.map((p) => (
-        <label key={p.key} className="flex items-center gap-3 text-xs">
-          <span className="w-36 shrink-0 text-muted-foreground">{p.label}</span>
-          <input type="range" min={p.min} max={p.max} step={p.step} value={augment[p.key] ?? p.default} className="flex-1 accent-[#19806d]"
-            onChange={(e) => setAugment({ ...augment, [p.key]: Number(e.target.value) })} />
-          <span className="w-14 text-right font-mono">{augment[p.key] ?? p.default}</span>
-        </label>
-      ))}
+      {on && (
+        <>
+          <div className="space-y-2">
+            {def.params.map((p) => (
+              <label key={p.key} className="flex items-center gap-3 text-xs">
+                <span className="w-36 shrink-0 text-muted-foreground">{p.label}</span>
+                <input type="range" min={p.min} max={p.max} step={p.step} value={augment[p.key] ?? p.default} className="flex-1 accent-[#19806d]"
+                  onChange={(e) => setAugment({ ...augment, [p.key]: Number(e.target.value) })} />
+                <span className="w-14 text-right font-mono">{augment[p.key] ?? p.default}</span>
+              </label>
+            ))}
+          </div>
+          {before && after && (
+            <div className="grid grid-cols-2 gap-3">
+              {([['Before', before], ['After', after]] as const).map(([label, src]) => (
+                <figure key={label} className="space-y-1">
+                  <div className="aspect-square rounded-2xl bg-[#0f2a31] overflow-hidden flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`${label}: ${def.title}`} className="max-h-full max-w-full" loading="lazy" />
+                  </div>
+                  <figcaption className="text-[11px] font-bold text-muted-foreground text-center">{label}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -96,7 +119,7 @@ export default function RecipePage() {
 
   const selected = pipelines.find((p) => p.id === selectedId) ?? null;
   const dirty = !!selected && !same(draft.augment, selected.augment);
-  const augQuery = `&aug=${encodeURIComponent(JSON.stringify(preview))}`;
+  const augQuery = `&aug=${enc(JSON.stringify(preview))}`;
   const switchedOn = useMemo(() => AUGMENTATIONS.filter((a) => isOn(a, preview)), [preview]);
 
   function pick(id: string) {
@@ -139,7 +162,6 @@ export default function RecipePage() {
     } finally { setBusy(false); }
   }
 
-  const enc = encodeURIComponent;
   const stepUrl = (step: string, withAug: boolean) => `/api/lab/preprocess/step?dataset=${enc(datasetId ?? '')}&ref=${enc(ref ?? '')}&step=${step}${withAug ? augQuery : ''}`;
   const figureUrl = ref && datasetId ? `/api/lab/preprocess/figure?dataset=${enc(datasetId)}&ref=${enc(ref)}${augQuery}&name=${enc(draft.name)}&download=1` : null;
 
@@ -154,61 +176,23 @@ export default function RecipePage() {
       </div>
       {error && <p className="rounded-2xl bg-destructive/10 border border-destructive/20 p-3 text-sm font-semibold text-destructive">{error}</p>}
       {note && <p className="rounded-2xl bg-primary/10 border border-primary/20 p-3 text-sm font-semibold text-primary">{note}</p>}
+      {!datasets && !error && <p className="text-sm text-muted-foreground">Loading…</p>}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] items-start">
-        <div className="space-y-4">
-          <section className="rounded-3xl bg-white border border-border p-5 space-y-3">
-            <h2 className="font-black">Start from</h2>
-            <div className="flex flex-wrap gap-2">
-              {pipelines.map((p) => (
-                <button key={p.id} type="button" onClick={() => pick(p.id)}
-                  className={cn('h-9 px-3 rounded-xl text-sm font-bold border', selectedId === p.id ? 'border-primary bg-secondary' : 'border-border bg-white text-muted-foreground hover:text-foreground')}>
-                  {p.name}
-                </button>
-              ))}
-            </div>
-            {selected && <p className="text-xs text-muted-foreground">{selected.about}</p>}
-            <label className="block text-xs font-bold text-muted-foreground">Name
-              <input value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                className="mt-1 w-full h-10 rounded-xl border border-border px-3 text-sm font-normal text-foreground" />
-            </label>
-            {selected?.builtin && <p className="text-xs text-muted-foreground">Built-in recipes cannot be changed. Change the switches, give it a new name and save.</p>}
-            {dirty && !selected?.builtin && <p className="text-xs text-amber-700">Unsaved changes.</p>}
-            <div className="flex gap-2">
-              <button type="button" disabled={busy || !draft.name.trim()} onClick={() => void save()}
-                className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50"><Save size={15} /> Save</button>
-              {selected && !selected.builtin && (
-                <button type="button" disabled={busy} onClick={() => void remove()}
-                  className="h-10 px-4 rounded-xl border border-border bg-white text-sm font-bold text-muted-foreground hover:text-destructive flex items-center gap-2 disabled:opacity-50"><Trash2 size={15} /> Delete</button>
-              )}
-            </div>
-          </section>
-
-          <section className="rounded-3xl bg-white border border-border p-5 space-y-3">
-            <h2 className="font-black">Changes</h2>
-            {AUGMENTATIONS.map((def) => <Change key={def.id} def={def} augment={draft.augment} setAugment={(augment) => setDraft({ ...draft, augment })} />)}
-          </section>
-
-          <p className="text-xs text-muted-foreground px-1">
-            Every photo, training or not, is also turned upright, cut to its centre square where the dataset needs it and resized to 384 px, the same way the phone does it. That part is fixed so training and the app see the same kind of picture.
-          </p>
-        </div>
-
-        <div className="space-y-4 min-w-0 lg:sticky lg:top-4">
-          {!datasets && !error && <p className="text-sm text-muted-foreground">Loading…</p>}
-          {datasets && (
-            <div className="rounded-3xl bg-white border border-border p-5 space-y-3">
+      {datasets && (
+        <div className="rounded-3xl bg-white border border-border p-5">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="space-y-3 min-w-0">
+              <p className="text-sm font-black">1. Example photo</p>
               <div className="flex flex-wrap items-center gap-2">
-                <label className="text-xs font-bold text-muted-foreground flex items-center gap-2">Example photo from
+                <label className="text-xs font-bold text-muted-foreground flex items-center gap-2">From
                   <select value={datasetId ?? ''} onChange={(e) => { setDatasetId(e.target.value); setSeed(1); }}
-                    className="h-9 rounded-xl border border-border bg-white px-2 text-sm font-bold text-foreground">
+                    className="h-9 rounded-xl border border-border bg-white px-2 text-sm font-bold text-foreground max-w-[14rem]">
                     {datasets.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select>
                 </label>
                 <button type="button" onClick={() => setSeed((s) => s + 1)} className="h-9 px-3 rounded-xl text-sm font-bold border border-border bg-white flex items-center gap-2 hover:border-primary/40">
                   <Shuffle size={14} /> Other photos
                 </button>
-                {figureUrl && <a href={figureUrl} className="h-9 px-3 rounded-xl text-sm font-bold border border-border bg-white flex items-center gap-2 hover:border-primary/40 sm:ml-auto"><Download size={14} /> Save as a picture</a>}
               </div>
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {samples.map((s) => (
@@ -221,34 +205,56 @@ export default function RecipePage() {
                 {!samples.length && <p className="text-sm text-muted-foreground">No photos of this dataset are on this computer yet. Get them on the Data page.</p>}
               </div>
             </div>
-          )}
 
-          {datasetId && ref && (
-            <div className="rounded-3xl bg-white border border-border p-5">
-              <div className="grid gap-4 grid-cols-2 xl:grid-cols-3">
-                <figure className="space-y-2">
-                  <div className="aspect-square rounded-2xl bg-[#0f2a31] overflow-hidden flex items-center justify-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={stepUrl('train-input', false)} alt="The photo as the model gets it before any change" className="max-h-full max-w-full" />
-                  </div>
-                  <figcaption><p className="text-sm font-bold">Original</p><p className="text-xs text-muted-foreground">The photo, labelled and resized, with no change.</p></figcaption>
-                </figure>
-                {switchedOn.map((a) => (
-                  <figure key={a.id} className="space-y-2">
-                    <div className="aspect-square rounded-2xl bg-[#0f2a31] overflow-hidden flex items-center justify-center">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={stepUrl(`aug-${a.id}`, true)} alt={a.title} className="max-h-full max-w-full" loading="lazy" />
-                    </div>
-                    <figcaption><p className="text-sm font-bold">{a.title}</p><p className="text-xs text-muted-foreground">One example at the strength you set.</p></figcaption>
-                  </figure>
+            <div className="space-y-3 min-w-0">
+              <p className="text-sm font-black">2. Recipe</p>
+              <div className="flex flex-wrap gap-2">
+                {pipelines.map((p) => (
+                  <button key={p.id} type="button" onClick={() => pick(p.id)}
+                    className={cn('h-9 px-3 rounded-xl text-sm font-bold border', selectedId === p.id ? 'border-primary bg-secondary' : 'border-border bg-white text-muted-foreground hover:text-foreground')}>
+                    {p.name}
+                  </button>
                 ))}
               </div>
-              {!switchedOn.length && <p className="text-sm text-muted-foreground mt-4">No change is switched on, so training uses the photos as they are. Switch one on to see it here.</p>}
-              <p className="text-xs text-muted-foreground mt-4">Real training picks a random strength up to the one you set, every time a photo is shown.</p>
+              {selected && <p className="text-xs text-muted-foreground">{selected.about}</p>}
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="block text-xs font-bold text-muted-foreground flex-1 min-w-[10rem]">Name
+                  <input value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                    className="mt-1 w-full h-10 rounded-xl border border-border px-3 text-sm font-normal text-foreground" />
+                </label>
+                <button type="button" disabled={busy || !draft.name.trim()} onClick={() => void save()}
+                  className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50"><Save size={15} /> Save</button>
+                {selected && !selected.builtin && (
+                  <button type="button" disabled={busy} onClick={() => void remove()}
+                    className="h-10 px-4 rounded-xl border border-border bg-white text-sm font-bold text-muted-foreground hover:text-destructive flex items-center gap-2 disabled:opacity-50"><Trash2 size={15} /> Delete</button>
+                )}
+              </div>
+              {selected?.builtin && <p className="text-xs text-muted-foreground">Built-in recipes cannot be changed. Change the switches, give it a new name and save.</p>}
+              {dirty && !selected?.builtin && <p className="text-xs text-amber-700">Unsaved changes.</p>}
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
+
+      {datasets && (
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <p className="text-sm font-black">3. Changes</p>
+            {figureUrl && <a href={figureUrl} className="h-9 px-3 rounded-xl text-xs font-bold border border-border bg-white inline-flex items-center gap-2 hover:border-primary/40"><Download size={14} /> Save the example as a picture</a>}
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {AUGMENTATIONS.map((def) => (
+              <Change key={def.id} def={def} augment={draft.augment} setAugment={(augment) => setDraft({ ...draft, augment })}
+                before={datasetId && ref ? stepUrl('train-input', false) : null}
+                after={datasetId && ref && switchedOn.some((a) => a.id === def.id) ? stepUrl(`aug-${def.id}`, true) : null} />
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground mt-3">
+            Every photo, training or not, is also turned upright, cut to its centre square where the dataset needs it and resized to 384 px, the same way the phone does it. That part is fixed so training and the app see the same kind of picture.
+            Real training picks a random strength up to the one you set, every time a photo is shown.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

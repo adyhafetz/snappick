@@ -34,7 +34,7 @@ Keep anything under `data/` free of user IDs, addresses and exact coordinates.
 |---|---|---|
 | `sumn2u/garbage-classification-v2-bbox-384` (Kaggle) | Base dataset, YOLO boxes at 384 px | See the Kaggle page |
 | [Malaysian Trash Annotation (MTA)](https://huggingface.co/datasets/larmkaixian/malaysia-trash-annotation), Build 20260418, pinned to commit `65bdc20` | Malaysian scenes; mapped to the 6 labels (paper → paper, litter and composite → general_waste, organic → food_waste), centre-cropped to 384 px. 62 photos are stored sideways compared with their labels; the baseline notebook turns them 90° clockwise (`sidewaysPhotos` in `datasets.json`, checked by eye), the retraining notebook leaves them out. MTA's train and test folders are used for training, its valid folder for testing | CC BY 4.0. Credit: Larm, K. X. & Lawi, A. (2026), doi:10.5281/zenodo.17862878 |
-| SnapPick community scans | Verified, consented photos from the app (community-photos dataset, synced from the admin) | Users' consent (`image_storage_consent` and `training_opt_in`) |
+| SnapPick community scans | Verified, consented photos from the app (arrive in the SnapPick photos inbox and are used once approved) | Users' consent (`image_storage_consent` and `training_opt_in`) |
 
 The MTA class mapping and the photos left out are explained in [../docs/MODEL_LIFECYCLE.md](../docs/MODEL_LIFECYCLE.md) (step 3) and in each notebook.
 

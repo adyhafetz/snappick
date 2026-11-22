@@ -19,7 +19,7 @@ A community recycling app for Perak, Malaysia (Android only). Residents photogra
 - **Pickups:** request a pickup inside the 13 Perak districts. Exact addresses stay private; collectors see a grid-snapped pin until they claim.
 - **Collect:** collectors claim jobs on a live map, collect with a proof photo, and the requester confirms and rates (or disputes).
 - **SnapBot:** a recycling chat assistant.
-- **Admin:** review user label edits, build datasets (public, own photos, community photos), train and compare YOLOv8n/s and YOLO11n/s, decide which model is live, resolve disputes.
+- **Admin:** review user label edits, build datasets (public datasets plus the SnapPick photo pool: photos we upload and photos from app users, each approved in Review first), train and compare YOLOv8n/s and YOLO11n/s, decide which model is live, resolve disputes.
 
 ## Repository layout
 

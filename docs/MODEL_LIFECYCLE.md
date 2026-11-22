@@ -26,11 +26,11 @@ A scan image reaches the training pool only when all of these are true:
 
 Photos are downsized to 800 px and stripped of EXIF/GPS before upload. Exact locations, names and addresses are never part of training data.
 
-Besides community photos, the admin can add **my own photos** (Data > My photos): the admin imports photos from a folder on the computer, which are resized to 1024 px with EXIF removed, suggests groups of photos of the same item (by colour similarity, adjustable by hand) and draws a box and class on each one. Groups keep photos of one item on one side of the train/test split.
+Besides photos from users, the admin can **upload photos of their own** (Data page). Both kinds go into one **SnapPick photos** pool and wait in Review > New photos: the admin labels or fixes them (by hand, or with the **Ask AI** button for photos we added) and approves them. Only approved photos are used for training; photos from users are never sent to an AI service.
 
 ## 2. Reviewing
 
-On the admin **Review** page, the **Community** tab lists scans where a user removed a detection or changed its label. The admin chooses:
+On the admin **Review** page, the **App label edits** tab lists scans where a user removed a detection or changed its label. The admin chooses:
 
 | Edit | Actions |
 |---|---|
@@ -43,7 +43,7 @@ Scans stay out of training until their edits are reviewed. The **Labels** tab re
 
 Training runs on Kaggle (one-time setup: [KAGGLE_SETUP.md](./KAGGLE_SETUP.md)) and is started from the admin app **running on your own computer**, because the lab reads and writes the repository's `ml/` folder (`ml/datasets.json`, `ml/data/`). There is no one-click retrain button any more.
 
-1. **Data**: choose which datasets take part and their weights (public datasets, *my own photos*, *community photos*). **Update from the app** exports the consented, verified community scans into the `community-photos` dataset (centre-square crop, boxes clipped, unverified label edits left out, folder rebuilt each time). Local datasets (own and community photos) reach Kaggle as a zip in the private `training-data` bucket through a 24 hour signed link, so no Supabase keys enter the notebook.
+1. **Data and Review**: add photos (upload, or check for new photos from app users) and approve them. Photos made here (the SnapPick photos) reach Kaggle as a zip in the private `training-data` bucket through a 24 hour signed link, so no Supabase keys enter the notebook.
 2. **Recipe**: the preprocessing pipeline (steps and repeats) applied before training.
 3. **Train**: pick the model and start. Only four detectors can be chosen: **YOLOv8n, YOLOv8s, YOLO11n and YOLO11s**. **Compare models** trains several of them one after another with the *same datasets, same test photos and same settings*, so their scores are comparable (Kaggle runs one notebook at a time; the next starts automatically while the Train page, or the run watcher, is open). A confirmation dialog shows what will run. Kaggle has no cancel API: cancel a run in Kaggle's Version History.
 4. **Compare**: each finished run's results (`ml/baseline/experiments/<run>.json`) are shown by overall, per dataset and per class mAP50. Runs are ranked only when tested on the same photos (same `test_set_fingerprint`). The model now in the app is shown as a reference line.

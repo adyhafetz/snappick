@@ -5,7 +5,7 @@ import type { DatasetEntry } from '../datasets';
 import { labelCheckItems, parseLabelCheck, type LabelCheckRow } from '../labelcheck';
 import { askQueueId, CHECKS, decisionFor, type CheckName, type Decision, type ReviewItem } from '../review';
 import { cocoIndex, datasetById, datasets, PATHS, readRelabels, yoloLabels } from './data';
-import { localCounts } from './local-photos';
+import { poolCounts } from './pool';
 
 export interface DatasetStatus {
   id: string;
@@ -13,7 +13,7 @@ export interface DatasetStatus {
   about: string;
   credit: string | null;
   source: string;
-  /** Photos made on this computer (your own, from the app) rather than a public dataset. */
+  /** The SnapPick photo pool (photos made here and shared from the app) rather than a public dataset. */
   local: boolean;
   /** False when this dataset needs files on this computer that are not there yet. */
   available: boolean;
@@ -36,10 +36,9 @@ export function datasetStatus(ds: DatasetEntry): DatasetStatus {
   };
   const rel = readRelabels(ds.id);
   if (ds.source.type === 'upload') {
-    // Photos made here (your own, or from the app): counted from the files, and the ones without a label still wait for you.
-    const c = localCounts(ds);
-    const dropped = Object.values(rel.photos).filter((v) => v === 'drop').length;
-    return { ...base, available: c.labelled > 0, getIt: null, ready: Math.max(0, c.labelled - dropped), waitingPhotos: c.unlabelled, waitingBoxes: 0, boxes: c.boxes, counts: 'counted' };
+    // The SnapPick photo pool: only approved photos count as ready; the rest wait in Review.
+    const c = poolCounts();
+    return { ...base, available: c.byStatus.approved > 0, getIt: null, ready: c.byStatus.approved, waitingPhotos: c.byStatus.new + c.byStatus.labelled, waitingBoxes: 0, boxes: c.boxes, counts: 'counted' };
   }
   if (ds.labels === 'yolo') {
     // Labels are used as they are, so the dataset's own counts are enough; nothing to download for the lab.
