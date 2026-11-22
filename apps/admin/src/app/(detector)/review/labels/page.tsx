@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Reviewer } from './Reviewer';
-import { ReviewTabs } from '@/components/lab/ReviewTabs';
 import type { QueueSummary } from '@/lib/lab/server/overview';
 
 function Lists() {
@@ -55,7 +54,7 @@ function LabelPage() {
 export default function Page() {
   return (
     <>
-      <ReviewTabs />
+      <Link href="/review" className="inline-block mb-4 text-xs font-bold text-muted-foreground hover:text-foreground">← Review</Link>
       <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
         <LabelPage />
       </Suspense>

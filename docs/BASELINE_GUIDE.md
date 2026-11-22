@@ -34,7 +34,7 @@ Tick which datasets take part and see how many photos and items of each material
 | **Bower Waste (Single)** | About 1,400 close-up photos of packaging | Nothing (`snappick-bower-waste`). |
 | **SnapPick Photos** | Our own photos plus photos shared by app users, in one pool | Add them (below), then approve them in Review. |
 
-**Folders on this computer.** Every dataset has its own folder under `ml/data/` (for example `ml/data/malaysian-trash`). Our own photos live in `ml/data/snappick-photos`: put new photos in its `add-here` folder and press **Add my photos** on the Data page. They are imported into the inbox and moved to `added`.
+**Folders on this computer.** Public datasets live in `ml/data/public/`, one folder each (for example `ml/data/public/malaysian-trash`). Our own photos live in `ml/data/my-photos`: put new photos in its `add-here` folder and press **Add my photos** on the Data page. They are imported into the inbox and moved to `added`.
 
 The Kaggle datasets are made from raw downloads by `node scripts/curate-datasets.mjs`: one copy of each photo (Roboflow exports repeat photos with augmented copies, which would leak between training and test), photos with unmappable classes left out, and a capped, balanced sample so training stays short. To rebuild, put the raw downloads in `ml/data/_incoming`, run the script, then upload the output folders as private Kaggle datasets.
 
@@ -42,17 +42,16 @@ The Kaggle datasets are made from raw downloads by `node scripts/curate-datasets
 
 Both end in the **New photos** inbox in Review. Nothing reaches training before it is approved there.
 
-- **Add** (Data page, one bar for both sources): imports the photos in `ml/data/snappick-photos/add-here` (for example copied from the phone with `adb pull /sdcard/DCIM/Camera`). Photos are turned upright, shrunk to 1024 px and stripped of location data. Shots of the same item are suggested from colour and time; fix them in Review. All shots of one item go to training or to testing together, so the test score stays honest.
-- **App users** (same Add button): scans from people who turned on both Photo Backup and AI Model Training. Photos whose label edits no admin has checked yet wait until they are checked on Review > App label edits. Each photo is cut to the centre square like the phone sees it and arrives with the boxes the app found. Photos already in the pool are not touched, and photos whose owner stopped sharing are removed on the next check.
+- **Add** (Data page, one bar for both sources): imports the photos in `ml/data/my-photos/add-here` (for example copied from the phone with `adb pull /sdcard/DCIM/Camera`). Photos are turned upright, shrunk to 1024 px and stripped of location data. Shots of the same item are suggested from colour and time; fix them in Review. All shots of one item go to training or to testing together, so the test score stays honest.
+- **App users** (same Add button): scans from people who turned on both Photo Backup and AI Model Training. Photos with label edits that no admin has checked also arrive, and are decided in Review like every other photo. Each photo is cut to the centre square like the phone sees it and arrives with the boxes the app found. Photos already in the pool are not touched, and photos whose owner stopped sharing are removed on the next check.
 
 The bar counts the new photos in the folder and the new shared scans, **Open folder** opens the drop folder, and **Add** brings both into the inbox. In Review every photo looks the same whatever its source. Photos made here reach Kaggle as a zip in the private `training-data` bucket behind a 24 hour link (only approved photos are packed), so no Supabase keys go to Kaggle.
 
 ## Review
 
-- **New photos**: the inbox. Each photo shows its box and material. Fix them if needed, then **Approve and next** (or Enter), **Reject**, or **Remove**. A photo moves through To label, Labelled, Approved or Rejected; changing an approved photo sends it back for approval. You can label by hand, or press **Ask AI** (one photo) or **Ask AI to label** (all your own photos that have no answer yet). AI fills only photos that have no label, shows its suggestion beside anything already labelled, and never approves. **Approve all labelled** approves everything labelled in one go after a confirmation that lists who labelled them (you, AI, Claude, the app).
+- **The inbox** (every new photo, whatever its source): Each photo shows its box and material. Fix them if needed, then **Approve and next** (or Enter), **Reject**, or **Remove**. A photo moves through To label, Labelled, Approved or Rejected; changing an approved photo sends it back for approval. You can label by hand, or press **Ask AI** (one photo) or **Ask AI to label** (all your own photos that have no answer yet). AI fills only photos that have no label, shows its suggestion beside anything already labelled, and never approves. **Approve all labelled** approves everything labelled in one go after a confirmation that lists who labelled them (you, AI, Claude, the app).
   - AI works through the admin-only `ai-label` edge function (the OpenAI key stays in Supabase). Only photos we added are ever sent; photos from app users never are.
-- **App label edits**: label changes people made while scanning (see MODEL_LIFECYCLE.md).
-- **Dataset labels**: with six labels there is nothing you must label before training. This tab is for fixing mistakes: after a run, the notebook lists photos where the model disagrees with the label ("wrong class?", "missing box?", "box not found"). Most flags are the model being wrong, so look before you change anything. Pick the material and save.
+- **Dataset labels** (small link on the page): with six labels there is nothing you must label before training. This tab is for fixing mistakes: after a run, the notebook lists photos where the model disagrees with the label ("wrong class?", "missing box?", "box not found"). Most flags are the model being wrong, so look before you change anything. Pick the material and save.
 
 | Key | Does |
 |---|---|

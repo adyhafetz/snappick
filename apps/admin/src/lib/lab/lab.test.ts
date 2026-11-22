@@ -502,14 +502,14 @@ describe('own photos and comparison groups on this computer', () => {
     expect([a.group, b.group, c.group]).toEqual([1, 1, 2]);
     expect(pool.readPool().map((p) => [p.source, p.status])).toEqual([['own', 'new'], ['own', 'new'], ['own', 'new']]);
     // the stored photo is shrunk to 1024 px on its long side
-    const stored = await sharp(path.join(dir, 'data', 'snappick-photos', 'images', 'p0001.jpg')).metadata();
+    const stored = await sharp(path.join(dir, 'data', 'my-photos', 'images', 'p0001.jpg')).metadata();
     expect(Math.max(stored.width!, stored.height!)).toBe(1024);
     // a label makes the photo "labelled"; the class goes to every other shot of the item that has a box
     pool.saveLabel(b.stem, { cls: 'glass', box: [0.2, 0.2, 0.7, 0.8] }, false);
     pool.saveLabel(a.stem, { cls: 'glass', box: [0.1, 0.2, 0.6, 0.9] }, true);
     expect(pool.readPool().map((p) => [p.stem, p.status, p.by, p.items[0]?.cls])).toEqual([['p0001', 'labelled', 'me', 'glass'], ['p0002', 'labelled', 'me', 'glass'], ['p0003', 'new', null, undefined]]);
-    expect(fs.readFileSync(path.join(dir, 'data', 'snappick-photos', 'labels', 'p0001.txt'), 'utf8')).toBe('1 0.350000 0.550000 0.500000 0.700000\n');
-    expect(fs.existsSync(path.join(dir, 'data', 'snappick-photos', 'labels', 'p0003.txt'))).toBe(false); // no box yet
+    expect(fs.readFileSync(path.join(dir, 'data', 'my-photos', 'labels', 'p0001.txt'), 'utf8')).toBe('1 0.350000 0.550000 0.500000 0.700000\n');
+    expect(fs.existsSync(path.join(dir, 'data', 'my-photos', 'labels', 'p0003.txt'))).toBe(false); // no box yet
     expect(() => pool.saveLabel(a.stem, { box: [0.5, 0.5, 0.51, 0.9] }, false)).toThrow(/box must be/);
     expect(() => pool.saveLabel(a.stem, { cls: 'wood' }, false)).toThrow(/Unknown class/);
     expect(() => pool.saveLabel(c.stem, { status: 'approved' }, false)).toThrow(/Label the photo/);
@@ -531,7 +531,7 @@ describe('own photos and comparison groups on this computer', () => {
     expect(Object.keys(unzipSync(zip)).sort()).toEqual(['images/g001_p0001.jpg', 'images/g001_p0002.jpg', 'labels/g001_p0001.txt', 'labels/g001_p0002.txt']);
     // a rejected photo is never packed and keeps no label file
     pool.saveLabel(b.stem, { status: 'rejected' }, false);
-    expect(fs.existsSync(path.join(dir, 'data', 'snappick-photos', 'labels', 'p0002.txt'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, 'data', 'my-photos', 'labels', 'p0002.txt'))).toBe(false);
     expect(uploads.packDataset(ds).photos).toBe(1);
     // the person says the third photo shows the same item as the second after all, then that it does not
     pool.saveLabel(c.stem, { newItem: false }, false);
@@ -554,7 +554,7 @@ describe('own photos and comparison groups on this computer', () => {
     expect(pool.dropInfo().waiting).toBe(1);
     expect((await pool.importDropFolder()).added).toBe(1);
     expect(pool.dropInfo().waiting).toBe(0);
-    expect(fs.readdirSync(path.join(dir, 'data', 'snappick-photos', 'added'))).toEqual(['IMG_20261123_100000.jpg']);
+    expect(fs.readdirSync(path.join(dir, 'data', 'my-photos', 'added'))).toEqual(['IMG_20261123_100000.jpg']);
   });
 
   it('adds photos from the app to the inbox once, keeps their groups apart from ours and drops withdrawn ones', async () => {
@@ -571,7 +571,7 @@ describe('own photos and comparison groups on this computer', () => {
     expect([x.stem, x.source, x.status, x.by, x.group]).toEqual(['a0001', 'app', 'labelled', 'app', 1_000_001]);
     expect(y.group).toBe(1_000_002);
     expect(pool.appRefs()).toEqual(new Set(['scan-1', 'scan-2']));
-    expect(fs.readFileSync(path.join(dir, 'data', 'snappick-photos', 'labels', 'a0001.txt'), 'utf8').trim().split('\n')).toHaveLength(2);
+    expect(fs.readFileSync(path.join(dir, 'data', 'my-photos', 'labels', 'a0001.txt'), 'utf8').trim().split('\n')).toHaveLength(2);
     // a photo of ours does not take an app photo's group, and items of an app photo can be fixed one by one
     const own = await pool.importOwnPhoto(jpeg, 3000);
     expect(own.group).toBe(1);
@@ -586,6 +586,46 @@ describe('own photos and comparison groups on this computer', () => {
     expect(pool.readPool().find((p) => p.stem === own.stem)).toMatchObject({ status: 'labelled', by: 'ai', items: [{ cls: 'paper' }] });
     pool.applyAi('a0001', { cls: 'plastic', box: null, confidence: 0.5, at: 2 });
     expect(pool.readPool().find((p) => p.stem === 'a0001')!.items.map((i) => i.cls)).toEqual(['glass', 'metal']);
+  });
+
+  it('keeps a user\'s label edits with the photo and confirms or discards them when the photo is approved or rejected', async () => {
+    const sharp = (await import('sharp')).default;
+    const dir = await tmpLab();
+    process.env.LAB_ML_DIR = dir;
+    vi.resetModules();
+    const pool = await import('./server/pool');
+    const community = await import('./server/community');
+    const jpeg = await sharp({ create: { width: 400, height: 400, channels: 3, background: '#808080' } }).jpeg().toBuffer();
+    const box = (x: number): [number, number, number, number] => [x, 0.1, x + 0.3, 0.5];
+    // the user changed one label (detection d1) and removed another item (d2)
+    pool.addAppPhoto(jpeg, [{ cls: 'glass', box: box(0.1), det: 'd1' }], 'scan-9', 1, [
+      { id: 'f1', type: 'change_label', det: 'd1', from: 'plastic', to: 'glass' },
+      { id: 'f2', type: 'remove', det: 'd2', from: 'metal', to: null },
+    ], [{ cls: 'metal', box: box(0.6), det: 'd2' }]);
+    const photo = pool.readPool()[0];
+    expect(photo.status).toBe('labelled');
+    expect(photo.edits).toHaveLength(2);
+    const calls: [string, Record<string, unknown>][] = [];
+    const fake = { from: () => ({ update: (patch: Record<string, unknown>) => ({ eq: (_c: string, id: string) => { calls.push([id, patch]); return Promise.resolve({ error: null }); } }) }) };
+    // approving: the label stays as the admin left it; the removal stays a removal
+    await community.resolveEdits(fake as never, photo, true);
+    expect(calls.map(([id, p]) => [id, p.feedback_type, p.corrected_app_class])).toEqual([['f1', 'change_label', 'glass'], ['f2', undefined, undefined]]);
+    expect(calls.every(([, p]) => typeof p.collector_verified_at === 'string')).toBe(true);
+    // putting the removed item back makes approving restore it
+    pool.saveLabel(photo.stem, { putBack: 0 }, false);
+    const back = pool.readPool()[0];
+    expect(back.items.map((i) => i.cls)).toEqual(['glass', 'metal']);
+    expect(back.removed).toEqual([]);
+    calls.length = 0;
+    await community.resolveEdits(fake as never, back, true);
+    expect(calls[1]).toMatchObject(['f2', { feedback_type: 'change_label', corrected_app_class: 'metal' }]);
+    // rejecting discards every edit
+    calls.length = 0;
+    await community.resolveEdits(fake as never, back, false);
+    expect(calls.map(([id, p]) => [id, p.feedback_type])).toEqual([['f1', 'discarded'], ['f2', 'discarded']]);
+    pool.clearEdits(photo.stem);
+    expect(pool.readPool()[0].edits).toBeUndefined();
+    expect(() => pool.saveLabel(photo.stem, { putBack: 3 }, false)).toThrow(/No such removed/);
   });
 
   it('starts four models on identical settings and starts the next one when the one before ends', async () => {

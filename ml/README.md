@@ -18,7 +18,8 @@ ml/
     v0/                                      local only, ignored by Git (the original v0 files)
   relabels/                                  tracked; your labelling decisions, <dataset id>.json
   data/                                      local only, ignored by Git
-    <dataset id>/                            a dataset's files on this computer (e.g. malaysian-trash/)
+    public/<dataset id>/                     every downloaded public dataset, one folder each (e.g. public/malaysian-trash/)
+    my-photos/                               our own dataset: drop new photos in add-here/, then press Add on the Data page
     label_check/label_check.csv              the latest run's "check after training" list
     models/<run name>/                       each run's model files
     lab-runs.json                            the lab's record of runs it started

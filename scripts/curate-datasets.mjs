@@ -3,7 +3,7 @@
 //
 //   node scripts/curate-datasets.mjs     (from the repository root; needs sharp, which the admin app installs)
 //
-// Every output is a YOLO folder: ml/data/<id>/images/*.jpg and ml/data/<id>/labels/*.txt, with the SOURCE's own class
+// Every output is a YOLO folder: ml/data/public/<id>/images/*.jpg and ml/data/public/<id>/labels/*.txt, with the SOURCE's own class
 // ids. The id -> SnapPick label mapping lives in ml/datasets.json (classIds), not here. What this tool does:
 //   - keeps one copy of each photo (Roboflow exports repeat a photo with augmented copies; those would leak between
 //     training and test photos),
@@ -61,7 +61,7 @@ async function roboflowPhotos(dir) {
 }
 
 async function writeSource(id, photos, { resize } = {}) {
-  const root = path.join(ML, 'data', id);
+  const root = path.join(ML, 'data', 'public', id);
   fs.rmSync(root, { recursive: true, force: true });
   mk(path.join(root, 'images')); mk(path.join(root, 'labels'));
   for (const p of photos) {
@@ -145,7 +145,7 @@ const report = [];
   const SRC = path.join(ML, 'data', 'garbage-classification');
   const rel = JSON.parse(rd(path.join(ML, 'relabels', 'garbage-classification.json')));
   const PER = { metal: 600, trash: 400, glass: 330, paper: 170, cardboard: 170, plastic: 330, biological: 330 };
-  const root = path.join(ML, 'data', 'garbage-classification-subset');
+  const root = path.join(ML, 'data', 'public', 'garbage-classification-subset');
   fs.rmSync(root, { recursive: true, force: true });
   const kept = {};
   let total = 0;

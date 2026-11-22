@@ -5,13 +5,17 @@ import { parseRegistry, type DatasetEntry } from '../datasets';
 import { emptyRelabels, parseRelabels, serializeRelabels, withDecision, type DecisionScope, type Relabels } from '../relabels';
 import { parseYoloLines, type YoloRow } from '../yolo';
 
-/** Everything lives under the repository's ml/ folder. Datasets in ml/data are ignored by Git. */
+/** Everything lives under the repository's ml/ folder. Datasets in ml/data are ignored by Git: public/<dataset> for each public dataset, my-photos for our own. */
 export const ML_DIR = process.env.LAB_ML_DIR
   ? path.resolve(process.env.LAB_ML_DIR)
   : path.resolve(process.cwd(), '..', '..', 'ml');
 export const PATHS = {
   registry: path.join(ML_DIR, 'datasets.json'),
   data: path.join(ML_DIR, 'data'),
+  /** Every downloaded public dataset has its own folder here. */
+  publicSets: path.join(ML_DIR, 'data', 'public'),
+  /** Our own dataset: photos we add and photos shared from the app. New photos go in its add-here folder. */
+  mine: path.join(ML_DIR, 'data', 'my-photos'),
   relabels: path.join(ML_DIR, 'relabels'),
   pipelines: path.join(ML_DIR, 'pipelines'),
   experiments: path.join(ML_DIR, 'baseline', 'experiments'),
@@ -48,7 +52,7 @@ export function datasets(): DatasetEntry[] {
 export function datasetById(id: string): DatasetEntry | null {
   return datasets().find((d) => d.id === id) ?? null;
 }
-export const datasetDir = (ds: DatasetEntry) => path.join(PATHS.data, ds.id);
+export const datasetDir = (ds: DatasetEntry) => (ds.source.type === 'upload' ? PATHS.mine : path.join(PATHS.publicSets, ds.id));
 
 // --- COCO datasets: annotation files on this computer, photos downloaded when first opened -------------------------
 const cache = globalThis as unknown as { __labCoco?: Map<string, { key: string; photos: Map<string, CocoPhoto> }> };
@@ -99,7 +103,7 @@ async function download(url: string, target: string): Promise<void> {
 /** Downloads a Hugging Face dataset's annotation files (a few MB). Photos come later, one by one. */
 export async function downloadLabels(ds: DatasetEntry): Promise<number> {
   if (ds.source.type !== 'huggingface' || !ds.source.annotationFiles?.length) {
-    throw new Error(`${ds.name}: download it by hand into ml/data/${ds.id}/ (see docs/BASELINE_GUIDE.md).`);
+    throw new Error(`${ds.name}: download it by hand into ml/data/public/${ds.id}/ (see docs/BASELINE_GUIDE.md).`);
   }
   for (const f of ds.source.annotationFiles) {
     const target = insideRoot(datasetDir(ds), f);

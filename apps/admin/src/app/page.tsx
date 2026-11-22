@@ -99,7 +99,7 @@ export default function AdminHomePage() {
       ring: 'border-primary/20',
     },
     {
-      href: '/review/edits',
+      href: '/review',
       label: 'To review',
       value: stats.pendingEdits,
       icon: Clock,
@@ -154,7 +154,7 @@ export default function AdminHomePage() {
       </div>
 
       {/* Dataset */}
-      <Link href="/review/edits" className="block mt-3.5">
+      <Link href="/review" className="block mt-3.5">
         <Card className="p-5 rounded-3xl bg-white border border-border/80 shadow-xs hover:shadow-md transition-shadow">
           <div className="flex items-end justify-between mb-3">
             <div>
@@ -182,7 +182,7 @@ export default function AdminHomePage() {
         <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Recent Scans
         </h2>
-        <Link href="/review/edits" className="text-xs font-bold text-primary hover:underline">
+        <Link href="/review" className="text-xs font-bold text-primary hover:underline">
           View all
         </Link>
       </div>
@@ -190,7 +190,7 @@ export default function AdminHomePage() {
       {recentScans.length > 0 ? (
         <div className="space-y-2.5">
           {recentScans.map((scan, i) => (
-            <Link key={scan.id} href="/review/edits" className="block animate-appear" style={{ animationDelay: `${Math.min(i, 5) * 70}ms` }}>
+            <Link key={scan.id} href="/review" className="block animate-appear" style={{ animationDelay: `${Math.min(i, 5) * 70}ms` }}>
               <Card className="p-3.5 rounded-3xl bg-white border border-border/80 shadow-xs flex-row flex items-center justify-between">
                 <div className="flex items-center gap-3.5 min-w-0">
                   <div className="h-11 w-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">

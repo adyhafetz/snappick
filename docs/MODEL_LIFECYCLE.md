@@ -26,18 +26,13 @@ A scan image reaches the training pool only when all of these are true:
 
 Photos are downsized to 800 px and stripped of EXIF/GPS before upload. Exact locations, names and addresses are never part of training data.
 
-Besides photos from users, the admin can add **photos of their own** (drop them in `ml/data/snappick-photos/add-here`, then press Add on the Data page). Both kinds go into one **SnapPick photos** pool and wait in Review > New photos: the admin labels or fixes them (by hand, or with the **Ask AI** button for photos we added) and approves them. Only approved photos are used for training; photos from users are never sent to an AI service.
+Besides photos from users, the admin can add **photos of their own** (drop them in `ml/data/my-photos/add-here`, then press Add on the Data page). Both kinds go into one **SnapPick photos** pool and wait in Review > New photos: the admin labels or fixes them (by hand, or with the **Ask AI** button for photos we added) and approves them. Only approved photos are used for training; photos from users are never sent to an AI service.
 
 ## 2. Reviewing
 
-On the admin **Review** page, the **App label edits** tab lists scans where a user removed a detection or changed its label. The admin chooses:
+On the admin **Review** page every new photo, whether we added it or an app user shared it, goes through the same flow: check the box and material (the app's own boxes arrive with the photo), then **Approve**, **Reject** or fix it first.
 
-| Edit | Actions |
-|---|---|
-| Label changed by the user | **Confirm** (optionally pick a different material first) or **Discard** (the user was wrong). |
-| Item removed by the user | **Keep removed** (the box is dropped from training) or pick a material and **Restore as…**. **Discard** ignores the removal. |
-
-Scans stay out of training until their edits are reviewed. The **Labels** tab reviews the public datasets' labels (relabel decisions are saved in `ml/relabels/`). The page also shows how many verified images exist and how many are new since the latest model.
+If the user changed or removed a label in the app, the photo shows it ("The user changed Plastic to Glass", "Removed: Plastic" with **Put back**). **Approving** the photo confirms the label as it now stands (a removal stays a removal unless you put the item back); **rejecting** it discards the user's edit. Nothing from a photo reaches training before that. A separate **Dataset labels** page (linked on Review) is for mistakes the trained model flags in the public datasets; those decisions are saved in `ml/relabels/`.
 
 ## 3. Training and comparing
 

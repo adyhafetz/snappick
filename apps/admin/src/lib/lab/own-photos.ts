@@ -12,6 +12,18 @@ export interface PhotoItem {
   cls: WasteClass;
   /** x1, y1, x2, y2, each 0 to 1 of the photo. */
   box: Box;
+  /** The detection this came from, for photos from the app. */
+  det?: string;
+}
+
+/** A label change the person made in the app that an admin has not checked yet. Approving the photo confirms it, rejecting the photo discards it. */
+export interface UserEdit {
+  /** The label_feedback row. */
+  id: string;
+  type: 'change_label' | 'remove';
+  det: string | null;
+  from: string | null;
+  to: string | null;
 }
 
 /** What an AI model suggested for a photo. It never changes a label that someone already made. */
@@ -39,6 +51,10 @@ export interface OwnPhoto {
   ai?: AiSuggestion;
   /** The scan a photo from the app came from, so it is added once and can be removed when sharing is withdrawn. */
   ref?: string;
+  /** Label changes by the person that still wait for the admin (photos from the app). */
+  edits?: UserEdit[];
+  /** Items the person removed in the app; the admin can put them back. */
+  removed?: PhotoItem[];
 }
 
 export const hasLabel = (p: Pick<OwnPhoto, 'items'>) => p.items.length > 0;

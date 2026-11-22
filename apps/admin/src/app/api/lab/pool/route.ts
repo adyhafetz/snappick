@@ -1,6 +1,8 @@
 import { CLASSES } from '@/lib/lab/classes';
-import { approveWaiting, deletePhoto, dropInfo, importDropFolder, poolCounts, readPool, saveLabel, suggestOwnItems } from '@/lib/lab/server/pool';
+import { resolveEdits } from '@/lib/lab/server/community';
+import { approveWaiting, clearEdits, deletePhoto, dropInfo, importDropFolder, poolCounts, readPool, saveLabel, suggestOwnItems } from '@/lib/lab/server/pool';
 import { respond } from '@/lib/lab/server/respond';
+import { requireAdmin } from '@/lib/supabase-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +12,29 @@ const summary = (photos: ReturnType<typeof readPool>) => ({
   counts: poolCounts(photos),
   drop: dropInfo(),
 });
+
+/**
+ * Photos from the app can carry label changes that wait for the admin. Approving or rejecting such a photo confirms or discards
+ * them in the database. If that fails the photo goes back to the inbox, so nothing is half done.
+ */
+async function settleEdits(stems: string[], approved: boolean) {
+  const withEdits = readPool().filter((p) => stems.includes(p.stem) && p.edits?.length);
+  if (!withEdits.length) return;
+  const admin = await requireAdmin();
+  try {
+    if (!admin.supabase) throw new Error('Sign in as an admin first.');
+    for (const p of withEdits) {
+      await resolveEdits(admin.supabase, p, approved);
+      clearEdits(p.stem);
+    }
+  } catch (e) {
+    for (const p of withEdits) {
+      const now = readPool().find((x) => x.stem === p.stem);
+      if (now?.edits?.length) saveLabel(p.stem, { status: now.items.length ? 'labelled' : 'new' }, false);
+    }
+    throw e;
+  }
+}
 
 /** Every photo of the SnapPick pool with its items, status and source. */
 export async function GET() {
@@ -34,17 +59,20 @@ export async function POST(request: Request) {
  */
 export async function PUT(request: Request) {
   return respond(async () => {
-    const body = (await request.json()) as { stem?: unknown; cls?: unknown; box?: unknown; items?: unknown; status?: unknown; newItem?: unknown; wholeGroup?: unknown; approveWaiting?: { source?: unknown; by?: unknown } };
+    const body = (await request.json()) as { stem?: unknown; cls?: unknown; box?: unknown; items?: unknown; status?: unknown; newItem?: unknown; putBack?: unknown; wholeGroup?: unknown; approveWaiting?: { source?: unknown; by?: unknown } };
     if (body.approveWaiting) {
       const { source, by } = body.approveWaiting;
       const done = approveWaiting({
         source: source === 'own' || source === 'app' ? source : undefined,
         by: by === 'me' || by === 'ai' || by === 'claude' || by === 'app' ? by : undefined,
       });
-      return { approved: done.approved, ...summary(done.photos) };
+      await settleEdits(done.changed, true);
+      return { approved: done.approved, ...summary(readPool()) };
     }
     if (typeof body.stem !== 'string') throw new Error('Which photo?');
-    return summary(saveLabel(body.stem, { cls: body.cls, box: body.box, items: body.items, status: body.status, newItem: body.newItem }, body.wholeGroup === true));
+    saveLabel(body.stem, { cls: body.cls, box: body.box, items: body.items, status: body.status, newItem: body.newItem, putBack: body.putBack }, body.wholeGroup === true);
+    if (body.status === 'approved' || body.status === 'rejected') await settleEdits([body.stem], body.status === 'approved');
+    return summary(readPool());
   }, 400);
 }
 

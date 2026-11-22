@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bot, Check, Loader2, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
 import { BoxEditor } from '@/components/lab/BoxEditor';
-import { ReviewTabs } from '@/components/lab/ReviewTabs';
 import { CLASS_NAMES } from '@/lib/lab/classes';
 import type { Box, LabelledBy, OwnPhoto, PhotoStatus } from '@/lib/lab/own-photos';
 import type { PoolCounts } from '@/lib/lab/server/pool';
@@ -183,8 +182,8 @@ export default function InboxPage() {
 
   return (
     <div className="animate-appear space-y-5">
-      <ReviewTabs />
       <div className="flex flex-wrap items-center justify-end gap-3">
+        <Link href="/review/labels" className="mr-auto text-xs font-bold text-muted-foreground hover:text-foreground">Dataset labels</Link>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => void askAi('all')} disabled={busy !== null || askable === 0}
             className="h-10 px-4 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 hover:border-primary/40 disabled:opacity-50">
@@ -239,6 +238,21 @@ export default function InboxPage() {
                 ? <BoxEditor key={photo.stem} src={urlFor(photo.stem)} box={box} onChange={setBox} />
                 : <BoxEditor key={photo.stem} src={urlFor(photo.stem)} others={photo.items} />}
             </div>
+
+            {(photo.edits?.length || photo.removed?.length) ? (
+              <div className="rounded-2xl bg-amber-500/10 p-3 text-sm space-y-1">
+                {photo.edits?.map((e) => (
+                  <p key={e.id}>{e.type === 'remove' ? `The user removed a ${CLASS_NAMES[e.from ?? ''] ?? 'detected'} item.` : `The user changed ${CLASS_NAMES[e.from ?? ''] ?? 'a label'} to ${CLASS_NAMES[e.to ?? ''] ?? 'another label'}.`}</p>
+                ))}
+                {photo.removed?.map((r, i) => (
+                  <p key={i} className="flex items-center gap-2">
+                    Removed: {CLASS_NAMES[r.cls]}
+                    <button type="button" disabled={busy !== null} onClick={() => void call('item', '/api/lab/pool', 'PUT', { stem: photo.stem, putBack: i })}
+                      className="h-7 px-2 rounded-lg bg-white border border-border text-xs font-bold hover:border-primary/40 disabled:opacity-50">Put back</button>
+                  </p>
+                ))}
+              </div>
+            ) : null}
 
             {editable ? (
               <div className="space-y-3">

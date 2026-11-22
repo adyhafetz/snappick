@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { CLASSES, isWasteClass, type WasteClass } from '../classes';
 import {
   groupMembers, inOrder, isBox, looksLikeSameItem, setItemBreak, SIGNATURE_HEIGHT, SIGNATURE_WIDTH, signature, stemFor, suggestItems, takenAtFromName, yoloLine,
-  type AiSuggestion, type Box, type LabelledBy, type OwnPhoto, type PhotoItem, type PhotoSource, type PhotoStatus,
+  type AiSuggestion, type Box, type LabelledBy, type OwnPhoto, type PhotoItem, type PhotoSource, type PhotoStatus, type UserEdit,
 } from '../own-photos';
 import { datasetDir, PATHS, writeAtomic } from './data';
 
@@ -17,7 +17,7 @@ export const POOL_ID = 'snappick-photos';
 /** The longest side of a stored photo. The model sees 384 px, so this leaves room to crop and augment. */
 const MAX_SIDE = 1024;
 
-const poolDir = () => path.join(PATHS.data, POOL_ID);
+const poolDir = () => PATHS.mine;
 const indexFile = () => path.join(poolDir(), 'photos.json');
 export const imageFile = (stem: string) => path.join(poolDir(), 'images', `${stem}.jpg`);
 const labelFile = (stem: string) => path.join(poolDir(), 'labels', `${stem}.txt`);
@@ -72,7 +72,7 @@ export async function importOwnPhoto(bytes: Buffer, takenAt: number | null): Pro
 }
 
 /** Adds a photo shared from the app. The image is already cut to the centre square; the items are what the app (and the user's checked edits) say. */
-export function addAppPhoto(image: Buffer, items: PhotoItem[], ref: string, takenAt: number | null): OwnPhoto {
+export function addAppPhoto(image: Buffer, items: PhotoItem[], ref: string, takenAt: number | null, edits: UserEdit[] = [], removed: PhotoItem[] = []): OwnPhoto {
   const photos = readPool();
   const existing = photos.find((p) => p.ref === ref);
   if (existing) return existing;
@@ -80,7 +80,7 @@ export function addAppPhoto(image: Buffer, items: PhotoItem[], ref: string, take
   fs.mkdirSync(path.dirname(imageFile(stem)), { recursive: true });
   fs.writeFileSync(imageFile(stem), image);
   // Every shared scan is its own item: shots of one thing by different people cannot be matched, and each must be held out whole.
-  const photo: OwnPhoto = { stem, group: nextGroup(photos, 'app'), takenAt, source: 'app', status: 'labelled', by: 'app', items, ref };
+  const photo: OwnPhoto = { stem, group: nextGroup(photos, 'app'), takenAt, source: 'app', status: items.length ? 'labelled' : 'new', by: items.length ? 'app' : null, items, ref, ...(edits.length ? { edits } : {}), ...(removed.length ? { removed } : {}) };
   writePool([...photos, photo]);
   return photo;
 }
@@ -103,6 +103,8 @@ export interface Change {
   items?: unknown;
   status?: unknown;
   newItem?: unknown;
+  /** Index in the photo's removed items: put that item back. */
+  putBack?: unknown;
 }
 
 const STATUSES: PhotoStatus[] = ['new', 'labelled', 'approved', 'rejected'];
@@ -113,7 +115,7 @@ function checkItems(input: unknown): PhotoItem[] {
     const it = i as { cls?: unknown; box?: unknown };
     if (!isWasteClass(it.cls)) throw new Error(`Unknown class. Use one of: ${CLASSES.join(', ')}.`);
     if (!isBox(it.box)) throw new Error('The box must be four numbers from 0 to 1 and at least 2% wide and tall.');
-    return { cls: it.cls, box: it.box };
+    return { cls: it.cls, box: it.box, ...(typeof (it as { det?: unknown }).det === 'string' ? { det: (it as { det: string }).det } : {}) };
   });
 }
 
@@ -135,7 +137,13 @@ export function saveLabel(stem: string, change: Change, wholeGroup: boolean, by:
   }
 
   let edited = false;
-  if (change.items !== undefined) {
+  if (typeof change.putBack === 'number') {
+    const back = photo.removed?.[change.putBack];
+    if (!back) throw new Error('No such removed item.');
+    photo.items = [...photo.items, back];
+    photo.removed = photo.removed!.filter((_, i) => i !== change.putBack);
+    edited = true;
+  } else if (change.items !== undefined) {
     photo.items = checkItems(change.items);
     edited = true;
   } else if (change.cls !== undefined || change.box !== undefined) {
@@ -163,19 +171,31 @@ export function saveLabel(stem: string, change: Change, wholeGroup: boolean, by:
   return photos;
 }
 
+/** Forgets a photo's waiting label changes and removed items once they were confirmed or discarded in the database. */
+export function clearEdits(stem: string) {
+  const photos = readPool();
+  const p = photos.find((x) => x.stem === stem);
+  if (!p) return;
+  delete p.edits;
+  delete p.removed;
+  writePool(photos);
+}
+
 /** Approves every photo that has a label and is waiting (optionally only those from one source or labelled by one person or model). Returns the changed list and how many. */
-export function approveWaiting(filter: { source?: PhotoSource; by?: LabelledBy } = {}): { photos: OwnPhoto[]; approved: number } {
+export function approveWaiting(filter: { source?: PhotoSource; by?: LabelledBy } = {}): { photos: OwnPhoto[]; approved: number; changed: string[] } {
   const photos = readPool();
   let approved = 0;
+  const changed: string[] = [];
   for (const p of photos) {
     if (p.status !== 'labelled' || !p.items.length) continue;
     if (filter.source && p.source !== filter.source) continue;
     if (filter.by && p.by !== filter.by) continue;
     p.status = 'approved';
     approved += 1;
+    changed.push(p.stem);
   }
   if (approved) writePool(photos);
-  return { photos, approved };
+  return { photos, approved, changed };
 }
 
 /**
@@ -236,7 +256,7 @@ export function poolCounts(photos: OwnPhoto[] = readPool()): PoolCounts {
 
 const PHOTO_FILE = /\.(jpe?g|png|webp)$/i;
 
-/** Where the admin drops photos to add: ml/data/snappick-photos/add-here. Imported photos move to "added" beside it. */
+/** Where the admin drops photos to add: ml/data/my-photos/add-here. Imported photos move to "added" beside it. */
 export const dropDir = () => path.join(poolDir(), 'add-here');
 const addedDir = () => path.join(poolDir(), 'added');
 

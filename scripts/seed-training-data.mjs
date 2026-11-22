@@ -3,7 +3,7 @@
 //
 // It does what the phone does after a scan, signed in as the two test accounts, through the app's own functions:
 //   upsert_scan -> upsert_detections -> label_feedback -> upsert_feedback_sample -> upload the photo -> set_scan_image_path.
-// The photos come from the public datasets already on this computer (ml/data/...: Bower MIT, Roboflow CC BY 4.0,
+// The photos come from the public datasets already on this computer (ml/data/public/...: Bower MIT, Roboflow CC BY 4.0,
 // MRS Apache-2.0), downscaled like the app does (800 px, quality 65). Their boxes become the detections; to make the
 // review queue meaningful about one box in five is given a wrong "model" label, and most of those are corrected by the
 // user (change_label), a few boxes are removed and a few are user-added. Nothing here is a real user's photo.
@@ -54,7 +54,7 @@ const registry = JSON.parse(fs.readFileSync(path.join(root, 'ml/datasets.json'),
 const classIds = Object.fromEntries(registry.filter((d) => d.labels === 'yolo').map((d) => [d.id, d.classIds]));
 
 function loadPhotos(dataset, flat = true) {
-  const dir = path.join(root, 'ml/data', dataset);
+  const dir = path.join(root, 'ml/data/public', dataset);
   const imgDir = path.join(dir, 'images');
   if (!fs.existsSync(imgDir)) return [];
   const out = [];
@@ -86,7 +86,7 @@ const pools = {
 const plan = [['piles', 0.22], ['mrs', 0.34], ['food', 0.18], ['bower', 0.26]];
 const chosen = [];
 for (const [name, share] of plan) chosen.push(...shuffle(pools[name]).slice(0, Math.max(1, Math.round(TOTAL * share))));
-if (!chosen.length) throw new Error('No source photos found under ml/data. Download the datasets first (docs/BASELINE_GUIDE.md).');
+if (!chosen.length) throw new Error('No source photos found under ml/data/public. Download the datasets first (docs/BASELINE_GUIDE.md).');
 
 // ---- What the "model" gets wrong ------------------------------------------------------------------------------
 const CONFUSE = { plastic: 'glass', glass: 'plastic', paper: 'general_waste', general_waste: 'paper', food_waste: 'general_waste', metal: 'plastic' };

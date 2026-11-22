@@ -8,7 +8,7 @@ export interface DatasetEntry {
   source:
     | { type: 'kaggle'; dataset: string }
     | { type: 'huggingface'; repo: string; revision: string; annotationFiles?: string[] }
-    /** Photos made on this computer (ml/data/<id>/images and labels): your own photos and photos from the app. They reach a training run through a private download link. */
+    /** Photos made on this computer (ml/data/my-photos: images and labels): your own photos and photos from the app. They reach a training run through a private download link. */
     | { type: 'upload'; /** Filled in when a run starts: a private, time-limited download link for the zip of the photos. */ url?: string };
   /** "yolo": one .txt label per photo; "coco": annotation files with every photo's boxes. */
   labels: 'yolo' | 'coco';
