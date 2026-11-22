@@ -293,6 +293,15 @@ describe('preprocessing figure geometry', () => {
 });
 
 describe('pipelines', () => {
+  it('keeps every built-in recipe valid: slug id, values in range, repeats from 1 to 5', () => {
+    for (const p of BUILTIN_PIPELINES) {
+      expect(slugify(p.id)).toBe(p.id);
+      expect(() => checkAugment(p.augment)).not.toThrow();
+      expect(() => checkRepeat(p.repeat)).not.toThrow();
+    }
+    expect(new Set(BUILTIN_PIPELINES.map((p) => p.id)).size).toBe(BUILTIN_PIPELINES.length);
+    expect(BUILTIN_PIPELINES.map((p) => p.id).slice(0, 2)).toEqual(['standard', 'real-scenes']);
+  });
   it('has built-in pipelines; standard equals the Ultralytics defaults and real-scenes changes some', () => {
     const [standard, real] = BUILTIN_PIPELINES;
     expect(standard.augment).toEqual(DEFAULT_AUGMENT);

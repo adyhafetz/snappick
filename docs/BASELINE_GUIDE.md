@@ -66,7 +66,7 @@ Rules of thumb: paper and cardboard together are **paper**; food scraps and peel
 
 ## Recipe
 
-A recipe says how training photos are randomly changed every time they are shown (mirrored, rotated, recoloured, zoomed, joined four-in-one…). Switch a change on to see an example on a real photo. Built-in recipes cannot be changed; change the switches, name it and save to make your own (saved in `ml/pipelines`). Test photos are never changed, and every photo is also turned upright, cut to its centre square where needed and resized to 384 px like the phone does. That part is fixed.
+A recipe says how training photos are randomly changed every time they are shown (mirrored, rotated, recoloured, zoomed, joined four-in-one…). Switch a change on to see an example on a real photo. Built-in recipes (Standard, Real-world angles, Mixed scenes, Single items, Small items, Different lighting, Light, Strong) cannot be changed; change the switches, name it and save to make your own (saved in `ml/pipelines`). Test photos are never changed, and every photo is also turned upright, cut to its centre square where needed and resized to 384 px like the phone does. That part is fixed.
 
 ## Train
 

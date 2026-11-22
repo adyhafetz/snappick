@@ -69,10 +69,34 @@ export const MAX_REPEAT = 5;
 export const DEFAULT_PIPELINE = 'standard';
 
 export const BUILTIN_PIPELINES: Pipeline[] = [
-  { format: 1, id: 'standard', name: 'Standard', about: 'The usual changes: mirror, colour and light, zoom, move and four photos in one.', augment: { ...DEFAULT_AUGMENT }, repeat: {}, builtin: true },
+  { format: 1, id: 'standard', name: 'Standard', about: 'Ultralytics default augmentation', augment: { ...DEFAULT_AUGMENT }, repeat: {}, builtin: true },
   {
-    format: 1, id: 'real-scenes', name: 'Real-world angles', about: 'The usual changes plus more rotating, tilting and zooming, and the Malaysian Trash photos shown three times.',
+    format: 1, id: 'real-scenes', name: 'Real-world angles', about: 'Rotate, tilt and zoom more; Malaysian Trash photos shown 3x',
     augment: { ...DEFAULT_AUGMENT, degrees: 15, perspective: 0.0005, shear: 3, scale: 0.6 }, repeat: { 'malaysian-trash': 3 }, builtin: true,
+  },
+  {
+    format: 1, id: 'mixed-scenes', name: 'Mixed scenes', about: 'Standard; Malaysian Trash 2x and Household Waste 3x (the recipe behind the bundled model)',
+    augment: { ...DEFAULT_AUGMENT }, repeat: { 'malaysian-trash': 2, 'household-waste': 3 }, builtin: true,
+  },
+  {
+    format: 1, id: 'single-items', name: 'Single items', about: 'No four-in-one; turns a little. For photos of one item',
+    augment: { ...DEFAULT_AUGMENT, mosaic: 0, degrees: 10, scale: 0.4 }, repeat: {}, builtin: true,
+  },
+  {
+    format: 1, id: 'small-items', name: 'Small items', about: 'Zoom and move more so small items are seen at many sizes',
+    augment: { ...DEFAULT_AUGMENT, scale: 0.8, translate: 0.2, mosaic: 1 }, repeat: {}, builtin: true,
+  },
+  {
+    format: 1, id: 'lighting', name: 'Different lighting', about: 'Stronger colour and brightness changes',
+    augment: { ...DEFAULT_AUGMENT, hsv_h: 0.03, hsv_s: 0.9, hsv_v: 0.6 }, repeat: {}, builtin: true,
+  },
+  {
+    format: 1, id: 'light', name: 'Light', about: 'Mirror and small colour changes only',
+    augment: { ...DEFAULT_AUGMENT, hsv_s: 0.4, hsv_v: 0.3, scale: 0.2, translate: 0.05, mosaic: 0 }, repeat: {}, builtin: true,
+  },
+  {
+    format: 1, id: 'strong', name: 'Strong', about: 'Everything stronger, for long training',
+    augment: { ...DEFAULT_AUGMENT, degrees: 20, shear: 4, perspective: 0.0006, scale: 0.7, mixup: 0.1 }, repeat: {}, builtin: true,
   },
 ];
 
