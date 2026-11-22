@@ -11,4 +11,4 @@ One file per dataset in `../datasets.json`: `<dataset id>.json`, written by the 
 | YOLO (e.g. `garbage-classification`) | path inside the dataset, e.g. `images/abc.jpg` | `<path>#<line number in its label file>` |
 | COCO (e.g. `malaysian-trash`) | `<folder>/<image id>`, e.g. `train/11` | `<folder>/<annotation id>`, e.g. `train/19` |
 
-Photo decisions: `drop` (skip photo) or `keep`. Box decisions: a class (`plastic`, `glass`, `metal`, `paper`, `food_waste`, `general_waste`; the 6 labels of the next model, see ../docs/SIX_CLASS_PLAN.md), `delete` (nothing here) or `keep`. The notebook stops with a clear error on anything else.
+Photo decisions: `drop` (skip photo) or `keep`. Box decisions: a class (`plastic`, `glass`, `metal`, `paper`, `food_waste`, `general_waste`; the 6 labels of the next model, see ../docs/DATASETS.md), `delete` (nothing here) or `keep`. The notebook stops with a clear error on anything else.

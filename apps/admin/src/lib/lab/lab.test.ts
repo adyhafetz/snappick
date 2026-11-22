@@ -14,7 +14,6 @@ import { isImageSize, isModelId, MODELS, runName } from './models';
 import { AUGMENTATIONS, BUILTIN_PIPELINES, checkAugment, checkRepeat, DEFAULT_AUGMENT, describeChanges, isOn, parsePipeline, serializePipeline, slugify, withRepeat } from './pipeline';
 import { centreSquare, clipBox, flipBox, flipBoxVertical, letterbox, mosaicBox, perspectiveBox, perspectivePoint, perspectiveSource, relativeToFrame, rotatedSize, rotateBox, shearBox, shiftBox, stepsFor, zoomBox } from './preprocess';
 import { buildRunNotebook, configCell } from './notebook';
-import { runInResultsZip } from './results-zip';
 import { STEPS, stepFor } from './steps';
 import { groupMembers, isBox, looksLikeSameItem, packName, setItemBreak, signature, similarity, stemFor, suggestItems, takenAtFromName, yoloLine } from './own-photos';
 
@@ -198,20 +197,8 @@ describe('training runs', () => {
     expect(src).toContain('"garbage-classification-subset":{"format":1,"photos":{},"boxes":{}}');
     expect(() => configCell({ experiment: 'Bad Name', model: 'yolo11s', epochs: 50, datasets: [], relabels: {} })).toThrow(/Run names/);
     expect(() => buildRunNotebook(JSON.stringify({ cells: [] }), { experiment: 'a', model: 'b', epochs: 1, datasets: [], relabels: {} })).toThrow(/LAB-CONFIG/);
-    expect(src).toContain('else Path("/content/snappick_results")');
+    expect(src).toContain('OUT = Path("/kaggle/working")');
     expect(nb.metadata?.accelerator).toBeUndefined();
-  });
-  it('asks Colab for a T4 GPU in Colab notebooks', () => {
-    const template = JSON.stringify({ cells: [{ cell_type: 'code', source: ['# LAB-CONFIG'] }], metadata: { kernelspec: { name: 'python3' } } });
-    const nb = JSON.parse(buildRunNotebook(template, { experiment: 'a', model: 'yolo11s', epochs: 50, datasets: [GARBAGE], relabels: {} }, 'colab'));
-    expect(nb.metadata).toEqual({ kernelspec: { name: 'python3' }, accelerator: 'GPU', colab: { gpuType: 'T4', provenance: [] } });
-  });
-  it('finds the run in a Colab results zip', () => {
-    const enc = (s: string) => new TextEncoder().encode(s);
-    const result = enc(JSON.stringify({ format: 2, experiment: 'yolo11s-100ep-1', map50: 0.9, datasets: [], map50_by_dataset: {} }));
-    expect(runInResultsZip({ 'yolo11s-100ep-1.json': result, 'yolo11s-100ep-1.tflite': enc('x'), 'label_check/label_check.csv': enc('a') })).toBe('yolo11s-100ep-1');
-    expect(() => runInResultsZip({ 'notes.txt': enc('x') })).toThrow(/not a results file/);
-    expect(() => runInResultsZip({ 'old.json': enc('{"format":1,"map50":1}') })).toThrow(/current notebook/);
   });
 });
 

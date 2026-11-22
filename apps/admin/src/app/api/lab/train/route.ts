@@ -7,7 +7,7 @@ import { datasetStatus } from '@/lib/lab/server/overview';
 import { respond } from '@/lib/lab/server/respond';
 import { uploadLinks } from '@/lib/lab/server/uploads';
 import { requireAdmin } from '@/lib/supabase-server';
-import { readRuns, refreshRuns, startColabRun, startGroup, startRun } from '@/lib/lab/server/runs';
+import { readRuns, refreshRuns, startGroup, startRun } from '@/lib/lab/server/runs';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,11 +32,11 @@ export async function GET() {
   });
 }
 
-/** Body: { model | models, epochs, datasets: [ids], platform: 'kaggle' | 'colab', imgsz?: 384 | 512, pipeline?: <id>, repeat?: { <dataset id>: 1-5 } }.
- * "models" (two or more) trains them all one after another on exactly the same settings (Kaggle only). Colab returns the notebook to open there. */
+/** Body: { model | models, epochs, datasets: [ids], imgsz?: 384 | 512, pipeline?: <id>, repeat?: { <dataset id>: 1-5 } }.
+ * "models" (two or more) trains them all one after another on exactly the same settings. */
 export async function POST(request: Request) {
   return respond(async () => {
-    const body = (await request.json()) as { model?: unknown; models?: unknown; epochs?: unknown; datasets?: unknown; platform?: unknown; imgsz?: unknown; pipeline?: unknown; repeat?: unknown };
+    const body = (await request.json()) as { model?: unknown; models?: unknown; epochs?: unknown; datasets?: unknown; imgsz?: unknown; pipeline?: unknown; repeat?: unknown };
     if (!isLength(body.epochs)) throw new Error('Pick a training length.');
     if (!Array.isArray(body.datasets) || !body.datasets.every((d) => typeof d === 'string')) throw new Error('Pick the datasets.');
     const imgsz = body.imgsz === undefined ? DEFAULT_IMAGE_SIZE : body.imgsz;
@@ -55,13 +55,10 @@ export async function POST(request: Request) {
     }
     const opts = { imgsz, pipelineId, repeat, urls };
     if (Array.isArray(body.models)) {
-      if (body.platform !== 'kaggle') throw new Error('Training several models in turn works on Kaggle.');
       if (!body.models.every(isModelId)) throw new Error('Unknown model.');
       return { runs: await startGroup(body.models, body.epochs, datasetIds, opts) };
     }
     if (!isModelId(body.model)) throw new Error('Pick a model.');
-    if (body.platform === 'colab') return startColabRun(body.model, body.epochs, datasetIds, opts);
-    if (body.platform !== 'kaggle') throw new Error('Pick Kaggle or Colab.');
     return { run: await startRun(body.model, body.epochs, datasetIds, opts) };
   }, 400);
 }

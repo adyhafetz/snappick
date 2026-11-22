@@ -29,12 +29,12 @@ const NAV_GROUPS = [
   {
     heading: 'Detector',
     items: [
-      { title: '1  Data', href: '/data', icon: Database },
-      { title: '2  Review', href: '/review', icon: ClipboardCheck },
-      { title: '3  Recipe', href: '/recipe', icon: SlidersHorizontal },
-      { title: '4  Train', href: '/train', icon: Play },
-      { title: '5  Compare', href: '/results', icon: BarChart3 },
-      { title: '6  Release', href: '/models', icon: Cpu },
+      { title: 'Data', href: '/data', icon: Database },
+      { title: 'Review', href: '/review', icon: ClipboardCheck },
+      { title: 'Recipe', href: '/recipe', icon: SlidersHorizontal },
+      { title: 'Train', href: '/train', icon: Play },
+      { title: 'Compare', href: '/results', icon: BarChart3 },
+      { title: 'Release', href: '/models', icon: Cpu },
     ],
   },
 ];

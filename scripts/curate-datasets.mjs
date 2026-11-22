@@ -1,4 +1,4 @@
-// Builds the curated training sources for the 6-label model (docs/SIX_CLASS_PLAN.md), from raw downloads in
+// Builds the curated training sources for the 6-label model (docs/DATASETS.md), from raw downloads in
 // ml/data/_incoming and the Garbage Classification photos in ml/data/garbage-classification.
 //
 //   node scripts/curate-datasets.mjs     (from the repository root; needs sharp, which the admin app installs)

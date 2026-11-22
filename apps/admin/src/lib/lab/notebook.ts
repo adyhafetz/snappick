@@ -48,20 +48,17 @@ export function configCell(s: RunSettings): string {
     `RELABELS = json.loads(r"""${json(rel)}""")`,
     '',
     'WORK = Path("/tmp/snappick")',
-    '# Kaggle keeps /kaggle/working in the Output tab; on Colab the last step downloads the results as one zip file.',
-    'OUT = Path("/kaggle/working") if Path("/kaggle/working").exists() else Path("/content/snappick_results")',
+    '# Kaggle keeps /kaggle/working in the Output tab.',
+    'OUT = Path("/kaggle/working")',
     'OUT.mkdir(parents=True, exist_ok=True)',
   ].join('\n');
 }
 
 interface Notebook { cells: { cell_type: string; source: string[] | string }[]; metadata?: Record<string, unknown> }
 
-export type Platform = 'kaggle' | 'colab';
-
-/** The baseline notebook with its settings cell replaced. For Colab it also asks for a T4 GPU runtime when opened. */
-export function buildRunNotebook(templateText: string, s: RunSettings, platform: Platform = 'kaggle'): string {
+/** The baseline notebook with its settings cell replaced. */
+export function buildRunNotebook(templateText: string, s: RunSettings): string {
   const nb = JSON.parse(templateText) as Notebook;
-  if (platform === 'colab') nb.metadata = { ...nb.metadata, accelerator: 'GPU', colab: { gpuType: 'T4', provenance: [] } };
   const cell = nb.cells.find((c) => c.cell_type === 'code' && [c.source].flat().join('').includes(MARKER));
   if (!cell) throw new Error('The baseline notebook has no settings cell (# LAB-CONFIG).');
   const text = configCell(s);

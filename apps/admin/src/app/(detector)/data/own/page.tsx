@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Copy, ImagePlus, Loader2, SkipForward, Trash2 } from 'lucide-react';
 import type { OwnPhoto } from '@/lib/lab/own-photos';
+import { CLASS_NAMES } from '@/lib/lab/classes';
 import { cn } from '@/lib/utils';
 
 type Box = [number, number, number, number];
 interface OwnData { classes: string[]; photos: OwnPhoto[]; groups: number; labelled: number }
 
-const NAMES: Record<string, string> = { plastic: 'Plastic', glass: 'Glass', metal: 'Metal', paper: 'Paper & cardboard', food_waste: 'Food waste', general_waste: 'General waste' };
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const urlFor = (stem: string) => `/api/lab/image?dataset=own-malaysia&ref=${encodeURIComponent(`images/${stem}.jpg`)}`;
 const isDone = (p: OwnPhoto) => !!(p.cls && p.box) || !!p.skipped;
@@ -275,7 +275,7 @@ export default function OwnPhotosPage() {
                 {data.classes.map((c, i) => (
                   <button key={c} type="button" onClick={() => setCls(c)}
                     className={cn('h-10 px-4 rounded-xl border text-sm font-bold transition-colors', cls === c ? 'border-primary bg-primary text-white' : 'border-border bg-white hover:border-primary/40')}>
-                    <span className="opacity-60 mr-1.5">{i + 1}</span>{NAMES[c] ?? c}
+                    <span className="opacity-60 mr-1.5">{i + 1}</span>{CLASS_NAMES[c] ?? c}
                   </button>
                 ))}
               </div>
@@ -314,7 +314,7 @@ export default function OwnPhotosPage() {
                     <img src={urlFor(p.stem)} alt="" loading="lazy" className="h-full w-full object-cover" />
                     <span className={cn('absolute bottom-1 left-1 right-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold truncate',
                       p.skipped ? 'bg-black/60 text-white' : p.cls && p.box ? 'bg-primary text-white' : 'bg-amber-500 text-white')}>
-                      {p.skipped ? 'Left out' : p.cls && p.box ? NAMES[p.cls] ?? p.cls : p.cls ? 'Needs a box' : 'To label'}
+                      {p.skipped ? 'Left out' : p.cls && p.box ? CLASS_NAMES[p.cls] ?? p.cls : p.cls ? 'Needs a box' : 'To label'}
                     </span>
                   </button>
                 </li>

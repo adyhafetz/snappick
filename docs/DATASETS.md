@@ -1,6 +1,6 @@
-# Plan: a 6-label built-in model for mixed and single scenes
+# Datasets and the six labels
 
-Status: **done and bundled** (decided 2026-11-18, shipped 2026-11-19). The bundled model v0 is the 6-label run `yolo11s-100ep-mixed-weighted-1`; the app, admin, website, seeds and notebooks use the 6 labels, and migration `20261119000100` converts the stored data.
+Status: **in use.** The bundled model v0 is the 6-label run `yolo11s-100ep-mixed-weighted-2`; the app, admin, website, seeds and notebooks use the 6 labels, and migration `20261119000100` converted the stored data. This file keeps the reasons for the label mapping and for each dataset.
 
 ## Labels
 
@@ -36,17 +36,9 @@ Rules for unclear items are written down before relabelling, so every dataset ma
 | Kaggle 5-class, RealWaste, TrashNet | Rejected: classification only. |
 | Other Roboflow sets (WasteDetection16, Multiple Waste family), Kaggle Waste-Detection-YOLO, Garbage_Detection_Dataset, Waste Sense | Not vetted yet. |
 
-## Order of work
+## What the datasets are (built 2026-11-18)
 
-1. Vet each source (licence, boxes, items per photo, 50-photo label sample).
-2. Add survivors to the admin Detector section with class maps to the 6 labels; run the label check.
-3. Train a control run: today's two datasets in 6 labels. Then add one source at a time and keep it only if the mixed-scene score rises.
-4. Compare with v0 by mapping its predictions onto the 6 labels (cardboard into paper) on the same test photos. Replace v0 only if it is better on mixed scenes and no more than 1 point worse on clean photos. Done on 2026-11-19; see the results below.
-5. Ship: manifest, rules, guidance, admin export, snapbot, seeds and a migration mapping old scan data, together with the model.
-
-## What was built (2026-11-18)
-
-Built by `the admin Detector section/tools/curate.mjs` into private Kaggle datasets `snappick-garbage-subset`, `snappick-real-world-waste`, `snappick-household-waste` and `snappick-mrs-waste`; Malaysian Trash is read from Hugging Face. About 6,800 photos in total.
+Built by `scripts/curate-datasets.mjs` into private Kaggle datasets `snappick-garbage-subset`, `snappick-real-world-waste`, `snappick-household-waste` and `snappick-mrs-waste`; Malaysian Trash is read from Hugging Face. About 6,800 photos in total.
 
 | Source | Photos | plastic | glass | metal | paper | food waste | general waste |
 |---|---|---|---|---|---|---|---|

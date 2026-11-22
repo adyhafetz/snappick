@@ -3,8 +3,8 @@
   "datasets": [
     {
       "id": "garbage-classification-subset",
-      "name": "Garbage Classification (balanced sample)",
-      "about": "Clean photos with one item each: a balanced sample of about 2,300 of the original 8,160 photos.",
+      "name": "Single items: Garbage Classification",
+      "about": "Clean photos with one item each. About 2,300 photos picked to balance the six materials.",
       "source": {
         "type": "kaggle",
         "dataset": "adyhafetz/snappick-garbage-subset"
@@ -39,8 +39,8 @@
     },
     {
       "id": "malaysian-trash",
-      "name": "Malaysian Trash",
-      "about": "Busy street and table scenes from Malaysia: the main mixed-scene source. Paper and cardboard are one label; mixed-material items count as general waste.",
+      "name": "Malaysian streets and tables",
+      "about": "Busy real scenes from Malaysia with several items per photo: the main source for mixed scenes. Paper and cardboard count as one material; items made of mixed materials count as general waste.",
       "source": {
         "type": "huggingface",
         "repo": "larmkaixian/malaysia-trash-annotation",
@@ -81,8 +81,8 @@
     },
     {
       "id": "real-world-waste",
-      "name": "Real-World Waste (5 classes)",
-      "about": "Real photos taken on a campus, one item each: the only source with a good amount of metal and paper.",
+      "name": "Single items: campus photos",
+      "about": "Real photos taken on a campus, one item each. The main source of metal and paper.",
       "source": {
         "type": "kaggle",
         "dataset": "adyhafetz/snappick-real-world-waste"
@@ -115,8 +115,8 @@
     },
     {
       "id": "household-waste",
-      "name": "Household Waste (piles)",
-      "about": "Dense piles with every item boxed: egg shells, bottles, bags, cutlery. Photos with the ambiguous \"cup\" class are left out.",
+      "name": "Household piles",
+      "about": "Dense piles with every item boxed: egg shells, bottles, bags, cutlery. Photos with the unclear \"cup\" class are left out.",
       "source": {
         "type": "kaggle",
         "dataset": "adyhafetz/snappick-household-waste"
@@ -153,8 +153,8 @@
     },
     {
       "id": "mrs-waste",
-      "name": "MRS Waste (phone photos)",
-      "about": "Varied lighting and backgrounds; centre-cropped like the app. Hazards and electronics are left out.",
+      "name": "Phone photos: varied backgrounds",
+      "about": "Photos taken with phones in different light and on different backgrounds, cropped to a centre square like the app does. Hazards and electronics are left out.",
       "source": {
         "type": "kaggle",
         "dataset": "adyhafetz/snappick-mrs-waste"
@@ -192,8 +192,8 @@
     },
     {
       "id": "bower-waste",
-      "name": "Bower Waste (phone photos)",
-      "about": "Close-up phone photos of household packaging, mostly one or two items: soft and hard plastic, cardboard, metal, glass. Photos with hazardous, electronic or composite items are left out.",
+      "name": "Close-ups of packaging",
+      "about": "Close-up phone photos of household packaging, mostly one or two items: plastic, cardboard, metal, glass. Photos with hazardous, electronic or mixed-material items are left out.",
       "source": {
         "type": "kaggle",
         "dataset": "adyhafetz/snappick-bower-waste"
@@ -225,8 +225,8 @@
     },
     {
       "id": "own-malaysia",
-      "name": "My photos (Malaysia)",
-      "about": "Single items photographed on a floor at home, several shots of each, labelled in the admin app (Data, My photos). The test photos are whole items, so shots of the same item never sit in both training and test.",
+      "name": "My photos",
+      "about": "Single items photographed on a floor at home, several shots of each, labelled here in the admin (Data, My photos). All shots of one item stay together, either for training or for testing.",
       "source": {
         "type": "upload"
       },
@@ -250,7 +250,7 @@
     {
       "id": "community-photos",
       "name": "Photos from the app",
-      "about": "Scans people chose to share for training, with their label edits that an admin checked (Review). Updated from the app on the Data page.",
+      "about": "Scans people chose to share for training, with label edits an admin has checked (Review). Update them from the app on the Data page.",
       "source": {
         "type": "upload"
       },

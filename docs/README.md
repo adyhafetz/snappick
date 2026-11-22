@@ -7,8 +7,7 @@
 | [MODEL_LIFECYCLE.md](./MODEL_LIFECYCLE.md) | Gather images → review → retrain → the admin decides → phones update |
 | [KAGGLE_SETUP.md](./KAGGLE_SETUP.md) | One-time Kaggle setup so the admin can train |
 | [BASELINE_GUIDE.md](./BASELINE_GUIDE.md) | Building a new built-in model: download the datasets, review labels in the admin, train on Kaggle, compare runs |
-| [SIX_CLASS_PLAN.md](./SIX_CLASS_PLAN.md) | Plan for the 6-label model: labels, dataset rules, vetted candidates, order of work |
-| [DATASET_COLLECTION.md](./DATASET_COLLECTION.md) | How to photograph and label your own training set, with the full shot list ([dataset/shot_list.csv](./dataset/shot_list.csv)) |
+| [DATASETS.md](./DATASETS.md) | The six labels, the datasets we use, how each was vetted and the first results |
 | [ENVIRONMENT.md](./ENVIRONMENT.md) | Machine, toolchain and library versions |
 | [BRAND_IDENTITY.md](./BRAND_IDENTITY.md) | Colours, typography, components and tone of voice (SnapBot avatar files are in `brand/`) |
 | [PUBLIC_WEBSITE_AND_DASHBOARD.md](./PUBLIC_WEBSITE_AND_DASHBOARD.md) | Specification for the marketing website, public dashboard, SnapBot guide and formal report |

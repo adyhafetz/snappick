@@ -1,10 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { unzipSync } from 'fflate';
 import { DEFAULT_IMAGE_SIZE, MODELS, runName, type ModelId } from '../models';
 import { DEFAULT_PIPELINE, withRepeat, type Pipeline } from '../pipeline';
-import { buildRunNotebook, type Platform } from '../notebook';
-import { runInResultsZip } from '../results-zip';
+import { buildRunNotebook } from '../notebook';
 import { datasets, PATHS, readRelabels, writeAtomic } from './data';
 import { getPipeline } from './pipelines';
 import { downloadOutput, kaggleConfig, listOutput, pushNotebook, runStatus, type RunState } from './kaggle';
@@ -22,18 +20,14 @@ export interface Run {
   repeat?: Record<string, number>;
   /** Runs started together to compare models on exactly the same data and settings share this id. */
   group?: string;
-  /** Where it trains; missing on runs from before Colab was added (those ran on Kaggle). */
-  platform?: Platform;
   datasets: string[];
   startedAt: number;
-  /** A Colab run stays "running" until you add its results file. A "waiting" run is next in line in its group. */
+  /** A "waiting" run is next in line in its group. */
   state: RunState;
   detail: string | null;
   /** True once its results are in ml/baseline/experiments and its files in ml/data/models/<name>. */
   fetched: boolean;
 }
-
-export const platformOf = (r: Run): Platform => r.platform ?? 'kaggle';
 
 export function readRuns(): Run[] {
   if (!fs.existsSync(PATHS.runs)) return [];
@@ -79,8 +73,8 @@ function takenNames(): string[] {
 
 interface Options { imgsz?: number; pipelineId?: string; repeat?: Record<string, number>; /** Download links for the datasets made on this computer, from uploadLinks(). */ urls?: Record<string, string> }
 
-function notebookFor(model: ModelId, epochs: number, datasetIds: string[], platform: Platform, name: string, imgsz: number, pipeline: Pipeline, urls?: Record<string, string>) {
-  return buildRunNotebook(fs.readFileSync(PATHS.notebook, 'utf8'), settingsFor(model, epochs, datasetIds, name, imgsz, pipeline, urls), platform);
+function notebookFor(model: ModelId, epochs: number, datasetIds: string[], name: string, imgsz: number, pipeline: Pipeline, urls?: Record<string, string>) {
+  return buildRunNotebook(fs.readFileSync(PATHS.notebook, 'utf8'), settingsFor(model, epochs, datasetIds, name, imgsz, pipeline, urls));
 }
 
 const kaggleSourcesOf = (datasetIds: string[]) =>
@@ -95,14 +89,14 @@ export async function startRun(model: ModelId, epochs: number, datasetIds: strin
   const cfg = kaggleConfig();
   if (!cfg) throw new Error('Kaggle is not set up for the admin app yet (see the Train page).');
   const runs = readRuns();
-  if (runs.some((r) => platformOf(r) === 'kaggle' && isActive(r))) throw new Error('A Kaggle run is still going or waiting. Wait for it to finish first.');
+  if (runs.some((r) => isActive(r))) throw new Error('A Kaggle run is still going or waiting. Wait for it to finish first.');
   const imgsz = opts.imgsz ?? DEFAULT_IMAGE_SIZE;
   const pipelineId = opts.pipelineId ?? DEFAULT_PIPELINE;
   const pipeline = withRepeat(getPipeline(pipelineId), opts.repeat);
   const name = runName(model, epochs, takenNames(), imgsz, pipelineId);
-  const text = notebookFor(model, epochs, datasetIds, 'kaggle', name, imgsz, pipeline, opts.urls);
+  const text = notebookFor(model, epochs, datasetIds, name, imgsz, pipeline, opts.urls);
   await pushNotebook(cfg, text, kaggleSourcesOf(datasetIds));
-  const run: Run = { name, model, epochs, imgsz, recipe: pipelineId, ...(opts.repeat ? { repeat: opts.repeat } : {}), platform: 'kaggle', datasets: datasetIds, startedAt: Date.now(), state: 'queued', detail: null, fetched: false };
+  const run: Run = { name, model, epochs, imgsz, recipe: pipelineId, ...(opts.repeat ? { repeat: opts.repeat } : {}), datasets: datasetIds, startedAt: Date.now(), state: 'queued', detail: null, fetched: false };
   saveRuns([run, ...runs]);
   return run;
 }
@@ -120,7 +114,7 @@ export async function startGroup(models: ModelId[], epochs: number, datasetIds: 
   const known = new Set<string>(MODELS.map((m) => m.id));
   if (!unique.every((m) => known.has(m))) throw new Error('Unknown model.');
   const runs = readRuns();
-  if (runs.some((r) => platformOf(r) === 'kaggle' && isActive(r))) throw new Error('A Kaggle run is still going or waiting. Wait for it to finish first.');
+  if (runs.some((r) => isActive(r))) throw new Error('A Kaggle run is still going or waiting. Wait for it to finish first.');
   const imgsz = opts.imgsz ?? DEFAULT_IMAGE_SIZE;
   const pipelineId = opts.pipelineId ?? DEFAULT_PIPELINE;
   const pipeline = withRepeat(getPipeline(pipelineId), opts.repeat);
@@ -130,10 +124,10 @@ export async function startGroup(models: ModelId[], epochs: number, datasetIds: 
   const now = Date.now();
   unique.forEach((model, i) => {
     const name = runName(model, epochs, [...taken, ...created.map((c) => c.run.name)], imgsz, pipelineId);
-    const text = notebookFor(model, epochs, datasetIds, 'kaggle', name, imgsz, pipeline, opts.urls);
+    const text = notebookFor(model, epochs, datasetIds, name, imgsz, pipeline, opts.urls);
     created.push({
       text,
-      run: { name, model, epochs, imgsz, recipe: pipelineId, ...(opts.repeat ? { repeat: opts.repeat } : {}), group, platform: 'kaggle', datasets: datasetIds, startedAt: now + i, state: 'waiting', detail: null, fetched: false },
+      run: { name, model, epochs, imgsz, recipe: pipelineId, ...(opts.repeat ? { repeat: opts.repeat } : {}), group, datasets: datasetIds, startedAt: now + i, state: 'waiting', detail: null, fetched: false },
     });
   });
   // Start the first one; if Kaggle refuses, nothing was saved.
@@ -149,7 +143,7 @@ export async function startGroup(models: ModelId[], epochs: number, datasetIds: 
 async function startNextWaiting(): Promise<void> {
   const cfg = kaggleConfig();
   const runs = readRuns();
-  if (!cfg || runs.some((r) => platformOf(r) === 'kaggle' && isRunning(r))) return;
+  if (!cfg || runs.some((r) => isRunning(r))) return;
   const next = runs.filter((r) => r.state === 'waiting').sort((a, b) => a.startedAt - b.startedAt)[0];
   if (!next) return;
   try {
@@ -169,44 +163,6 @@ export function cancelWaitingRun(name: string) {
   if (!run || run.state !== 'waiting') throw new Error('That run is not waiting.');
   updateRun(name, (r) => { r.state = 'failed'; r.detail = 'Cancelled'; });
   fs.rmSync(queueFile(name), { force: true });
-}
-
-/** Prepares a Colab run: the notebook to open in Colab. The run waits until its results file is added. */
-export function startColabRun(model: ModelId, epochs: number, datasetIds: string[], opts: Options = {}): { run: Run; notebook: string } {
-  const imgsz = opts.imgsz ?? DEFAULT_IMAGE_SIZE;
-  const pipelineId = opts.pipelineId ?? DEFAULT_PIPELINE;
-  const pipeline = withRepeat(getPipeline(pipelineId), opts.repeat);
-  const name = runName(model, epochs, takenNames(), imgsz, pipelineId);
-  const text = notebookFor(model, epochs, datasetIds, 'colab', name, imgsz, pipeline, opts.urls);
-  const run: Run = { name, model, epochs, imgsz, recipe: pipelineId, ...(opts.repeat ? { repeat: opts.repeat } : {}), platform: 'colab', datasets: datasetIds, startedAt: Date.now(), state: 'running', detail: null, fetched: false };
-  saveRuns([run, ...readRuns()]);
-  return { run, notebook: text };
-}
-
-/** Stops waiting for a Colab run's results (Colab itself is stopped in Colab). */
-export function cancelColabRun(name: string) {
-  const run = readRuns().find((r) => r.name === name);
-  if (!run || platformOf(run) !== 'colab') throw new Error('No Colab run with that name.');
-  if (run.fetched) throw new Error('This run already has its results.');
-  updateRun(name, (r) => { r.state = 'failed'; r.detail = 'Cancelled'; });
-}
-
-/** Saves the results zip that the notebook downloads at the end of a Colab run. Returns the run name. */
-export function addResultsZip(zip: Uint8Array): string {
-  let files: Record<string, Uint8Array>;
-  try {
-    files = unzipSync(zip);
-  } catch {
-    throw new Error('This file is not a zip file. Add the <run name>_results.zip that Colab downloaded.');
-  }
-  const name = runInResultsZip(files);
-  let written = 0;
-  for (const [fileName, data] of Object.entries(files)) {
-    for (const t of outputTarget(name, fileName)) { writeAtomic(t, Buffer.from(data)); written++; }
-  }
-  if (!written) throw new Error('The zip has no result files.');
-  updateRun(name, (r) => { r.state = 'complete'; r.fetched = true; r.detail = null; });
-  return name;
 }
 
 const fetching = globalThis as unknown as { __labFetch?: Promise<void> | null };
@@ -239,7 +195,7 @@ async function fetchResults(run: Run) {
 export async function refreshRuns(): Promise<Run[]> {
   const cfg = kaggleConfig();
   const runs = readRuns();
-  const current = runs.find((r) => platformOf(r) === 'kaggle' && isRunning(r));
+  const current = runs.find((r) => isRunning(r));
   if (cfg && current) {
     if (current.state !== 'complete') {
       const { state, detail } = await runStatus(cfg, current.startedAt);

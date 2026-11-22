@@ -1,10 +1,9 @@
 # SnapPick ML
 
-Detector training for SnapPick, in two separate flows:
+Detector training for SnapPick. The admin app's Detector section drives it:
 
 - **Training and comparison** (`baseline/baseline_training.ipynb`): the admin app's Detector section (Train, Compare models) pushes it to Kaggle with your chosen model (YOLOv8n, YOLOv8s, YOLO11n or YOLO11s), length, datasets (from `datasets.json`) and labelling decisions, then takes in the results. Finished runs are sent to Release from the Compare page. See [../docs/MODEL_LIFECYCLE.md](../docs/MODEL_LIFECYCLE.md) and [../docs/BASELINE_GUIDE.md](../docs/BASELINE_GUIDE.md).
 
-- Collecting and labelling your own photos: [../docs/DATASET_COLLECTION.md](../docs/DATASET_COLLECTION.md)
 - One-time Kaggle setup (credentials): [../docs/KAGGLE_SETUP.md](../docs/KAGGLE_SETUP.md)
 
 ## Folder layout
@@ -23,7 +22,6 @@ ml/
     label_check/label_check.csv              the latest run's "check after training" list
     models/<run name>/                       each run's model files
     lab-runs.json                            the lab's record of runs it started
-    photos/                                  your own photos (docs/DATASET_COLLECTION.md)
 ```
 
 `baseline/v0/` holds the original source files of the bundled baseline model (the first, verified "milestone 0" model, version `v0`): its `.tflite` file, `labels.json`, `tensor_inspection.json` (the recorded tensor shapes) and the notebook it was trained with. The `.tflite` file is byte-identical to `apps/mobile/assets/models/waste_detector_v0.tflite`, which was the copy the app used until 2026-11-16, when the bundled file became run `yolo11s-100ep-2` (see `docs/BASELINE_GUIDE.md`); the original is also in Git history. The folder is ignored by Git because the training notebook is large and its licence has not been verified. (Migration `20261113000100` still names its old path, `ml/baseline-v0/`; applied migrations are never edited.)

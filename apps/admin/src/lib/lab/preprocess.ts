@@ -143,17 +143,13 @@ export const GROUPS: { id: StepGroup; title: string; about: string }[] = [
   { id: 'app', title: 'C. In the app when you scan', about: 'Done on the phone to every photo before the model sees it.' },
 ];
 
-/** The settings of one augmentation in words, for a caption: "degrees 15". */
-const settingsText = (id: string, augment: Augment) =>
-  AUGMENTATIONS.find((a) => a.id === id)!.params.map((p) => `${p.key} ${augment[p.key] ?? p.default}`).join(', ');
-
 /** The steps for a dataset: photos prepared with "centre-crop" have the extra crop step, and the augmentation steps
  * are the ones switched on in `augment` (default: Ultralytics' defaults). */
 export function stepsFor(prepare: 'as-is' | 'centre-crop' | undefined, augment: Augment = DEFAULT_AUGMENT): Step[] {
   const crop = prepare === 'centre-crop';
   const augmentSteps: Step[] = AUGMENTATIONS.filter((a) => isOn(a, augment)).map((a) => ({
     id: `aug-${a.id}`, group: 'augment' as const, title: a.title,
-    caption: `${a.about} Setting: ${settingsText(a.id, augment)}.${a.id === 'mosaic' ? ' Shown as a plain 2 x 2 layout; Ultralytics uses a random centre.' : ''}`,
+    caption: `${a.about}${a.id === 'mosaic' ? ' Shown as a plain 2 x 2 layout; training uses a random centre.' : ''}`,
   }));
   return [
     { id: 'original', group: 'prepare', title: '1. Original photo', caption: 'As it comes in the dataset (turned upright; see the note when a photo is stored sideways).' },

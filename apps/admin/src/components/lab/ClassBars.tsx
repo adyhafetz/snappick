@@ -1,4 +1,4 @@
-import { CLASSES } from '@/lib/lab/classes';
+import { CLASSES, CLASS_NAMES } from '@/lib/lab/classes';
 
 /** Items per class as small horizontal bars. */
 export function ClassBars({ boxes }: { boxes: Record<string, number> }) {
@@ -7,7 +7,7 @@ export function ClassBars({ boxes }: { boxes: Record<string, number> }) {
     <div className="space-y-1.5">
       {CLASSES.map((c) => (
         <div key={c} className="flex items-center gap-2 text-xs">
-          <span className="w-20 capitalize text-muted-foreground">{c}</span>
+          <span className="w-32 text-muted-foreground">{CLASS_NAMES[c]}</span>
           <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden">
             <div className="h-full bg-primary rounded-full" style={{ width: `${((boxes[c] ?? 0) / max) * 100}%` }} />
           </div>

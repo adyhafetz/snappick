@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Rocket } from 'lucide-react';
-import { CLASSES } from '@/lib/lab/classes';
+import { CLASSES, CLASS_NAMES } from '@/lib/lab/classes';
 import type { ExperimentRow } from '@/lib/lab/experiments';
 import { cn } from '@/lib/utils';
 
@@ -12,7 +12,6 @@ interface Live { version: string; map50: number | null; perClass: Record<string,
 interface Data { rows: Row[]; fingerprint: string | null; primary: string | null; live: Live | null }
 
 const pct = (v: number | undefined | null) => (typeof v === 'number' ? `${(v * 100).toFixed(1)}%` : '–');
-const NAMES: Record<string, string> = { plastic: 'Plastic', glass: 'Glass', metal: 'Metal', paper: 'Paper & cardboard', food_waste: 'Food waste', general_waste: 'General waste' };
 
 export default function ComparePage() {
   const [data, setData] = useState<Data | null>(null);
@@ -125,7 +124,7 @@ export default function ComparePage() {
                             <tbody>
                               {CLASSES.map((c) => (
                                 <tr key={c}>
-                                  <td className="pr-6 py-0.5">{NAMES[c]}</td>
+                                  <td className="pr-6 py-0.5">{CLASS_NAMES[c]}</td>
                                   <td className="pr-6 py-0.5 text-right font-bold">{pct(r.per_class_map50[c])}</td>
                                   {datasets.map((d) => <td key={d.id} className="pr-6 py-0.5 text-right text-muted-foreground">{pct(r.per_class_map50_by_dataset[d.id]?.[c])}</td>)}
                                 </tr>
