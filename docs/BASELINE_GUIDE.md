@@ -4,8 +4,10 @@ Goal: a new **6-label** model (plastic, glass, metal, paper, food waste, general
 
 ## Start the lab
 
+The lab is part of the admin app (Detector section). Run it from the computer that holds the repository:
+
 ```bash
-cd apps/dataset-lab
+cd apps/admin
 ```
 
 ```bash
@@ -16,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:3003. The lab is five numbered steps, left to right: **1. Datasets, 2. Label, 3. Preprocess, 4. Train, 5. Results**. Each page says what to do, and Back and Next buttons take you to the neighbouring step. Results usually send you back to step 2 or 3 to improve the data or the pipeline, then to step 4 to train again.
+Open http://localhost:3001 and sign in as an admin. The Detector section has six numbered steps: **Data, Review, Recipe, Train, Compare, Release**. (In the text below the older names map as: Datasets = Data, Label = Review > Labels, Preprocess = Recipe, Results = Compare.) Train offers only four models, YOLOv8n, YOLOv8s, YOLO11n and YOLO11s, and **Compare models** trains several of them with identical datasets, test photos and settings. Compare ends with **Send to Release**, which registers the model as a candidate. Besides the public datasets, Data can include **My photos** (your own, labelled in the admin) and **community photos** (synced from the app).
 
 ## 1. Datasets
 
@@ -83,7 +85,7 @@ Before any slow step the notebook checks that every augmentation setting is a tr
 
 Training runs on a free Kaggle GPU (Kaggle picks "GPU T4 x2"; asking for a P100 was ignored, so the lab does not offer it), so you can close the lab or the laptop. "Queued" means Kaggle is waiting for a free GPU; you can check it in Kaggle's Active Events panel (the clock icon at the bottom left on kaggle.com). Stopping and restarting puts the run at the back of the queue. The queue is on Kaggle's side (nothing in the lab repeats or re-pushes a run, and the account's GPU quota is shown on kaggle.com); other users have reported GPU runs queued for hours with no fix but waiting. If a run is still queued after about an hour, stop it there and use Colab; the lab then shows it as Cancelled. When it finishes, the lab downloads the results into `ml/baseline/experiments/` and the model files into `ml/data/models/<run name>/`. One run at a time.
 
-Kaggle access comes from `apps/dataset-lab/.env.local` (the same two Kaggle lines as `apps/admin/.env.local`; see `apps/dataset-lab/.env.example`). It stays on this computer.
+Kaggle access comes from `apps/admin/.env.local` (see `apps/admin/.env.example`). It stays on this computer.
 
 ### On Colab
 

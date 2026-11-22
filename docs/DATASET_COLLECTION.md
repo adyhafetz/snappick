@@ -205,4 +205,4 @@ Mixed and pile photos use only objects from their own split (mixed: m001 to m028
 
 - **First, a fair comparison:** run the live model (`v0`) on the test photos and record its result. Today the accuracy shown on the Models page comes from the public dataset, not from real photos like yours.
 - **Then train a candidate:** fine-tune on the public dataset plus your train and validation photos, with augmentation applied during training (not pre-made copies), and release it through the normal flow as a candidate (`v1`, 0% rollout). Compare it with `v0` on the same test photos before pressing Use. The bundled `v0` is never overwritten.
-- The retraining notebook does not yet start from `v0` or weight your photos more heavily; that would be a change to `ml/retraining/kaggle_waste_detector_retraining.ipynb`.
+- The retraining notebook does not yet start from `v0` or weight your photos more heavily; that would be a change to `the training notebook`.

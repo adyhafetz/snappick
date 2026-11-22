@@ -1,6 +1,6 @@
 # Your labelling decisions
 
-One file per dataset in `../datasets.json`: `<dataset id>.json`, written by `apps/dataset-lab` when you label, and sent to Kaggle with every training run. Commit these files: they record how the training data was cleaned. See [../../docs/BASELINE_GUIDE.md](../../docs/BASELINE_GUIDE.md).
+One file per dataset in `../datasets.json`: `<dataset id>.json`, written by the admin Detector section when you label, and sent to Kaggle with every training run. Commit these files: they record how the training data was cleaned. See [../../docs/BASELINE_GUIDE.md](../../docs/BASELINE_GUIDE.md).
 
 ```json
 { "format": 1, "photos": { "<photo ref>": "drop" }, "boxes": { "<box ref>": "food_waste" } }

@@ -50,7 +50,7 @@ npm install
 npm run dev               # http://localhost:3001
 ```
 
-Sign in with an account that has `profiles.is_admin = true`. See [KAGGLE_SETUP.md](./KAGGLE_SETUP.md) before using Retrain.
+Sign in with an account that has `profiles.is_admin = true`. See [KAGGLE_SETUP.md](./KAGGLE_SETUP.md) before training.
 
 ## 5. Tests and checks
 
@@ -118,4 +118,4 @@ Each file can be run with `node scripts/run-sql.mjs <file> --yes` (works without
 | Map does not render | MapLibre needs the new architecture and a development build. Coordinates are `[longitude, latitude]`. |
 | Android build fails with a path-too-long error | Move the repository to a shorter path. |
 | Admin shows "Access denied: account is not an admin" | Set `is_admin = true` on that profile. |
-| Retrain stops with "Supabase secrets are missing" | Attach the two secrets to the Kaggle notebook (see KAGGLE_SETUP.md). |
+| Detector pages say a lab file is missing | Run the admin app from the computer that holds the repository (`ml/datasets.json`). |

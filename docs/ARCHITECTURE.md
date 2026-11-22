@@ -8,8 +8,7 @@ SnapPick is a community recycling app for Perak, Malaysia (Android only). Reside
 | Database, storage, edge functions | `supabase/` | Done |
 | Admin dashboard (Next.js) | `apps/admin` | Done |
 | Public website and dashboard (Next.js) | `apps/web` | Built; reads only the `public_*` snapshot tables (migration `20261107000100`) |
-| Model retraining (Kaggle notebook) | `ml/` | Done |
-| Dataset Lab (local baseline tool) | `apps/dataset-lab` | Built; local only, never talks to Supabase ([BASELINE_GUIDE.md](./BASELINE_GUIDE.md)) |
+| Model training (Kaggle notebook) | `ml/` | Built; driven from the admin Detector section |
 
 ```
  Phone (Expo app) ───────────────┐
@@ -20,9 +19,9 @@ SnapPick is a community recycling app for Perak, Malaysia (Android only). Reside
               Edge functions: snapbot-chat, dashboard-ai, notify,
               get-pickup-private-details, get-pickup-proof
                                  ▲                     ▲
- Admin dashboard (Next.js) ──────┘                     │ service-role secret
-   Dataset · Models · Disputes                         │ (stored only in Kaggle)
-          │  Retrain button                            │
+ Admin dashboard (Next.js) ──────┘                     │ admin session (Send to Release)
+   Detector · Disputes                               │ (no Supabase keys in Kaggle)
+          │  Train page                            │
           └────────────► Kaggle notebook (GPU) ────────┘
                          trains, exports .tflite, registers a candidate model
 ```
@@ -82,15 +81,13 @@ Next.js 15 (App Router) on port 3001. Sign-in requires an account with `profiles
 | Page | What the admin does |
 |---|---|
 | Overview | Live model, items waiting for review, open disputes, dataset progress. |
-| Dataset | Review label edits users made (Confirm, Discard, or for removals "Keep removed" or "Restore as…"), see how many images are new since the last model, export a manifest, and press **Retrain**. |
-| Models | Compare versions (exact accuracy, difference from the live model, community images used), make one live with **Use**, delete a rejected one, reset to the built-in model, or upload a `.tflite` file. |
+| Detector (Data, Review, Recipe, Train, Compare, Release) | Build datasets (public, own photos, community photos), review label edits (Confirm, Discard, Keep removed, Restore as…), train and compare YOLOv8n/s and YOLO11n/s on Kaggle with identical settings, send a finished run to Release as a candidate, then make a version live with **Use**, delete a rejected one, reset to the built-in model or upload a `.tflite`. The lab pages need the repo on the computer running the admin app. |
 | Disputes | Open the proof photo and uphold, reject or close a dispute. |
 
 ## Retraining (`ml/`)
 
-See [MODEL_LIFECYCLE.md](./MODEL_LIFECYCLE.md) for the full flow and [KAGGLE_SETUP.md](./KAGGLE_SETUP.md) for the one-time Kaggle setup. In short: Retrain pushes `ml/retraining/kaggle_waste_detector_retraining.ipynb` to one fixed Kaggle notebook, which trains YOLO11s on the public base dataset, the Malaysian Trash Annotation dataset and your verified community images, applies confirmed label fixes, lists likely label mistakes, exports TFLite, uploads it and registers it as a candidate. The admin decides whether to use it.
+See [MODEL_LIFECYCLE.md](./MODEL_LIFECYCLE.md) for the full flow and [KAGGLE_SETUP.md](./KAGGLE_SETUP.md) for the one-time Kaggle setup. In short: the admin's Train page pushes `ml/baseline/baseline_training.ipynb` to one fixed Kaggle notebook, which trains the chosen model on the selected datasets; the result is shown on Compare and "Send to Release" registers it as a candidate with the admin's own session (no Supabase keys go to Kaggle). The admin decides whether to use it.
 
-A new **built-in baseline** (the model bundled in the app) is built separately, without Supabase: `apps/dataset-lab` for reviewing labels and comparing runs, `ml/baseline/baseline_training.ipynb` on Kaggle for training. See [BASELINE_GUIDE.md](./BASELINE_GUIDE.md).
 
 ## Testing
 

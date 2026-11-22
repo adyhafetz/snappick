@@ -86,7 +86,7 @@ const pools = {
 const plan = [['piles', 0.22], ['mrs', 0.34], ['food', 0.18], ['bower', 0.26]];
 const chosen = [];
 for (const [name, share] of plan) chosen.push(...shuffle(pools[name]).slice(0, Math.max(1, Math.round(TOTAL * share))));
-if (!chosen.length) throw new Error('No source photos found under ml/data. Run the Dataset Lab downloads first.');
+if (!chosen.length) throw new Error('No source photos found under ml/data. Download the datasets first (docs/BASELINE_GUIDE.md).');
 
 // ---- What the "model" gets wrong ------------------------------------------------------------------------------
 const CONFUSE = { plastic: 'glass', glass: 'plastic', paper: 'general_waste', general_waste: 'paper', food_waste: 'general_waste', metal: 'plastic' };

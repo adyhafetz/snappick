@@ -2,11 +2,10 @@
 
 Detector training for SnapPick, in two separate flows:
 
-- **Retraining** (`retraining/kaggle_waste_detector_retraining.ipynb`): the admin dashboard's **Retrain** button pushes it to Kaggle; it trains on the public datasets plus verified app photos and registers a candidate the admin can make live. See [../docs/MODEL_LIFECYCLE.md](../docs/MODEL_LIFECYCLE.md).
-- **New built-in model** (`baseline/baseline_training.ipynb`): the Dataset Lab (`apps/dataset-lab`) starts it on Kaggle, or prepares it for Colab, with your chosen model, length, datasets (from `datasets.json`) and labelling decisions, then takes in the results. It registers nothing. See [../docs/BASELINE_GUIDE.md](../docs/BASELINE_GUIDE.md).
+- **Training and comparison** (`baseline/baseline_training.ipynb`): the admin app's Detector section (Train, Compare models) pushes it to Kaggle with your chosen model (YOLOv8n, YOLOv8s, YOLO11n or YOLO11s), length, datasets (from `datasets.json`) and labelling decisions, then takes in the results. Finished runs are sent to Release from the Compare page. See [../docs/MODEL_LIFECYCLE.md](../docs/MODEL_LIFECYCLE.md) and [../docs/BASELINE_GUIDE.md](../docs/BASELINE_GUIDE.md).
 
 - Collecting and labelling your own photos: [../docs/DATASET_COLLECTION.md](../docs/DATASET_COLLECTION.md)
-- One-time Kaggle setup for Retrain (credentials and secrets): [../docs/KAGGLE_SETUP.md](../docs/KAGGLE_SETUP.md)
+- One-time Kaggle setup (credentials): [../docs/KAGGLE_SETUP.md](../docs/KAGGLE_SETUP.md)
 
 ## Folder layout
 
@@ -14,10 +13,8 @@ Detector training for SnapPick, in two separate flows:
 ml/
   README.md
   datasets.json                              tracked; every training dataset: name, source, label rules
-  retraining/
-    kaggle_waste_detector_retraining.ipynb   tracked; the admin app reads this exact path
   baseline/
-    baseline_training.ipynb                  tracked; started by apps/dataset-lab with your choices
+    baseline_training.ipynb                  tracked; started by the admin Detector section with your choices
     experiments/                             tracked; one results .json per run
     v0/                                      local only, ignored by Git (the original v0 files)
   relabels/                                  tracked; your labelling decisions, <dataset id>.json
@@ -39,7 +36,7 @@ Keep anything under `data/` free of user IDs, addresses and exact coordinates.
 |---|---|---|
 | `sumn2u/garbage-classification-v2-bbox-384` (Kaggle) | Base dataset, YOLO boxes at 384 px | See the Kaggle page |
 | [Malaysian Trash Annotation (MTA)](https://huggingface.co/datasets/larmkaixian/malaysia-trash-annotation), Build 20260418, pinned to commit `65bdc20` | Malaysian scenes; mapped to the 6 labels (paper → paper, litter and composite → general_waste, organic → food_waste), centre-cropped to 384 px. 62 photos are stored sideways compared with their labels; the baseline notebook turns them 90° clockwise (`sidewaysPhotos` in `datasets.json`, checked by eye), the retraining notebook leaves them out. MTA's train and test folders are used for training, its valid folder for testing | CC BY 4.0. Credit: Larm, K. X. & Lawi, A. (2026), doi:10.5281/zenodo.17862878 |
-| SnapPick community scans | Verified, consented photos from the app (retraining only) | Users' consent (`image_storage_consent` and `training_opt_in`) |
+| SnapPick community scans | Verified, consented photos from the app (community-photos dataset, synced from the admin) | Users' consent (`image_storage_consent` and `training_opt_in`) |
 
 The MTA class mapping and the photos left out are explained in [../docs/MODEL_LIFECYCLE.md](../docs/MODEL_LIFECYCLE.md) (step 3) and in each notebook.
 

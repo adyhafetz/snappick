@@ -7,18 +7,36 @@ import { useAuth } from '@/lib/auth-context';
 import {
   LayoutDashboard,
   Cpu,
-  Sparkles,
+  Database,
+  ClipboardCheck,
+  SlidersHorizontal,
+  Play,
+  BarChart3,
   AlertTriangle,
   LogOut,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
-const NAV_ITEMS = [
-  { title: 'Overview', href: '/', icon: LayoutDashboard },
-  { title: 'Dataset', href: '/feedback', icon: Sparkles },
-  { title: 'Models', href: '/models', icon: Cpu },
-  { title: 'Disputes', href: '/disputes', icon: AlertTriangle },
+const NAV_GROUPS = [
+  {
+    heading: 'Operations',
+    items: [
+      { title: 'Overview', href: '/', icon: LayoutDashboard },
+      { title: 'Disputes', href: '/disputes', icon: AlertTriangle },
+    ],
+  },
+  {
+    heading: 'Detector',
+    items: [
+      { title: '1  Data', href: '/data', icon: Database },
+      { title: '2  Review', href: '/review', icon: ClipboardCheck },
+      { title: '3  Recipe', href: '/recipe', icon: SlidersHorizontal },
+      { title: '4  Train', href: '/train', icon: Play },
+      { title: '5  Compare', href: '/results', icon: BarChart3 },
+      { title: '6  Release', href: '/models', icon: Cpu },
+    ],
+  },
 ];
 
 export function AdminShell({
@@ -89,28 +107,29 @@ export function AdminShell({
 
         {/* Navigation */}
         <nav className="md:flex-1 px-3 pb-3 md:pb-0 flex md:flex-col gap-1.5 overflow-x-auto">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active =
-              pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'flex items-center gap-3 h-11 px-3 rounded-2xl text-sm font-bold transition-colors shrink-0',
-                  active
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
-                )}
-              >
-                <Icon size={18} strokeWidth={1.8} />
-                <span>{item.title}</span>
-              </Link>
-            );
-          })}
+          {NAV_GROUPS.map((group) => (
+            <div key={group.heading} className="flex md:flex-col gap-1.5 md:mb-3 shrink-0">
+              <p className="hidden md:block px-3 pt-1 pb-0.5 text-[11px] font-black uppercase tracking-wide text-muted-foreground/70">{group.heading}</p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'flex items-center gap-3 h-11 px-3 rounded-2xl text-sm font-bold transition-colors shrink-0',
+                      active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+                    )}
+                  >
+                    <Icon size={18} strokeWidth={1.8} />
+                    <span>{item.title}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* Sign out */}

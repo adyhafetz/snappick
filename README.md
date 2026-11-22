@@ -10,8 +10,7 @@ A community recycling app for Perak, Malaysia (Android only). Residents photogra
 | Database, storage, edge functions | `supabase/` | Done |
 | Admin dashboard | `apps/admin` | Done |
 | Public website and dashboard | `apps/web` | Built (see docs/PUBLIC_WEBSITE_AND_DASHBOARD.md) |
-| Model retraining (Kaggle) | `ml/` | Done |
-| Dataset Lab (local baseline tool) | `apps/dataset-lab` | Built; see docs/BASELINE_GUIDE.md |
+| Model training and comparison (Kaggle) | `ml/`, admin Detector section | Built; see docs/MODEL_LIFECYCLE.md |
 | Public website and community dashboard | (not started) | Planned |
 
 ## What it does
@@ -20,7 +19,7 @@ A community recycling app for Perak, Malaysia (Android only). Residents photogra
 - **Pickups:** request a pickup inside the 13 Perak districts. Exact addresses stay private; collectors see a grid-snapped pin until they claim.
 - **Collect:** collectors claim jobs on a live map, collect with a proof photo, and the requester confirms and rates (or disputes).
 - **SnapBot:** a recycling chat assistant.
-- **Admin:** review user label edits, press Retrain, compare models and decide which one is live, resolve disputes.
+- **Admin:** review user label edits, build datasets (public, own photos, community photos), train and compare YOLOv8n/s and YOLO11n/s, decide which model is live, resolve disputes.
 
 ## Repository layout
 
@@ -30,8 +29,7 @@ Single Git repository with independent package roots (no root JavaScript workspa
 apps/mobile      Expo (React Native) Android app
 apps/admin       Next.js admin dashboard (port 3001)
 apps/web         Next.js public website and community dashboard (port 3002)
-apps/dataset-lab Local-only tool for building a new built-in model (port 3003)
-ml/              Kaggle notebooks (retraining/, baseline/), relabel decisions (relabels/)
+ml/              Kaggle notebooks (baseline/), relabel decisions (relabels/)
 supabase/        migrations, edge functions, seed data, remote test script
 scripts/         database helpers and the Perak district importer
 docs/            documentation
@@ -62,7 +60,7 @@ Everything is developed and tested against the linked remote Supabase project. S
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the system fits together |
 | [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md) | Setup, running, tests, database workflow, common problems |
 | [docs/MODEL_LIFECYCLE.md](docs/MODEL_LIFECYCLE.md) | Gather → review → retrain → decide → phones update |
-| [docs/KAGGLE_SETUP.md](docs/KAGGLE_SETUP.md) | One-time Kaggle setup for Retrain |
+| [docs/KAGGLE_SETUP.md](docs/KAGGLE_SETUP.md) | One-time Kaggle setup for training |
 | [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) | Machine, toolchain and library versions |
 | [docs/BRAND_IDENTITY.md](docs/BRAND_IDENTITY.md) | Colours, type, components, tone of voice |
 | [PRODUCT.md](PRODUCT.md) | Product purpose, users and principles |
