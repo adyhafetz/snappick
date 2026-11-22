@@ -184,14 +184,9 @@ export default function InboxPage() {
   return (
     <div className="animate-appear space-y-5">
       <ReviewTabs />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight">New photos</h1>
-          <p className="text-sm text-muted-foreground mt-1 max-w-3xl">Photos you add and photos people share from the app wait here. Check the material and box, then approve. Only approved photos are used for training.</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => void askAi('all')} disabled={busy !== null || askable === 0}
-            title="Asks an AI model to suggest a material and a box for the photos you added. Photos from the app are never sent."
             className="h-10 px-4 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 hover:border-primary/40 disabled:opacity-50">
             {busy === 'ai' ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} className="text-primary" />} Ask AI to label {askable || ''}
           </button>
@@ -226,14 +221,14 @@ export default function InboxPage() {
 
       {data && c && c.total === 0 && (
         <div className="rounded-3xl bg-white border border-dashed border-border p-10 text-center">
-          <p className="font-black">Nothing here yet</p>
-          <p className="text-sm text-muted-foreground mt-1">Add photos on the <Link href="/data" className="font-bold text-primary">Data page</Link>: upload your own, or check for photos shared from the app.</p>
+          <p className="font-black">No photos yet</p>
+          <p className="text-sm text-muted-foreground mt-1">Add photos on the <Link href="/data" className="font-bold text-primary">Data page</Link>.</p>
         </div>
       )}
       {data && c && c.total > 0 && list.length === 0 && (
         <div className="rounded-3xl bg-white border border-border p-8 text-center">
-          <p className="font-black">{filter === 'waiting' ? 'Everything is reviewed' : 'No photos here'}</p>
-          <p className="text-sm text-muted-foreground mt-1">{filter === 'waiting' ? `${c.byStatus.approved} approved photos are in the training pool.` : 'Try another filter.'}</p>
+          <p className="font-black">{filter === 'waiting' ? 'All reviewed' : 'No photos here'}</p>
+          <p className="text-sm text-muted-foreground mt-1">{filter === 'waiting' ? `${c.byStatus.approved} approved` : ''}</p>
         </div>
       )}
 
@@ -252,9 +247,6 @@ export default function InboxPage() {
                 ? <BoxEditor key={photo.stem} src={urlFor(photo.stem)} box={box} onChange={setBox} />
                 : <BoxEditor key={photo.stem} src={urlFor(photo.stem)} others={photo.items} />}
             </div>
-            <p className="text-xs text-muted-foreground text-center">
-              {isOwn ? 'Drag on the photo to draw a box around the item. Drag the box to move it and a corner to resize it.' : 'The boxes are what the app found, with any label edit you already checked.'}
-            </p>
 
             {isOwn ? (
               <div className="space-y-3">
@@ -279,7 +271,7 @@ export default function InboxPage() {
                     </>
                   ) : (
                     <>
-                      <span className="text-muted-foreground">No AI suggestion yet.</span>
+                      <span className="text-muted-foreground">No AI answer</span>
                       <button type="button" onClick={() => void askAi([photo.stem])} disabled={busy !== null}
                         className="h-8 px-3 rounded-lg bg-white border border-border text-xs font-bold hover:border-primary/40 disabled:opacity-50">Ask AI</button>
                     </>
@@ -288,12 +280,12 @@ export default function InboxPage() {
 
                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   <input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} className="h-4 w-4 accent-[#19806d]" />
-                  When I change the class, use it for the other shots of this item too ({photos.filter((p) => p.source === 'own' && p.group === photo.group).length} shots)
+                  Same class for the other shots of this item ({photos.filter((p) => p.source === 'own' && p.group === photo.group).length} shots)
                 </label>
                 {prev && prev.source === 'own' && (
                   <label className="flex items-center gap-2 text-xs text-muted-foreground">
                     <input type="checkbox" checked={sameAsPrevious} disabled={busy !== null} onChange={(e) => void setSameItem(e.target.checked)} className="h-4 w-4 accent-[#19806d]" />
-                    Same item as the photo before this one (suggested from the colours; fix it if it is wrong)
+                    Same item as the photo before
                   </label>
                 )}
               </div>
@@ -308,7 +300,6 @@ export default function InboxPage() {
                     <button type="button" onClick={() => void dropItem(i)} disabled={busy !== null} className="h-9 px-3 rounded-xl border border-border bg-white text-xs font-bold text-muted-foreground hover:text-destructive">Not an item</button>
                   </div>
                 ))}
-                <p className="text-xs text-muted-foreground">This photo came from an app user, so it is never sent to an AI service.</p>
               </div>
             )}
 
@@ -326,7 +317,6 @@ export default function InboxPage() {
               <button type="button" onClick={() => void remove()} disabled={busy !== null}
                 className="h-11 px-4 rounded-xl border border-border bg-white text-sm font-bold text-muted-foreground hover:text-destructive flex items-center gap-2 disabled:opacity-50 ml-auto"><Trash2 size={15} /> Remove</button>
             </div>
-            {isOwn && <p className="text-[11px] text-muted-foreground">Keys: 1 to 6 pick the material, Enter approves, the arrow keys move between photos.</p>}
           </div>
 
           <div className="rounded-3xl bg-white border border-border p-3 max-h-[78vh] overflow-y-auto">

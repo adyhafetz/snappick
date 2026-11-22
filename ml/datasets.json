@@ -3,7 +3,7 @@
   "datasets": [
     {
       "id": "garbage-classification-subset",
-      "name": "Single items: Garbage Classification",
+      "name": "Garbage Classification (Single)",
       "about": "Clean photos with one item each. About 2,300 photos picked to balance the six materials.",
       "source": {
         "type": "kaggle",
@@ -39,7 +39,7 @@
     },
     {
       "id": "malaysian-trash",
-      "name": "Malaysian streets and tables",
+      "name": "Malaysian Trash (Mixed)",
       "about": "Busy real scenes from Malaysia with several items per photo: the main source for mixed scenes. Paper and cardboard count as one material; items made of mixed materials count as general waste.",
       "source": {
         "type": "huggingface",
@@ -81,7 +81,7 @@
     },
     {
       "id": "real-world-waste",
-      "name": "Single items: campus photos",
+      "name": "Real-World Waste (Single)",
       "about": "Real photos taken on a campus, one item each. The main source of metal and paper.",
       "source": {
         "type": "kaggle",
@@ -115,7 +115,7 @@
     },
     {
       "id": "household-waste",
-      "name": "Household piles",
+      "name": "Household Waste (Mixed)",
       "about": "Dense piles with every item boxed: egg shells, bottles, bags, cutlery. Photos with the unclear \"cup\" class are left out.",
       "source": {
         "type": "kaggle",
@@ -153,7 +153,7 @@
     },
     {
       "id": "mrs-waste",
-      "name": "Phone photos: varied backgrounds",
+      "name": "MRS Waste (Single)",
       "about": "Photos taken with phones in different light and on different backgrounds, cropped to a centre square like the app does. Hazards and electronics are left out.",
       "source": {
         "type": "kaggle",
@@ -192,7 +192,7 @@
     },
     {
       "id": "bower-waste",
-      "name": "Close-ups of packaging",
+      "name": "Bower Waste (Single)",
       "about": "Close-up phone photos of household packaging, mostly one or two items: plastic, cardboard, metal, glass. Photos with hazardous, electronic or mixed-material items are left out.",
       "source": {
         "type": "kaggle",
@@ -225,7 +225,7 @@
     },
     {
       "id": "snappick-photos",
-      "name": "SnapPick photos",
+      "name": "SnapPick Photos",
       "about": "Photos we add ourselves (single items, several shots of each) and photos people share from the app. Each one is labelled and approved in Review before it is used. All shots of one item stay together, either for training or for testing.",
       "source": {
         "type": "upload"

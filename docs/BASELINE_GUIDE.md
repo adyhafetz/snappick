@@ -24,15 +24,17 @@ Open http://localhost:3001 and sign in as an admin. The numbers at the top of ea
 
 Tick which datasets take part and see how many photos and items of each material they bring.
 
-| Dataset | What it is | What you do |
+| Dataset | Type | What you do |
 |---|---|---|
-| **Single items: Garbage Classification** | Clean photos, one item each, about 2,300 picked from 8,160 | Nothing (private Kaggle dataset `snappick-garbage-subset`). |
-| **Malaysian streets and tables** | Busy Malaysian scenes, about 1,200 usable | Press **Download**; the labels download first and photos one by one as they are opened. |
-| **Single items: campus photos** | About 1,600 real photos, one item each; the main source of metal and paper | Nothing (`snappick-real-world-waste`). |
-| **Household piles** | About 220 dense piles with every item boxed | Nothing (`snappick-household-waste`). |
-| **Phone photos: varied backgrounds** | About 1,500 phone photos in different light, centre-cropped | Nothing (`snappick-mrs-waste`). |
-| **Close-ups of packaging** | About 1,400 close-up phone photos | Nothing (`snappick-bower-waste`). |
-| **SnapPick photos** | Photos we add ourselves plus photos shared by app users, in one pool | Add them (two ways, below), then approve them in Review. Only approved photos are used. |
+| **Garbage Classification (Single)** | One item per photo, about 2,300 picked from 8,160 | Nothing (private Kaggle dataset `snappick-garbage-subset`). |
+| **Malaysian Trash (Mixed)** | Busy Malaysian scenes, about 1,200 usable | Press **Download**; the labels download first and photos one by one as they are opened. |
+| **Real-World Waste (Single)** | About 1,600 campus photos; the main source of metal and paper | Nothing (`snappick-real-world-waste`). |
+| **Household Waste (Mixed)** | About 220 dense piles with every item boxed | Nothing (`snappick-household-waste`). |
+| **MRS Waste (Single)** | About 1,500 phone photos in different light, centre-cropped | Nothing (`snappick-mrs-waste`). |
+| **Bower Waste (Single)** | About 1,400 close-up photos of packaging | Nothing (`snappick-bower-waste`). |
+| **SnapPick Photos** | Our own photos plus photos shared by app users, in one pool | Add them (below), then approve them in Review. |
+
+**Folders on this computer.** Every dataset has its own folder under `ml/data/` (for example `ml/data/malaysian-trash`). Our own photos live in `ml/data/snappick-photos`: put new photos in its `add-here` folder and press **Add my photos** on the Data page. They are imported into the inbox and moved to `added`.
 
 The Kaggle datasets are made from raw downloads by `node scripts/curate-datasets.mjs`: one copy of each photo (Roboflow exports repeat photos with augmented copies, which would leak between training and test), photos with unmappable classes left out, and a capped, balanced sample so training stays short. To rebuild, put the raw downloads in `ml/data/_incoming`, run the script, then upload the output folders as private Kaggle datasets.
 
@@ -40,8 +42,8 @@ The Kaggle datasets are made from raw downloads by `node scripts/curate-datasets
 
 Both end in the **New photos** inbox in Review. Nothing reaches training before it is approved there.
 
-- **Upload photos** (Data page): choose photos, or give a folder on this computer (for example copied from the phone with `adb pull /sdcard/DCIM/Camera`). Photos are turned upright, shrunk to 1024 px and stripped of location data. Shots of the same item are suggested from colour and time; fix them in Review. All shots of one item go to training or to testing together, so the test score stays honest.
-- **From app users** (Data page, "Check for new photos"): scans from people who turned on both Photo Backup and AI Model Training. Photos whose label edits no admin has checked yet wait until they are checked on Review > App label edits. Each photo is cut to the centre square like the phone sees it and arrives with the boxes the app found. Photos already in the pool are not touched, and photos whose owner stopped sharing are removed on the next check.
+- **Add my photos** (Data page): imports the photos in `ml/data/snappick-photos/add-here` (for example copied from the phone with `adb pull /sdcard/DCIM/Camera`). Photos are turned upright, shrunk to 1024 px and stripped of location data. Shots of the same item are suggested from colour and time; fix them in Review. All shots of one item go to training or to testing together, so the test score stays honest.
+- **Check app users for photos** (Data page): scans from people who turned on both Photo Backup and AI Model Training. Photos whose label edits no admin has checked yet wait until they are checked on Review > App label edits. Each photo is cut to the centre square like the phone sees it and arrives with the boxes the app found. Photos already in the pool are not touched, and photos whose owner stopped sharing are removed on the next check.
 
 Photos made here reach Kaggle as a zip in the private `training-data` bucket behind a 24 hour link (only approved photos are packed), so no Supabase keys go to Kaggle.
 

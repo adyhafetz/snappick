@@ -156,7 +156,6 @@ export default function TrainPage() {
     <div className="animate-appear space-y-5">
       <div>
         <h1 className="text-2xl font-black tracking-tight">Train</h1>
-        <p className="text-sm text-muted-foreground mt-1 max-w-3xl">Choose the model, the photos and how long to train. Training runs on Kaggle&apos;s free GPU, so you can close this page. When it is done, the model appears on the <Link href="/results" className="font-bold text-primary">Compare page</Link>.</p>
       </div>
       {error && <p className="rounded-2xl bg-destructive/10 border border-destructive/20 p-3 text-sm font-semibold text-destructive">{error}</p>}
       {data?.warning && <p className="rounded-2xl bg-amber-500/10 border border-amber-500/20 p-3 text-sm text-amber-800">{data.warning}</p>}
@@ -168,10 +167,8 @@ export default function TrainPage() {
       {data && (
         <div className="rounded-3xl bg-white border border-border p-5 space-y-5">
           <div>
-            <p className="text-sm font-bold mb-1">Models</p>
-            <p className="text-xs text-muted-foreground mb-2">
-              Pick one model to train it alone. <span className="font-bold text-foreground">Pick two or more to find out which is best:</span> they train one after another on exactly the same photos and settings, then the Compare page puts their scores side by side.
-            </p>
+            <p className="text-sm font-bold mb-2">Models</p>
+            <p className="text-xs text-muted-foreground mb-2">Pick two or more to compare them on the same photos and settings.</p>
             <div className="grid gap-2 grid-cols-2 lg:grid-cols-4">
               {data.models.map((m) => (
                 <Choice key={m.id} selected={models.includes(m.id)} onClick={() => toggleModel(m.id)}>
@@ -180,12 +177,10 @@ export default function TrainPage() {
                 </Choice>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground mt-2">Nano models are small and fast on the phone. Small models are usually more accurate but about three times bigger.</p>
           </div>
 
           <div>
-            <p className="text-sm font-bold mb-1">How long</p>
-            <p className="text-xs text-muted-foreground mb-2">A round is one pass over all the training photos. More rounds usually help until the score stops improving; training stops early when it does.</p>
+            <p className="text-sm font-bold mb-2">How long</p>
             <div className="grid gap-2 grid-cols-3 max-w-md">
               {data.lengths.map((l) => (
                 <Choice key={l.epochs} selected={epochs === l.epochs} onClick={() => setEpochs(l.epochs)}>
@@ -202,15 +197,15 @@ export default function TrainPage() {
               {IMAGE_SIZES.map((s) => (
                 <Choice key={s} selected={imgsz === s} onClick={() => setImgsz(s)}>
                   <p className="text-sm font-bold">{s} px{s === DEFAULT_IMAGE_SIZE ? ' (the app today)' : ''}</p>
-                  <p className="text-xs text-muted-foreground">{s === DEFAULT_IMAGE_SIZE ? 'Fastest scans' : 'Sees small items better; slower, and the app needs an update'}</p>
+                  <p className="text-xs text-muted-foreground">{s === DEFAULT_IMAGE_SIZE ? 'Fastest' : 'Slower, needs an app update'}</p>
                 </Choice>
               ))}
             </div>
           </div>
 
           <div>
-            <p className="text-sm font-bold mb-1">Recipe</p>
-            <p className="text-xs text-muted-foreground mb-2">How training photos are randomly changed to give the model more variety. <Link href="/recipe" className="font-bold text-primary">See or edit recipes</Link>.</p>
+            <p className="text-sm font-bold mb-2">Recipe</p>
+            <p className="text-xs text-muted-foreground mb-2"><Link href="/recipe" className="font-bold text-primary">Edit recipes</Link></p>
             <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 max-w-2xl">
               {data.pipelines.map((r) => (
                 <Choice key={r.id} selected={pipeline === r.id} onClick={() => setPipeline(r.id)}>
@@ -222,8 +217,8 @@ export default function TrainPage() {
           </div>
 
           <div>
-            <p className="text-sm font-bold mb-1">Photos</p>
-            <p className="text-xs text-muted-foreground mb-2">Tick the datasets to train on. &quot;Count&quot; is how many times a dataset&apos;s photos are used in every round: raise it to make a dataset matter more.</p>
+            <p className="text-sm font-bold mb-2">Photos</p>
+            <p className="text-xs text-muted-foreground mb-2">Count: how many times its photos are used per round.</p>
             <div className="space-y-2">
               {data.datasets.map((d) => (
                 <div key={d.id} className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-sm', !d.available && 'opacity-50')}>

@@ -21,29 +21,29 @@ export interface AugDef {
 
 /** The augmentations offered. Ranges are the documented ones, trimmed to sensible limits for waste photos. */
 export const AUGMENTATIONS: AugDef[] = [
-  { id: 'flip', title: 'Mirror', about: 'Flips the photo left to right, so the model does not care which way an item faces.', params: [{ key: 'fliplr', label: 'How often', min: 0, max: 1, step: 0.05, default: 0.5 }] },
-  { id: 'flipud', title: 'Turn upside down', about: 'Flips the photo top to bottom. Items lie at any angle, but phones are rarely held upside down.', params: [{ key: 'flipud', label: 'How often', min: 0, max: 1, step: 0.05, default: 0 }] },
+  { id: 'flip', title: 'Mirror', about: 'Mirrors the photo left to right.', params: [{ key: 'fliplr', label: 'How often', min: 0, max: 1, step: 0.05, default: 0.5 }] },
+  { id: 'flipud', title: 'Turn upside down', about: 'Flips the photo top to bottom.', params: [{ key: 'flipud', label: 'How often', min: 0, max: 1, step: 0.05, default: 0 }] },
   {
-    id: 'colour', title: 'Colour and light', about: 'Changes colours and brightness a little, so different lighting matters less.',
+    id: 'colour', title: 'Colour and light', about: 'Shifts colours and brightness.',
     params: [
       { key: 'hsv_h', label: 'Colour shift', min: 0, max: 0.5, step: 0.005, default: 0.015 },
       { key: 'hsv_s', label: 'Colour strength', min: 0, max: 1, step: 0.05, default: 0.7 },
       { key: 'hsv_v', label: 'Brightness', min: 0, max: 1, step: 0.05, default: 0.4 },
     ],
   },
-  { id: 'rotate', title: 'Rotate', about: 'Turns the photo a little. Boxes around tilted items grow.', params: [{ key: 'degrees', label: 'Up to (degrees)', min: 0, max: 45, step: 1, default: 0 }] },
+  { id: 'rotate', title: 'Rotate', about: 'Turns the photo a little.', params: [{ key: 'degrees', label: 'Up to (degrees)', min: 0, max: 45, step: 1, default: 0 }] },
   { id: 'shear', title: 'Slant', about: 'Slants the photo sideways.', params: [{ key: 'shear', label: 'Up to (degrees)', min: 0, max: 20, step: 1, default: 0 }] },
-  { id: 'perspective', title: 'Camera angle', about: 'Makes the photo look taken from a side angle. Very sensitive: keep it small.', params: [{ key: 'perspective', label: 'Strength', min: 0, max: 0.001, step: 0.0001, default: 0 }] },
-  { id: 'zoom', title: 'Zoom in and out', about: 'Makes items look closer or further away.', params: [{ key: 'scale', label: 'Amount', min: 0, max: 0.9, step: 0.05, default: 0.5 }] },
-  { id: 'shift', title: 'Move', about: 'Slides the photo sideways or up and down, so items are not always in the middle.', params: [{ key: 'translate', label: 'Amount', min: 0, max: 0.5, step: 0.05, default: 0.1 }] },
+  { id: 'perspective', title: 'Camera angle', about: 'Looks taken from a side angle. Keep small.', params: [{ key: 'perspective', label: 'Strength', min: 0, max: 0.001, step: 0.0001, default: 0 }] },
+  { id: 'zoom', title: 'Zoom in and out', about: 'Items look closer or further.', params: [{ key: 'scale', label: 'Amount', min: 0, max: 0.9, step: 0.05, default: 0.5 }] },
+  { id: 'shift', title: 'Move', about: 'Moves items off-centre.', params: [{ key: 'translate', label: 'Amount', min: 0, max: 0.5, step: 0.05, default: 0.1 }] },
   {
-    id: 'mosaic', title: 'Four photos in one', about: 'Joins four photos into one picture, which teaches busy scenes and small items. It is switched off for the last rounds so training ends on normal pictures.',
+    id: 'mosaic', title: 'Four photos in one', about: 'Joins four photos into one.',
     params: [
       { key: 'mosaic', label: 'How often', min: 0, max: 1, step: 0.05, default: 1 },
       { key: 'close_mosaic', label: 'Off for the last rounds', min: 0, max: 30, step: 1, default: 10, integer: true },
     ],
   },
-  { id: 'mixup', title: 'Blend two photos', about: 'Fades two photos into each other. Rarely needed for finding items.', params: [{ key: 'mixup', label: 'How often', min: 0, max: 1, step: 0.05, default: 0 }] },
+  { id: 'mixup', title: 'Blend two photos', about: 'Blends two photos.', params: [{ key: 'mixup', label: 'How often', min: 0, max: 1, step: 0.05, default: 0 }] },
 ];
 
 export type Augment = Record<string, number>;
@@ -71,7 +71,7 @@ export const DEFAULT_PIPELINE = 'standard';
 export const BUILTIN_PIPELINES: Pipeline[] = [
   { format: 1, id: 'standard', name: 'Standard', about: 'The usual changes: mirror, colour and light, zoom, move and four photos in one.', augment: { ...DEFAULT_AUGMENT }, repeat: {}, builtin: true },
   {
-    format: 1, id: 'real-scenes', name: 'Real-world angles', about: 'The usual changes plus more rotating, tilting and zooming, and the Malaysian streets photos shown three times.',
+    format: 1, id: 'real-scenes', name: 'Real-world angles', about: 'The usual changes plus more rotating, tilting and zooming, and the Malaysian Trash photos shown three times.',
     augment: { ...DEFAULT_AUGMENT, degrees: 15, perspective: 0.0005, shear: 3, scale: 0.6 }, repeat: { 'malaysian-trash': 3 }, builtin: true,
   },
 ];

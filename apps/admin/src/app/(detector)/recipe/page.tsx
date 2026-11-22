@@ -169,10 +169,6 @@ export default function RecipePage() {
     <div className="animate-appear space-y-5">
       <div>
         <h1 className="text-2xl font-black tracking-tight">Recipe</h1>
-        <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
-          While it trains, the model sees every photo many times. A recipe says how those training photos are randomly changed each time (mirrored, tilted, recoloured…), so the model learns from more variety than the photos alone.
-          Switch a change on to see it on a real photo. Test photos are never changed, so scores stay comparable. Pick the recipe you want on the <Link href="/train" className="font-bold text-primary">Train page</Link>.
-        </p>
       </div>
       {error && <p className="rounded-2xl bg-destructive/10 border border-destructive/20 p-3 text-sm font-semibold text-destructive">{error}</p>}
       {note && <p className="rounded-2xl bg-primary/10 border border-primary/20 p-3 text-sm font-semibold text-primary">{note}</p>}
@@ -182,7 +178,7 @@ export default function RecipePage() {
         <div className="rounded-3xl bg-white border border-border p-5">
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="space-y-3 min-w-0">
-              <p className="text-sm font-black">1. Example photo</p>
+              <p className="text-sm font-black">Example photo</p>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="text-xs font-bold text-muted-foreground flex items-center gap-2">From
                   <select value={datasetId ?? ''} onChange={(e) => { setDatasetId(e.target.value); setSeed(1); }}
@@ -202,12 +198,12 @@ export default function RecipePage() {
                     <img src={`/api/lab/image?dataset=${enc(datasetId!)}&ref=${enc(s.ref)}`} alt="" className="h-full w-full object-cover" loading="lazy" />
                   </button>
                 ))}
-                {!samples.length && <p className="text-sm text-muted-foreground">No photos of this dataset are on this computer yet. Get them on the Data page.</p>}
+                {!samples.length && <p className="text-sm text-muted-foreground">No photos on this computer yet.</p>}
               </div>
             </div>
 
             <div className="space-y-3 min-w-0">
-              <p className="text-sm font-black">2. Recipe</p>
+              <p className="text-sm font-black">Recipe</p>
               <div className="flex flex-wrap gap-2">
                 {pipelines.map((p) => (
                   <button key={p.id} type="button" onClick={() => pick(p.id)}
@@ -216,7 +212,6 @@ export default function RecipePage() {
                   </button>
                 ))}
               </div>
-              {selected && <p className="text-xs text-muted-foreground">{selected.about}</p>}
               <div className="flex flex-wrap items-end gap-2">
                 <label className="block text-xs font-bold text-muted-foreground flex-1 min-w-[10rem]">Name
                   <input value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })}
@@ -229,7 +224,7 @@ export default function RecipePage() {
                     className="h-10 px-4 rounded-xl border border-border bg-white text-sm font-bold text-muted-foreground hover:text-destructive flex items-center gap-2 disabled:opacity-50"><Trash2 size={15} /> Delete</button>
                 )}
               </div>
-              {selected?.builtin && <p className="text-xs text-muted-foreground">Built-in recipes cannot be changed. Change the switches, give it a new name and save.</p>}
+              {selected?.builtin && <p className="text-xs text-muted-foreground">Built in: change a switch, name it and save to make your own.</p>}
               {dirty && !selected?.builtin && <p className="text-xs text-amber-700">Unsaved changes.</p>}
             </div>
           </div>
@@ -239,8 +234,8 @@ export default function RecipePage() {
       {datasets && (
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <p className="text-sm font-black">3. Changes</p>
-            {figureUrl && <a href={figureUrl} className="h-9 px-3 rounded-xl text-xs font-bold border border-border bg-white inline-flex items-center gap-2 hover:border-primary/40"><Download size={14} /> Save the example as a picture</a>}
+            <p className="text-sm font-black">Changes</p>
+            {figureUrl && <a href={figureUrl} className="h-9 px-3 rounded-xl text-xs font-bold border border-border bg-white inline-flex items-center gap-2 hover:border-primary/40"><Download size={14} /> Save as picture</a>}
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {AUGMENTATIONS.map((def) => (
@@ -249,10 +244,6 @@ export default function RecipePage() {
                 after={datasetId && ref && switchedOn.some((a) => a.id === def.id) ? stepUrl(`aug-${def.id}`, true) : null} />
             ))}
           </div>
-          <p className="text-xs text-muted-foreground mt-3">
-            Every photo, training or not, is also turned upright, cut to its centre square where the dataset needs it and resized to 384 px, the same way the phone does it. That part is fixed so training and the app see the same kind of picture.
-            Real training picks a random strength up to the one you set, every time a photo is shown.
-          </p>
         </div>
       )}
     </div>

@@ -547,6 +547,14 @@ describe('own photos and comparison groups on this computer', () => {
     expect(await pool.importOwnFolder(folder)).toEqual({ added: 3, failed: [] });
     expect(pool.readPool().slice(2).map((p) => [p.stem, p.group])).toEqual([['p0003', 2], ['p0004', 2], ['p0005', 3]]);
     await expect(pool.importOwnFolder('relative/path')).rejects.toThrow(/full path/);
+    // the drop folder: photos put there are added once and moved to "added"
+    const drop = pool.dropInfo();
+    expect(drop.waiting).toBe(0);
+    fs.writeFileSync(path.join(drop.folder, 'IMG_20261123_100000.jpg'), await item('#101010'));
+    expect(pool.dropInfo().waiting).toBe(1);
+    expect((await pool.importDropFolder()).added).toBe(1);
+    expect(pool.dropInfo().waiting).toBe(0);
+    expect(fs.readdirSync(path.join(dir, 'data', 'snappick-photos', 'added'))).toEqual(['IMG_20261123_100000.jpg']);
   });
 
   it('adds photos from the app to the inbox once, keeps their groups apart from ours and drops withdrawn ones', async () => {

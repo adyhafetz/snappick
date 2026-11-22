@@ -234,23 +234,43 @@ export function poolCounts(photos: OwnPhoto[] = readPool()): PoolCounts {
   return { total: photos.length, byStatus, bySource, boxes };
 }
 
-/** Adds every photo in a folder on this computer (for example the phone's camera folder copied here). The capture time comes from the file name, or else from the file's date. */
-export async function importOwnFolder(folder: string): Promise<{ added: number; failed: string[] }> {
+const PHOTO_FILE = /\.(jpe?g|png|webp)$/i;
+
+/** Where the admin drops photos to add: ml/data/snappick-photos/add-here. Imported photos move to "added" beside it. */
+export const dropDir = () => path.join(poolDir(), 'add-here');
+const addedDir = () => path.join(poolDir(), 'added');
+
+/** The drop folder and how many photos wait in it. */
+export function dropInfo(): { folder: string; waiting: number } {
+  fs.mkdirSync(dropDir(), { recursive: true });
+  return { folder: dropDir(), waiting: fs.readdirSync(dropDir()).filter((n) => PHOTO_FILE.test(n)).length };
+}
+
+/**
+ * Adds every photo in a folder (the drop folder, or for example the phone's camera folder copied to this computer). The
+ * capture time comes from the file name, or else from the file's date. With moveTo, each photo that was added is moved there.
+ */
+export async function importOwnFolder(folder: string, moveTo?: string): Promise<{ added: number; failed: string[] }> {
   if (!path.isAbsolute(folder) || !fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) throw new Error('Give the full path of a folder on this computer, for example C:\\Users\\you\\Pictures\\my-photos.');
-  const names = fs.readdirSync(folder).filter((n) => /\.(jpe?g|png|webp)$/i.test(n)).sort();
-  if (!names.length) throw new Error('That folder has no .jpg, .png or .webp photos.');
+  const names = fs.readdirSync(folder).filter((n) => PHOTO_FILE.test(n)).sort();
+  if (!names.length) throw new Error('No .jpg, .png or .webp photos in that folder.');
   const items = names.map((n) => ({ n, t: takenAtFromName(n) ?? Math.round(fs.statSync(path.join(folder, n)).mtimeMs) })).sort((a, b) => a.t - b.t);
   let added = 0;
   const failed: string[] = [];
+  if (moveTo) fs.mkdirSync(moveTo, { recursive: true });
   for (const { n, t } of items) {
     try {
       await importOwnPhoto(fs.readFileSync(path.join(folder, n)), t);
       added += 1;
+      if (moveTo) fs.renameSync(path.join(folder, n), path.join(moveTo, fs.existsSync(path.join(moveTo, n)) ? `${Date.now()}-${n}` : n));
     } catch {
       failed.push(n);
     }
   }
   return { added, failed };
 }
+
+/** Adds the photos in the drop folder. */
+export const importDropFolder = () => { dropInfo(); return importOwnFolder(dropDir(), addedDir()); };
 
 export { datasetDir };

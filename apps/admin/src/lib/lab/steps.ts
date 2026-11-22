@@ -2,12 +2,12 @@
 export interface LabStep { n: number; href: string; label: string; title: string; hint: string }
 
 export const STEPS: LabStep[] = [
-  { n: 1, href: '/data', label: 'Data', title: 'Data', hint: 'What photos do we have? Public datasets are ready; add your own photos or photos from app users.' },
-  { n: 2, href: '/review', label: 'Review', title: 'Review', hint: 'Is the data right? Approve new photos, check label edits from app users, and fix mistakes the model flags in the datasets.' },
-  { n: 3, href: '/recipe', label: 'Recipe', title: 'Recipe', hint: 'How will the model learn? Choose how training photos are randomly changed, see it on a real photo, and save it as a recipe.' },
-  { n: 4, href: '/train', label: 'Train', title: 'Train', hint: 'Pick the models, photos and a recipe. Train one model, or several on exactly the same settings to see which is best.' },
-  { n: 5, href: '/results', label: 'Compare', title: 'Compare', hint: 'Is it better? Compare runs on the same test photos, then go back and improve the data or the recipe.' },
-  { n: 6, href: '/models', label: 'Release', title: 'Release', hint: 'Can it go to phones? Send a finished model to phones: test it, then set it live or roll back.' },
+  { n: 1, href: '/data', label: 'Data', title: 'Data', hint: 'Your datasets' },
+  { n: 2, href: '/review', label: 'Review', title: 'Review', hint: 'Approve new photos' },
+  { n: 3, href: '/recipe', label: 'Recipe', title: 'Recipe', hint: 'How photos are changed while training' },
+  { n: 4, href: '/train', label: 'Train', title: 'Train', hint: 'Start training' },
+  { n: 5, href: '/results', label: 'Compare', title: 'Compare', hint: 'Compare the models' },
+  { n: 6, href: '/models', label: 'Release', title: 'Release', hint: 'Put a model on phones' },
 ];
 
 /** The step a page belongs to (null for a page that is not a step). */

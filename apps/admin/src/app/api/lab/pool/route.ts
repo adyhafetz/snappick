@@ -1,5 +1,5 @@
 import { CLASSES } from '@/lib/lab/classes';
-import { approveWaiting, deletePhoto, importOwnFolder, importOwnPhoto, poolCounts, readPool, saveLabel, suggestOwnItems } from '@/lib/lab/server/pool';
+import { approveWaiting, deletePhoto, dropInfo, importDropFolder, poolCounts, readPool, saveLabel, suggestOwnItems } from '@/lib/lab/server/pool';
 import { respond } from '@/lib/lab/server/respond';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +8,7 @@ const summary = (photos: ReturnType<typeof readPool>) => ({
   classes: CLASSES,
   photos: photos.map((p) => ({ ...p, sig: undefined })),
   counts: poolCounts(photos),
+  drop: dropInfo(),
 });
 
 /** Every photo of the SnapPick pool with its items, status and source. */
@@ -15,32 +16,14 @@ export async function GET() {
   return respond(() => summary(readPool()));
 }
 
-/** Either JSON { folder } (add every photo in a folder on this computer), JSON { suggestItems: true } (group the admin's own photos into items again from their colours), or form fields "file" (one or more photos) and "takenAt" (one number per file, milliseconds, may be empty). Adds the photos to the inbox. */
+/** JSON { addFromFolder: true } adds the photos in the drop folder to the inbox (and moves them to "added"), or JSON { suggestItems: true } groups the photos we added into items again from their colours. */
 export async function POST(request: Request) {
   return respond(async () => {
-    if ((request.headers.get('content-type') ?? '').includes('application/json')) {
-      const body = (await request.json()) as { folder?: unknown; suggestItems?: unknown };
-      if (body.suggestItems === true) return summary(suggestOwnItems());
-      if (typeof body.folder !== 'string') throw new Error('Which folder?');
-      const done = await importOwnFolder(body.folder.trim());
-      return { added: done.added, failed: done.failed, ...summary(readPool()) };
-    }
-    const form = await request.formData();
-    const files = form.getAll('file').filter((f): f is File => f instanceof File);
-    const times = form.getAll('takenAt').map((t) => (typeof t === 'string' && t.trim() && Number.isFinite(Number(t)) ? Number(t) : null));
-    if (!files.length) throw new Error('Choose the photos to add.');
-    const added: string[] = [];
-    const failed: string[] = [];
-    // One at a time and oldest first, so shots of the same item land in the same group.
-    const order = files.map((f, i) => ({ f, t: times[i] ?? null })).sort((a, b) => (a.t ?? Infinity) - (b.t ?? Infinity));
-    for (const { f, t } of order) {
-      try {
-        added.push((await importOwnPhoto(Buffer.from(await f.arrayBuffer()), t)).stem);
-      } catch {
-        failed.push(f.name);
-      }
-    }
-    return { added: added.length, failed, ...summary(readPool()) };
+    const body = (await request.json()) as { addFromFolder?: unknown; suggestItems?: unknown };
+    if (body.suggestItems === true) return summary(suggestOwnItems());
+    if (body.addFromFolder !== true) throw new Error('What should be done?');
+    const done = await importDropFolder();
+    return { added: done.added, failed: done.failed, ...summary(readPool()) };
   }, 400);
 }
 

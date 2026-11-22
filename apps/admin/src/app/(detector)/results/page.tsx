@@ -57,10 +57,7 @@ export default function ComparePage() {
     <div className="animate-appear space-y-5">
       <div>
         <h1 className="text-2xl font-black tracking-tight">Compare</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Accuracy (mAP50) on photos each model never saw while training. Models are only ranked against each other when they were tested on the same photos;
-          to compare models fairly, train them together with <Link href="/train" className="font-bold text-primary">Compare models</Link>.
-        </p>
+        <p className="text-sm text-muted-foreground mt-1">Score on test photos the model never trained on. Runs are ranked only when tested on the same photos.</p>
       </div>
       {error && <p className="rounded-2xl bg-destructive/10 border border-destructive/20 p-3 text-sm font-semibold text-destructive">{error}</p>}
       {!data && !error && <p className="text-sm text-muted-foreground">Loading…</p>}
@@ -68,7 +65,7 @@ export default function ComparePage() {
       {data && rows.length === 0 && (
         <div className="rounded-3xl bg-white border border-dashed border-border p-8 text-center">
           <p className="font-black">No finished runs yet</p>
-          <p className="text-sm text-muted-foreground mt-1">Start one on the Train page. When a run finishes, its results appear here by themselves.</p>
+          <p className="text-sm text-muted-foreground mt-1">Results appear here when a run finishes.</p>
           <Link href="/train" className="mt-4 inline-flex h-10 px-4 rounded-xl bg-primary text-white text-sm font-bold items-center">Go to Train</Link>
         </div>
       )}
@@ -155,9 +152,6 @@ export default function ComparePage() {
               })}
             </tbody>
           </table>
-          <p className="text-[11px] text-muted-foreground p-3">
-            Bold green marks the best score among runs tested on the same photos. Open a run for its scores per class. A score on one dataset says how that kind of photo goes; the in-app model was scored on different photos, so compare it only as a rough guide.
-          </p>
         </div>
       )}
     </div>
