@@ -12,7 +12,6 @@ import { cn } from '@/lib/utils';
 
 interface PoolData { classes: string[]; photos: OwnPhoto[]; counts: PoolCounts }
 type StatusFilter = 'waiting' | PhotoStatus;
-type SourceFilter = 'all' | 'own' | 'app';
 
 const urlFor = (stem: string) => `/api/lab/image?dataset=snappick-photos&ref=${encodeURIComponent(`images/${stem}.jpg`)}`;
 const BY: Record<LabelledBy, string> = { me: 'you', ai: 'AI', claude: 'Claude', app: 'the app' };
@@ -27,7 +26,6 @@ export default function InboxPage() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusFilter>('waiting');
-  const [source, setSource] = useState<SourceFilter>('all');
   const [stem, setStem] = useState<string | null>(null);
   const [cls, setCls] = useState<string | null>(null);
   const [box, setBox] = useState<Box | null>(null);
@@ -44,7 +42,7 @@ export default function InboxPage() {
   useEffect(() => { void load(); }, [load]);
 
   const photos = useMemo(() => data?.photos ?? [], [data]);
-  const list = useMemo(() => photos.filter((p) => (source === 'all' || p.source === source) && (filter === 'waiting' ? p.status === 'new' || p.status === 'labelled' : p.status === filter)), [photos, source, filter]);
+  const list = useMemo(() => photos.filter((p) => (filter === 'waiting' ? p.status === 'new' || p.status === 'labelled' : p.status === filter)), [photos, filter]);
   const photo = photos.find((p) => p.stem === stem) ?? null;
   const index = list.findIndex((p) => p.stem === stem);
 
@@ -62,8 +60,10 @@ export default function InboxPage() {
     setBox(photo.items[0]?.box ?? null);
   }, [photo?.stem]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const isOwn = photo?.source === 'own';
-  const dirty = !!photo && isOwn && (cls !== (photo.items[0]?.cls ?? null) || !same(box, photo.items[0]?.box ?? null));
+  // One box: draw and pick as you like. Several boxes (a scan with more items): fix each item's class.
+  const editable = !!photo && photo.items.length <= 1;
+  const askOk = photo?.source === 'own';
+  const dirty = !!photo && editable && (cls !== (photo.items[0]?.cls ?? null) || !same(box, photo.items[0]?.box ?? null));
 
   async function call(label: string, url: string, method: string, body: unknown): Promise<PoolData | null> {
     setBusy(label);
@@ -155,7 +155,7 @@ export default function InboxPage() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const tag = (e.target as HTMLElement)?.tagName;
-      if (!data || !isOwn || tag === 'INPUT' || tag === 'SELECT') return;
+      if (!data || !editable || tag === 'INPUT' || tag === 'SELECT') return;
       const n = Number(e.key);
       if (n >= 1 && n <= data.classes.length) setCls(data.classes[n - 1]);
       else if (e.key === 'Enter' && photo && photo.status !== 'approved' && (photo.items.length || (cls && box))) void approve();
@@ -172,7 +172,7 @@ export default function InboxPage() {
   const askable = photos.filter((p) => p.source === 'own' && p.status !== 'rejected' && !p.ai).length;
   const prev = index > 0 ? list[index - 1] : undefined;
   const sameAsPrevious = !!photo && !!prev && prev.group === photo.group && prev.source === photo.source;
-  const canApprove = !!photo && photo.status !== 'approved' && (isOwn ? !!(cls && box) || photo.items.length > 0 : photo.items.length > 0);
+  const canApprove = !!photo && photo.status !== 'approved' && (editable ? !!(cls && box) || photo.items.length > 0 : photo.items.length > 0);
   const aiDiffers = !!photo?.ai?.cls && photo.ai.cls !== cls;
 
   const FILTERS: { id: StatusFilter; label: string; n: number }[] = c ? [
@@ -209,13 +209,6 @@ export default function InboxPage() {
               {f.label} <span className="tabular-nums opacity-70">{f.n}</span>
             </button>
           ))}
-          <span className="mx-1 h-6 w-px bg-border" />
-          {([['all', 'All sources'], ['own', `Added by us ${c.bySource.own}`], ['app', `From app users ${c.bySource.app}`]] as const).map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setSource(id)}
-              className={cn('h-9 px-3 rounded-xl border text-sm font-bold', source === id ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-white text-muted-foreground hover:text-foreground')}>
-              {label}
-            </button>
-          ))}
         </div>
       )}
 
@@ -237,18 +230,17 @@ export default function InboxPage() {
           <div className="rounded-3xl bg-white border border-border p-4 space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className={cn('rounded-md px-2 py-0.5 font-bold', STATUS_STYLE[photo.status])}>{STATUS_TEXT[photo.status]}</span>
-              <span className="rounded-md px-2 py-0.5 font-bold bg-secondary">{isOwn ? 'Added by us' : 'From an app user'}</span>
               {photo.by && photo.items.length > 0 && <span className="text-muted-foreground">labelled by {BY[photo.by]}</span>}
               <span className="ml-auto text-muted-foreground">{index + 1} of {list.length}</span>
             </div>
 
             <div className="flex justify-center">
-              {isOwn
+              {editable
                 ? <BoxEditor key={photo.stem} src={urlFor(photo.stem)} box={box} onChange={setBox} />
                 : <BoxEditor key={photo.stem} src={urlFor(photo.stem)} others={photo.items} />}
             </div>
 
-            {isOwn ? (
+            {editable ? (
               <div className="space-y-3">
                 <div>
                   <p className="text-sm font-bold mb-2">What is it?</p>
@@ -261,6 +253,9 @@ export default function InboxPage() {
                     ))}
                   </div>
                 </div>
+
+                {askOk && (
+
 
                 <div className="rounded-2xl bg-secondary/50 p-3 flex flex-wrap items-center gap-3 text-sm">
                   <Bot size={16} className="text-primary shrink-0" />
@@ -278,11 +273,15 @@ export default function InboxPage() {
                   )}
                 </div>
 
+
+                )}
+                {photos.filter((p) => p.group === photo.group).length > 1 && (
                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   <input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} className="h-4 w-4 accent-[#19806d]" />
-                  Same class for the other shots of this item ({photos.filter((p) => p.source === 'own' && p.group === photo.group).length} shots)
+                  Same class for the other shots of this item ({photos.filter((p) => p.group === photo.group).length} shots)
                 </label>
-                {prev && prev.source === 'own' && (
+                )}
+                {prev && prev.source === 'own' && photo.source === 'own' && (
                   <label className="flex items-center gap-2 text-xs text-muted-foreground">
                     <input type="checkbox" checked={sameAsPrevious} disabled={busy !== null} onChange={(e) => void setSameItem(e.target.checked)} className="h-4 w-4 accent-[#19806d]" />
                     Same item as the photo before

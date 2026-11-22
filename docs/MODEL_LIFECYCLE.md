@@ -26,7 +26,7 @@ A scan image reaches the training pool only when all of these are true:
 
 Photos are downsized to 800 px and stripped of EXIF/GPS before upload. Exact locations, names and addresses are never part of training data.
 
-Besides photos from users, the admin can add **photos of their own** (drop them in `ml/data/snappick-photos/add-here`, then press Add my photos on the Data page). Both kinds go into one **SnapPick photos** pool and wait in Review > New photos: the admin labels or fixes them (by hand, or with the **Ask AI** button for photos we added) and approves them. Only approved photos are used for training; photos from users are never sent to an AI service.
+Besides photos from users, the admin can add **photos of their own** (drop them in `ml/data/snappick-photos/add-here`, then press Add on the Data page). Both kinds go into one **SnapPick photos** pool and wait in Review > New photos: the admin labels or fixes them (by hand, or with the **Ask AI** button for photos we added) and approves them. Only approved photos are used for training; photos from users are never sent to an AI service.
 
 ## 2. Reviewing
 

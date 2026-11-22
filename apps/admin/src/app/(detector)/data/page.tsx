@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, Download, FolderInput, RefreshCw, Smartphone } from 'lucide-react';
+import { ArrowRight, Download, FolderOpen, ImagePlus, RefreshCw } from 'lucide-react';
 import { ClassBars } from '@/components/lab/ClassBars';
 import type { DatasetStatus } from '@/lib/lab/server/overview';
 import type { CommunitySync } from '@/lib/lab/server/community';
@@ -15,12 +15,11 @@ interface Overview {
 }
 interface Pool { counts: PoolCounts; drop: { folder: string; waiting: number } }
 
-const when = (iso: string) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export default function DataPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [pool, setPool] = useState<Pool | null>(null);
-  const [sync, setSync] = useState<CommunitySync | null>(null);
+  const [pending, setPending] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -31,7 +30,7 @@ export default function DataPage() {
     if (!r.ok) setError(body.error);
     else { setError(null); setData(body); }
     if (p.ok) setPool(await p.json());
-    if (c.ok) setSync((await c.json()).sync);
+    if (c.ok) { setPending((await c.json()).pending); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -55,15 +54,41 @@ export default function DataPage() {
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
   const download = (id: string) => run<unknown>(id, '/api/lab/datasets/labels', post({ id }), () => null);
-  const addMine = () => run('mine', '/api/lab/pool', post({ addFromFolder: true }), (b: { added: number; failed: string[] }) =>
-    `${plural(b.added, 'photo')} added, waiting in Review.${b.failed.length ? ` ${b.failed.length} could not be read.` : ''}`);
-  const checkApp = () => run('app', '/api/lab/community', { method: 'POST' }, (b: { sync: CommunitySync }) =>
-    b.sync.added ? `${plural(b.sync.added, 'photo')} from app users, waiting in Review.` : 'No new photos from app users.');
+  async function addAll() {
+    setBusy('add');
+    setError(null);
+    setNote(null);
+    try {
+      let added = 0;
+      if (inFolder > 0) {
+        const r = await fetch('/api/lab/pool', post({ addFromFolder: true }));
+        const body = await r.json();
+        if (!r.ok) throw new Error(body.error);
+        added += body.added;
+        if (body.failed.length) setError(`${body.failed.length} files in the folder could not be read as photos.`);
+      }
+      if (pending !== 0) {
+        const r = await fetch('/api/lab/community', { method: 'POST' });
+        const body = await r.json();
+        if (!r.ok) throw new Error(body.error);
+        added += (body.sync as CommunitySync).added;
+      }
+      setNote(added ? `${plural(added, 'photo')} added, waiting in Review.` : 'Nothing new to add.');
+      await load(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+  const openFolder = () => run<unknown>('open', '/api/lab/pool/open', { method: 'POST' }, () => null);
 
   const t = data?.totals;
   const publicSets = (data?.datasets ?? []).filter((d) => !d.local);
   const waiting = pool ? pool.counts.byStatus.new + pool.counts.byStatus.labelled : 0;
   const inFolder = pool?.drop.waiting ?? 0;
+  const fromApp = pending ?? 0;
+  const newCount = inFolder + fromApp;
 
   return (
     <div className="animate-appear space-y-5">
@@ -99,31 +124,25 @@ export default function DataPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-white border border-border p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-black">My photos</h2>
-              {waiting > 0 && (
-                <Link href="/review" className="h-9 px-3 rounded-xl bg-amber-500/15 text-amber-800 text-xs font-bold inline-flex items-center gap-1.5">
-                  {waiting.toLocaleString()} waiting in Review <ArrowRight size={13} />
-                </Link>
-              )}
+          <div className={cn('rounded-3xl border p-4 flex flex-wrap items-center gap-3', newCount ? 'bg-amber-500/10 border-amber-500/30' : 'bg-white border-border')}>
+            <ImagePlus size={20} className={newCount ? 'text-amber-700' : 'text-muted-foreground'} />
+            <div className="flex-1 min-w-[12rem]">
+              <p className="font-black">{newCount ? `${plural(newCount, 'new photo')}` : 'No new photos'}</p>
+              {newCount > 0 && <p className="text-xs text-muted-foreground">{[inFolder ? `${inFolder} in your folder` : null, fromApp ? `${fromApp} from app users` : null].filter(Boolean).join(' · ')}</p>}
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div>
-                <button type="button" onClick={() => void addMine()} disabled={busy !== null || inFolder === 0}
-                  className="h-11 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
-                  <FolderInput size={16} /> {busy === 'mine' ? 'Adding…' : inFolder ? `Add my photos (${inFolder})` : 'Add my photos'}
-                </button>
-                {pool && <p className="mt-2 text-xs text-muted-foreground break-all">{inFolder ? 'Ready in' : 'Put photos in'} <span className="font-mono">{pool.drop.folder}</span></p>}
-              </div>
-              <div>
-                <button type="button" onClick={() => void checkApp()} disabled={busy !== null}
-                  className="h-11 px-5 rounded-xl border border-border bg-white hover:border-primary/40 text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
-                  <Smartphone size={16} /> {busy === 'app' ? 'Checking…' : 'Check app users for photos'}
-                </button>
-                <p className="mt-2 text-xs text-muted-foreground">{sync ? `Last checked ${when(sync.syncedAt)}` : 'Not checked yet'}</p>
-              </div>
-            </div>
+            {waiting > 0 && (
+              <Link href="/review" className="h-10 px-3 rounded-xl text-amber-800 text-sm font-bold inline-flex items-center gap-1.5 hover:underline">
+                {waiting.toLocaleString()} to review <ArrowRight size={14} />
+              </Link>
+            )}
+            <button type="button" onClick={() => void openFolder()} disabled={busy !== null} title={pool?.drop.folder}
+              className="h-10 px-4 rounded-xl border border-border bg-white hover:border-primary/40 text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
+              <FolderOpen size={15} /> Open folder
+            </button>
+            <button type="button" onClick={() => void addAll()} disabled={busy !== null || (newCount === 0 && pending !== null)}
+              className="h-10 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
+              {busy === 'add' ? 'Adding…' : 'Add'}
+            </button>
           </div>
 
           <div>

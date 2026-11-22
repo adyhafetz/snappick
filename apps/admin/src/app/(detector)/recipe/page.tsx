@@ -238,7 +238,7 @@ export default function RecipePage() {
             {figureUrl && <a href={figureUrl} className="h-9 px-3 rounded-xl text-xs font-bold border border-border bg-white inline-flex items-center gap-2 hover:border-primary/40"><Download size={14} /> Save as picture</a>}
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            {AUGMENTATIONS.map((def) => (
+            {[...AUGMENTATIONS].sort((a, b) => Number(isOn(b, draft.augment)) - Number(isOn(a, draft.augment))).map((def) => (
               <Change key={def.id} def={def} augment={draft.augment} setAugment={(augment) => setDraft({ ...draft, augment })}
                 before={datasetId && ref ? stepUrl('train-input', false) : null}
                 after={datasetId && ref && switchedOn.some((a) => a.id === def.id) ? stepUrl(`aug-${def.id}`, true) : null} />

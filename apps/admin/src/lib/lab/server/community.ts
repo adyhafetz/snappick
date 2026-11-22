@@ -98,6 +98,12 @@ export function communityStatus(): CommunitySync | null {
   }
 }
 
+/** How many shared photos could be brought in now (ready, with at least one item, and not in the pool yet). */
+export async function pendingShared(supabase: SupabaseClient): Promise<number> {
+  const known = appRefs();
+  return (await communitySamples(supabase)).filter((s) => !known.has(s.scan_id) && s.image_storage_path && s.annotations.length).length;
+}
+
 /** The scans whose owners still share them for training (both consents on), whether or not a label edit waits for review. */
 async function sharedScanIds(supabase: SupabaseClient): Promise<Set<string>> {
   const { data, error } = await supabase.from('scans').select('id').eq('image_storage_consent', true).eq('training_opt_in', true).not('image_path', 'is', null);

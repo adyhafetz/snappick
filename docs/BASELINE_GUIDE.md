@@ -42,10 +42,10 @@ The Kaggle datasets are made from raw downloads by `node scripts/curate-datasets
 
 Both end in the **New photos** inbox in Review. Nothing reaches training before it is approved there.
 
-- **Add my photos** (Data page): imports the photos in `ml/data/snappick-photos/add-here` (for example copied from the phone with `adb pull /sdcard/DCIM/Camera`). Photos are turned upright, shrunk to 1024 px and stripped of location data. Shots of the same item are suggested from colour and time; fix them in Review. All shots of one item go to training or to testing together, so the test score stays honest.
-- **Check app users for photos** (Data page): scans from people who turned on both Photo Backup and AI Model Training. Photos whose label edits no admin has checked yet wait until they are checked on Review > App label edits. Each photo is cut to the centre square like the phone sees it and arrives with the boxes the app found. Photos already in the pool are not touched, and photos whose owner stopped sharing are removed on the next check.
+- **Add** (Data page, one bar for both sources): imports the photos in `ml/data/snappick-photos/add-here` (for example copied from the phone with `adb pull /sdcard/DCIM/Camera`). Photos are turned upright, shrunk to 1024 px and stripped of location data. Shots of the same item are suggested from colour and time; fix them in Review. All shots of one item go to training or to testing together, so the test score stays honest.
+- **App users** (same Add button): scans from people who turned on both Photo Backup and AI Model Training. Photos whose label edits no admin has checked yet wait until they are checked on Review > App label edits. Each photo is cut to the centre square like the phone sees it and arrives with the boxes the app found. Photos already in the pool are not touched, and photos whose owner stopped sharing are removed on the next check.
 
-Photos made here reach Kaggle as a zip in the private `training-data` bucket behind a 24 hour link (only approved photos are packed), so no Supabase keys go to Kaggle.
+The bar counts the new photos in the folder and the new shared scans, **Open folder** opens the drop folder, and **Add** brings both into the inbox. In Review every photo looks the same whatever its source. Photos made here reach Kaggle as a zip in the private `training-data` bucket behind a 24 hour link (only approved photos are packed), so no Supabase keys go to Kaggle.
 
 ## Review
 
