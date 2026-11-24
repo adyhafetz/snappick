@@ -4,7 +4,6 @@ import {
   ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   TouchableOpacity,
   TouchableWithoutFeedback,
@@ -88,8 +87,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background">
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1"
+                className="flex-1"
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
           <ScrollView

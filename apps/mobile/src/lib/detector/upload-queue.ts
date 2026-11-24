@@ -44,125 +44,186 @@ export async function saveUploadQueue(queue: QueueItem[]): Promise<void> {
   }
 }
 
+// Every read-modify-write of the stored queue goes through this chain, so overlapping callers (screen focus, enqueue,
+// syncOfflineScans) cannot overwrite each other's changes.
+let storageLock: Promise<unknown> = Promise.resolve();
+
+function withStorageLock<T>(fn: () => Promise<T>): Promise<T> {
+  const run = storageLock.then(fn, fn);
+  storageLock = run.catch(() => undefined);
+  return run;
+}
+
+type FlushResult = { processed: number; succeeded: number; failed: number };
+
 /**
  * Enqueues a scan image for upload in the offline-resilient queue.
  */
-export async function enqueueScanUpload(
+export function enqueueScanUpload(
   params: Omit<QueueItem, 'id' | 'status' | 'attempts' | 'createdAt'>
 ): Promise<QueueItem> {
-  const queue = await loadUploadQueue();
+  return withStorageLock(async () => {
+    const queue = await loadUploadQueue();
 
-  // Avoid duplicate enqueue for same scanId
-  const existing = queue.find((item) => item.scanId === params.scanId);
-  if (existing) {
-    return existing;
-  }
+    // Avoid duplicate enqueue for same scanId
+    const existing = queue.find((item) => item.scanId === params.scanId);
+    if (existing) {
+      return existing;
+    }
 
-  const newItem: QueueItem = {
-    ...params,
-    id: `queue-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-    status: 'pending',
-    attempts: 0,
-    createdAt: new Date().toISOString(),
-  };
+    const newItem: QueueItem = {
+      ...params,
+      id: `queue-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      status: 'pending',
+      attempts: 0,
+      createdAt: new Date().toISOString(),
+    };
 
-  queue.push(newItem);
-  await saveUploadQueue(queue);
+    queue.push(newItem);
+    await saveUploadQueue(queue);
 
-  return newItem;
+    return newItem;
+  });
 }
 
-/**
- * Flushes/processes all pending upload tasks in the offline queue.
- * Safe to call on reconnect, app focus, or background job.
- */
-export async function flushOfflineUploadQueue(): Promise<{
-  processed: number;
-  succeeded: number;
-  failed: number;
-}> {
-  const queue = await loadUploadQueue();
+/** Skipped (given up) records kept locally for history; finished uploads are removed. */
+const MAX_SKIPPED_RECORDS = 20;
+
+/** Applies a change to one stored item by id (re-reading the queue, so concurrent enqueues are kept), then prunes. */
+function updateStoredItem(id: string, change: (item: QueueItem) => void): Promise<void> {
+  return withStorageLock(async () => {
+    const queue = await loadUploadQueue();
+    const stored = queue.find((item) => item.id === id);
+    if (stored) change(stored);
+    const recentSkipped = queue
+      .filter((item) => item.status === 'skipped')
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, MAX_SKIPPED_RECORDS);
+    const kept = queue.filter((item) => {
+      if (item.status === 'done') return false;
+      if (item.status === 'skipped') return recentSkipped.includes(item);
+      return true;
+    });
+    await saveUploadQueue(kept);
+  });
+}
+
+async function currentUserId(): Promise<string | undefined> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.user.id;
+  } catch {
+    return undefined;
+  }
+}
+
+async function runFlush(userId: string | undefined): Promise<FlushResult> {
   let succeeded = 0;
   let failed = 0;
   let processed = 0;
+  // Never upload a scan queued by another account that signed in on this phone since: storage would reject it.
+  const activeUserId = userId ?? (await currentUserId());
+  if (!activeUserId) return { processed, succeeded, failed };
 
+  const queue = await withStorageLock(loadUploadQueue);
   const pendingItems = queue.filter(
-    (item) => item.status === 'pending' || (item.status === 'failed' && item.attempts < MAX_ATTEMPTS)
+    (item) =>
+      item.userId === activeUserId &&
+      (item.status === 'pending' || item.status === 'uploading' || (item.status === 'failed' && item.attempts < MAX_ATTEMPTS))
   );
 
   for (const item of pendingItems) {
     processed++;
-    item.status = 'uploading';
-    item.attempts += 1;
-    item.lastAttemptAt = new Date().toISOString();
+    const attempts = item.attempts + 1;
+    const lastAttemptAt = new Date().toISOString();
+    await updateStoredItem(item.id, (stored) => {
+      stored.status = 'uploading';
+      stored.attempts = attempts;
+      stored.lastAttemptAt = lastAttemptAt;
+    });
 
     try {
       // 1. Prepare image (max 800px, EXIF stripped, quality 0.65)
-      const prepared = await prepareScanImage(
-        item.imageUri,
-        item.imageWidth,
-        item.imageHeight
-      );
+      const prepared = await prepareScanImage(item.imageUri, item.imageWidth, item.imageHeight);
 
       // 2. Upload to private 'scans' bucket
-      await uploadScanImage(
-        item.userId,
-        item.scanId,
-        prepared.bytes
-      );
+      await uploadScanImage(item.userId, item.scanId, prepared.bytes);
 
       // 3. Mark success on server metadata tables
-      await supabase
-        .from('feedback_samples')
-        .update({ upload_status: 'done' })
-        .eq('scan_id', item.scanId);
+      await supabase.from('feedback_samples').update({ upload_status: 'done' }).eq('scan_id', item.scanId);
 
-      await supabase
-        .from('scan_upload_queue')
-        .upsert(
-          {
-            scan_id: item.scanId,
-            user_id: item.userId,
-            status: 'done',
-            attempts: item.attempts,
-            last_attempt_at: item.lastAttemptAt,
-          },
-          { onConflict: 'scan_id' }
-        );
+      await supabase.from('scan_upload_queue').upsert(
+        {
+          scan_id: item.scanId,
+          user_id: item.userId,
+          status: 'done',
+          attempts,
+          last_attempt_at: lastAttemptAt,
+        },
+        { onConflict: 'scan_id' }
+      );
 
-      item.status = 'done';
-      item.lastError = null;
+      await updateStoredItem(item.id, (stored) => {
+        stored.status = 'done';
+        stored.lastError = null;
+      });
       succeeded++;
     } catch (err) {
       failed++;
       const errorMessage = err instanceof Error ? err.message : String(err);
-      item.status = item.attempts >= MAX_ATTEMPTS ? 'skipped' : 'failed';
-      item.lastError = errorMessage;
+      const status = attempts >= MAX_ATTEMPTS ? 'skipped' : 'failed';
+      await updateStoredItem(item.id, (stored) => {
+        stored.status = status;
+        stored.lastError = errorMessage;
+      });
 
       // Update server state if reachable
       try {
-        await supabase
-          .from('scan_upload_queue')
-          .upsert(
-            {
-              scan_id: item.scanId,
-              user_id: item.userId,
-              status: item.status,
-              attempts: item.attempts,
-              last_attempt_at: item.lastAttemptAt,
-              last_error: errorMessage,
-            },
-            { onConflict: 'scan_id' }
-          );
+        await supabase.from('scan_upload_queue').upsert(
+          {
+            scan_id: item.scanId,
+            user_id: item.userId,
+            status,
+            attempts,
+            last_attempt_at: lastAttemptAt,
+            last_error: errorMessage,
+          },
+          { onConflict: 'scan_id' }
+        );
       } catch {
         // Ignore secondary error while updating status table
       }
     }
   }
 
-  // Prune completed items from local queue, retaining up to 20 recent records for history
-  const updatedQueue = queue.filter((item) => item.status !== 'done');
-  await saveUploadQueue(updatedQueue);
-
   return { processed, succeeded, failed };
+}
+
+let flushRunning: Promise<FlushResult> | null = null;
+let flushNext: Promise<FlushResult> | null = null;
+
+function startFlush(userId: string | undefined): Promise<FlushResult> {
+  const run = runFlush(userId).finally(() => {
+    if (flushRunning === run) flushRunning = null;
+  });
+  flushRunning = run;
+  return run;
+}
+
+/**
+ * Flushes/processes the signed-in user's pending upload tasks in the offline queue.
+ * Safe to call on reconnect, app focus, or background job: only one flush runs at a time, and callers that arrive
+ * meanwhile share one follow-up flush (so an item enqueued during a flush is still picked up).
+ */
+export function flushOfflineUploadQueue(userId?: string): Promise<FlushResult> {
+  if (!flushRunning) return startFlush(userId);
+  if (!flushNext) {
+    flushNext = flushRunning
+      .catch(() => undefined)
+      .then(() => {
+        flushNext = null;
+        return startFlush(userId);
+      });
+  }
+  return flushNext;
 }

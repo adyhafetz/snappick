@@ -5,7 +5,6 @@ import { createInputTensor, createTransform, inputLayoutFromShape, inverseBox, t
 import { classWiseNms, classifyConfidence, decodeYoloOutput, toDetections, type RawDetection } from './postprocess';
 import { evaluateEligibility } from './rules';
 import { displayLabel, materialPresentation, pickupDecision } from './presentation';
-import { createReviewRows } from './review';
 
 const manifest = parseManifest(manifestJson);
 describe('preprocessing transforms', () => {
@@ -77,19 +76,12 @@ describe('YOLO manifest contract', () => {
   });
 });
 
-describe('rules and review rows', () => {
+describe('rules', () => {
   it('removes wet and broken conditional materials from eligibility', () => {
     expect(evaluateEligibility('plastic', 'clean_dry').eligibility).toBe('eligible');
     expect(evaluateEligibility('plastic', 'contaminated_wet').eligibility).toBe('not_eligible');
     expect(evaluateEligibility('glass', 'broken_unsafe').eligibility).toBe('restricted');
     expect(evaluateEligibility('paper', 'unknown').eligibility).toBe('needs_confirmation');
-  });
-  it('creates exactly one review row for each detected box', () => {
-    const rowDetections = [0, 1, 2].map((n) => ({ x1: 0, y1: 0, x2: 1, y2: 1, label: `label${n}`, classId: n, score: 0.9, confidence: 'confident' as const }));
-    const rows = createReviewRows(rowDetections);
-    expect(rows).toHaveLength(rowDetections.length);
-    expect(rows.every((row) => row.detection)).toBe(true);
-    expect(new Set(rows.map((row) => row.id)).size).toBe(3);
   });
   it('keeps material color separate from condition eligibility', () => {
     const wetPlastic = materialPresentation('plastic', false, false);

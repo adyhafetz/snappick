@@ -32,6 +32,7 @@ vi.mock('@react-native-async-storage/async-storage', () => {
 
 vi.mock('@/lib/supabase', () => ({
   supabase: {
+    auth: { getSession: vi.fn(async () => ({ data: { session: { user: { id: 'user-abc' } } } })) },
     from: vi.fn(() => ({
       update: vi.fn(() => ({
         eq: vi.fn(async () => ({ error: null })),
@@ -141,5 +142,68 @@ describe('Offline Upload Queue', () => {
     expect(queue[0]?.attempts).toBe(1);
     expect(queue[0]?.status).toBe('failed');
     expect(queue[0]?.lastError).toContain('device offline');
+  });
+
+  it('only uploads items of the signed-in user', async () => {
+    const prepare = vi.spyOn(uploadModule, 'prepareScanImage').mockResolvedValue({
+      uri: 'file:///resized.jpg', width: 800, height: 800, base64: 'x', bytes: new Uint8Array([1]),
+    });
+    vi.spyOn(uploadModule, 'uploadScanImage').mockResolvedValue('path.jpg');
+    const base = { imageUri: 'file:///photo.jpg', imageWidth: 1000, imageHeight: 1000 };
+    await enqueueScanUpload({ ...base, scanId: 'mine', userId: 'user-abc' });
+    await enqueueScanUpload({ ...base, scanId: 'theirs', userId: 'user-other' });
+
+    const result = await flushOfflineUploadQueue();
+    expect(result.processed).toBe(1);
+    expect(prepare).toHaveBeenCalledTimes(1);
+    const queue = await loadUploadQueue();
+    expect(queue.map((i) => i.scanId)).toEqual(['theirs']);
+    expect(queue[0]?.status).toBe('pending');
+    expect(queue[0]?.attempts).toBe(0);
+  });
+
+  it('does not upload the same item twice when flushes overlap', async () => {
+    const prepare = vi.spyOn(uploadModule, 'prepareScanImage').mockResolvedValue({
+      uri: 'file:///resized.jpg', width: 800, height: 800, base64: 'x', bytes: new Uint8Array([1]),
+    });
+    vi.spyOn(uploadModule, 'uploadScanImage').mockResolvedValue('path.jpg');
+    await enqueueScanUpload({ scanId: 's1', userId: 'user-abc', imageUri: 'file:///a.jpg', imageWidth: 10, imageHeight: 10 });
+
+    const results = await Promise.all([flushOfflineUploadQueue(), flushOfflineUploadQueue(), flushOfflineUploadQueue()]);
+    expect(prepare).toHaveBeenCalledTimes(1);
+    expect(results.reduce((n, r) => n + r.succeeded, 0)).toBe(1);
+    expect(await loadUploadQueue()).toHaveLength(0);
+  });
+
+  it('keeps an item enqueued while a flush is running', async () => {
+    let release: () => void = () => {};
+    vi.spyOn(uploadModule, 'prepareScanImage').mockImplementation(async () => {
+      await new Promise<void>((resolve) => { release = resolve; });
+      return { uri: 'u', width: 1, height: 1, base64: 'x', bytes: new Uint8Array([1]) };
+    });
+    vi.spyOn(uploadModule, 'uploadScanImage').mockResolvedValue('path.jpg');
+    await enqueueScanUpload({ scanId: 's1', userId: 'user-abc', imageUri: 'file:///a.jpg', imageWidth: 10, imageHeight: 10 });
+    const flush = flushOfflineUploadQueue();
+    await vi.waitFor(() => expect(release).not.toBe(undefined));
+    await new Promise((r) => setTimeout(r, 0));
+    await enqueueScanUpload({ scanId: 's2', userId: 'user-abc', imageUri: 'file:///b.jpg', imageWidth: 10, imageHeight: 10 });
+    release();
+    await flush;
+    const queue = await loadUploadQueue();
+    expect(queue.map((i) => i.scanId)).toEqual(['s2']);
+  });
+
+  it('prunes skipped records to the 20 most recent', async () => {
+    const items = Array.from({ length: 25 }, (_, n) => ({
+      id: 'q' + n, scanId: 'old' + n, userId: 'user-abc', imageUri: 'f', imageWidth: 1, imageHeight: 1,
+      status: 'skipped', attempts: 5, createdAt: new Date(2026, 0, 1, 0, n).toISOString(),
+    }));
+    await AsyncStorage.setItem('snappick:scan-upload-queue', JSON.stringify(items));
+    vi.spyOn(uploadModule, 'prepareScanImage').mockRejectedValue(new Error('offline'));
+    await enqueueScanUpload({ scanId: 'new', userId: 'user-abc', imageUri: 'f', imageWidth: 1, imageHeight: 1 });
+    await flushOfflineUploadQueue();
+    const queue = await loadUploadQueue();
+    expect(queue.filter((i) => i.status === 'skipped')).toHaveLength(20);
+    expect(queue.some((i) => i.scanId === 'new')).toBe(true);
   });
 });

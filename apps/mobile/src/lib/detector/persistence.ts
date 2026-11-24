@@ -112,7 +112,7 @@ export async function persistScanSession(
     bypassDailyCap: params.bypassDailyCap,
   });
 
-  // 4. Resolve valid UUID for ruleSetId if provided as a slug (e.g. 'perak_general')
+  // 4. Resolve valid UUID for ruleSetId if provided as a slug (e.g. 'rules_general', the bundled rule set id)
   const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   let resolvedRuleSetId: string | null = null;
   if (params.ruleSetId && UUID_REGEX.test(params.ruleSetId)) {

@@ -16,8 +16,8 @@ import {
   BUNDLED_FALLBACK_VERSION,
 } from './manager';
 
-// Keep the baseline binary in assets/models, outside Expo Router's route tree.
-// Metro needs a static require for an immutable bundled binary asset.
+// The bundled baseline model (v0) stays in assets/models, outside Expo Router's route tree. Metro needs a static
+// require() with a literal path for a bundled binary, so this path cannot come from the manifest's `file` field.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const MODEL_ASSET = require('../../../assets/models/waste_detector_v0.tflite');
 
@@ -72,10 +72,14 @@ export async function loadActiveDetector(): Promise<{ model: TensorflowModel; ma
           throw new Error(`No downloaded model file for active version ${activeVersion}`);
         }
 
+        // A downloaded model reuses the bundled manifest (labels, tensor layout, NMS). Only its thresholds can differ, and
+        // a registry row with no thresholds ({}) keeps the bundled ones. The tensor check below still applies.
+        const registered = config.manifest?.thresholds as Partial<typeof manifestJson.thresholds> | undefined;
         const manifest = parseManifest({
           ...manifestJson,
           version: activeVersion,
-          thresholds: (config.manifest?.thresholds as typeof manifestJson.thresholds) || manifestJson.thresholds,
+          file: config.localUri.split('/').pop() || manifestJson.file,
+          thresholds: registered?.default ? { ...manifestJson.thresholds, ...registered } : manifestJson.thresholds,
         });
 
         const model = await loadTensorflowModel({ url: config.localUri }, []);

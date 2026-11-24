@@ -107,9 +107,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!session) return;
     const timer = setTimeout(() => {
-      void registerForPushNotifications().then((token) => {
-        if (token) console.log('FCM push token registered successfully');
-      }).catch((err) => console.warn('Push registration failed:', err));
+      void registerForPushNotifications().catch((err) => console.warn('Push registration failed:', err));
     }, 1500);
     return () => clearTimeout(timer);
   }, [session]);

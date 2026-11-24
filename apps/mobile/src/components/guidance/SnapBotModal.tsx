@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   KeyboardAvoidingView,
-  Platform,
   ActivityIndicator,
 } from 'react-native';
 import { Send, X, Sparkles } from 'lucide-react-native';
@@ -95,7 +94,7 @@ function SnapBotModalContent({
   return (
     <View className="flex-1 bg-black/50 justify-end">
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="height"
         className="bg-background rounded-t-3xl max-h-[88%] min-h-[60%] flex-col overflow-hidden border-t border-border shadow-2xl"
       >
         {/* Header */}

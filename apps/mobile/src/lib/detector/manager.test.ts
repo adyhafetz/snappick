@@ -194,11 +194,11 @@ describe('detector/manager', () => {
 
   it('retrieves active model config from AsyncStorage', async () => {
     vi.mocked(AsyncStorage.getItem).mockResolvedValueOnce(
-      JSON.stringify({ version: 'v1', url: 'https://test.url' })
+      JSON.stringify({ version: 'v1', localUri: 'file:///models/v1.tflite' })
     );
     const config = await getActiveModelConfig();
     expect(config?.version).toBe('v1');
-    expect(config?.url).toBe('https://test.url');
+    expect(config?.localUri).toBe('file:///models/v1.tflite');
   });
 });
 

@@ -25,8 +25,6 @@ export interface ActiveModelConfig {
   version: string;
   /** The downloaded, checksum-verified model file on this phone. */
   localUri?: string;
-  /** Older configs stored a download link (expired after 7 days); they are no longer used to load a model. */
-  url?: string;
   sha256?: string;
   manifest?: Record<string, unknown>;
 }
@@ -52,7 +50,7 @@ export async function getActiveModelVersion(): Promise<string> {
 }
 
 /**
- * Retrieves the active model configuration (remote URL, manifest) if an OTA model is active.
+ * Retrieves the active model configuration (downloaded file, thresholds) if an OTA model is active.
  */
 export async function getActiveModelConfig(): Promise<ActiveModelConfig | null> {
   try {

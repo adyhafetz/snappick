@@ -1,6 +1,5 @@
 import type { ModelManifest, TensorInfo } from './types';
-
-export const DETECTOR_LABELS = ['plastic', 'glass', 'metal', 'paper', 'food_waste', 'general_waste'];
+import { DETECTOR_LABELS } from './rules';
 
 export function parseManifest(value: unknown): ModelManifest {
   if (!value || typeof value !== 'object') throw new Error('Model manifest is not a JSON object.');
@@ -39,6 +38,7 @@ export function validateManifestAgainstTensors(manifest: ModelManifest, input: T
   if (input.dataType !== manifest.input.dtype) throw new Error(`Model input dtype mismatch: manifest expects ${manifest.input.dtype}, loaded tensor is ${input.dataType}.`);
   if (shape(input.shape) !== shape(expectedInput)) throw new Error(`Model input shape mismatch: manifest expects ${shape(expectedInput)} for ${manifest.input.layout}, loaded tensor is ${shape(input.shape)}.`);
   if (shape(output.shape) !== shape(manifest.output.shape)) throw new Error(`Model output shape mismatch: manifest expects ${shape(manifest.output.shape)}, loaded tensor is ${shape(output.shape)}.`);
-  if (output.dataType !== manifest.input.dtype) throw new Error(`Model output dtype mismatch: manifest expects float32 output, loaded tensor is ${output.dataType}.`);
+  // The manifest has no separate output dtype: decodeYoloOutput always reads a Float32Array, so the output must be float32.
+  if (output.dataType !== 'float32') throw new Error(`Model output dtype mismatch: the detector expects float32 output, loaded tensor is ${output.dataType}.`);
 }
 

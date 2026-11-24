@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { CameraView, useCameraPermissions, type CameraCapturedPicture } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
+import { manipulateAsync } from 'expo-image-manipulator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
@@ -50,6 +51,7 @@ import { scanPhoto, type ScanResult } from '@/lib/detector/scanner';
 import {
   BUNDLED_RULE_SET,
   parseRuleSet,
+  type DetectorLabel,
   type RuleSet,
 } from '@/lib/detector/rules';
 import { displayLabel, materialPresentation, pickupDecision } from '@/lib/detector/presentation';
@@ -97,23 +99,18 @@ const BUNDLED_ACTIVE_RULE_SET = BUNDLED_RULE_SET as RuleSet;
 
 const LABELS = modelManifest.labels;
 
+// Typed on DetectorLabel, so adding a label to the detector fails type checking until it has an icon.
+const MATERIAL_ICONS: Record<DetectorLabel, typeof Milk> = {
+  plastic: Milk,
+  paper: FileText,
+  glass: Wine,
+  metal: Cylinder,
+  general_waste: Trash2,
+  food_waste: Leaf,
+};
+
 function getMaterialIcon(label: string) {
-  switch (label.toLowerCase()) {
-    case 'plastic':
-      return Milk;
-    case 'paper':
-      return FileText;
-    case 'glass':
-      return Wine;
-    case 'metal':
-      return Cylinder;
-    case 'general_waste':
-      return Trash2;
-    case 'food_waste':
-      return Leaf;
-    default:
-      return Sparkles;
-  }
+  return MATERIAL_ICONS[label.toLowerCase() as DetectorLabel] ?? Sparkles;
 }
 
 
@@ -246,20 +243,32 @@ export default function ScanScreen() {
 
   const pick = async () => {
     if (busy) return;
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: false,
-      quality: 0.85,
-    });
-    if (res.canceled || !res.assets[0]) return;
-    const asset = res.assets[0];
-    const nextPhoto: Photo = {
-      uri: asset.uri,
-      width: asset.width ?? 640,
-      height: asset.height ?? 640,
-    };
-    setPhoto(nextPhoto);
-    await processPhoto(nextPhoto);
+    try {
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: false,
+        quality: 0.85,
+      });
+      if (res.canceled || !res.assets[0]) return;
+      const asset = res.assets[0];
+      let { width, height } = asset;
+      if (!width || !height) {
+        // Some pickers do not report the size. Read it from the file instead of guessing: the scanner needs the real size.
+        const info = await manipulateAsync(asset.uri, [], {});
+        width = info.width;
+        height = info.height;
+      }
+      if (!width || !height) throw new Error('The size of that photo could not be read.');
+      const nextPhoto: Photo = { uri: asset.uri, width, height };
+      setPhoto(nextPhoto);
+      await processPhoto(nextPhoto);
+    } catch (pickError) {
+      setError(
+        pickError instanceof Error
+          ? `Could not use that photo: ${pickError.message}`
+          : 'Could not open that photo. Please try another one.'
+      );
+    }
   };
 
   const persistCurrentScan = useCallback(
@@ -272,7 +281,6 @@ export default function ScanScreen() {
       const activeUser = session?.user;
       if (!activeScanId || !activeUser || !targetPhoto || !targetResult) return;
       if (persistedRef.current) return;
-      persistedRef.current = true;
 
       const detections: DetectionRecord[] = currentItems.map((item) => {
         if (item.detection) {
@@ -337,10 +345,15 @@ export default function ScanScreen() {
         }
       });
 
+      // Read before claiming the scan, and never let a failure here lose it.
+      const modelVersion = (await getActiveModelVersion().catch(() => '')) || modelManifest.version;
+      if (persistedRef.current) return;
+      persistedRef.current = true;
+
       const sessionParams: PersistScanParams = {
           scanId: activeScanId,
           userId: activeUser.id,
-          modelVersion: (await getActiveModelVersion()) || modelManifest.version,
+          modelVersion,
           ruleSetId: activeRuleSet.id,
           ruleSetVersion: activeRuleSet.version,
           imageStorageConsent: profile?.image_storage_consent ?? false,
@@ -1052,8 +1065,9 @@ export default function ScanScreen() {
           }}
           className="flex-1"
         >
-          {uniqueGuideClasses.map((itemClass) => {
+          {uniqueGuideClasses.map((itemClass, pageIndex) => {
             const guide = getRecyclingGuide(itemClass);
+            const isVisiblePage = pageIndex === currentGuideIndex;
             const isRecyclable = guide.isRecyclable;
             const headerTitle = isRecyclable
               ? `How to prepare ${guide.shortName}`
@@ -1064,7 +1078,7 @@ export default function ScanScreen() {
                 key={itemClass}
                 style={{ width: windowWidth }}
                 nestedScrollEnabled
-                contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 160 }}
+                contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 8 }}
                 showsVerticalScrollIndicator={false}
               >
                 {/* Uniform Header */}
@@ -1075,20 +1089,24 @@ export default function ScanScreen() {
                       className="px-2.5 py-0.5 rounded-full"
                     >
                       <Text className="text-[10px] font-bold capitalize">
-                        {isRecyclable ? 'Recyclable' : 'Non-Recyclable'}
+                        {guide.category}
                       </Text>
                     </Badge>
                   </View>
                   <Text className="text-2xl font-black tracking-tight text-foreground">
                     {headerTitle}
                   </Text>
+                  <Text className="text-xs text-muted-foreground mt-0.5">{guide.includes}</Text>
                 </View>
 
                 {/* Seamless Combined Card: Video/Animation + Preparation Steps + Warning Note */}
                 <Card className="rounded-3xl bg-card border border-border/80 overflow-hidden shadow-xs mb-6">
                   {/* Embedded Animation Top Section (Seamless white background with no divider border) */}
-                  <View className="pt-6 pb-2 px-4 bg-card items-center justify-center">
-                    <RecyclingAnimation recyclingClass={guide.className} size={150} />
+                  <View className="pt-3 bg-card items-center justify-center">
+                    <RecyclingAnimation
+                      recyclingClass={guide.className}
+                      playing={isVisiblePage && step === 'guidance'}
+                    />
                   </View>
 
                   {/* Vertical Progress Steps */}
@@ -1100,7 +1118,7 @@ export default function ScanScreen() {
                         <View key={stepItem.stepNumber} className="flex-row items-start">
                           {/* Indicator Column (Numbered Circle + Connecting Line) */}
                           <View className="items-center mr-3.5" style={{ width: 28 }}>
-                            <View className="h-7 w-7 rounded-full bg-primary items-center justify-center">
+                            <View className={`h-7 w-7 rounded-full items-center justify-center bg-primary`}>
                               <Text
                                 style={{ includeFontPadding: false, textAlignVertical: 'center' }}
                                 className="text-xs font-black text-white"
@@ -1115,7 +1133,7 @@ export default function ScanScreen() {
 
                           {/* Step Content */}
                           <View className={`flex-1 ${isLastStep ? 'pb-0' : 'pb-5'}`}>
-                            <Text className="text-sm font-bold text-foreground mb-0.5">
+                            <Text className={`text-sm font-bold mb-0.5 text-foreground`}>
                               {stepItem.title}
                             </Text>
                             <Text className="text-xs text-muted-foreground leading-relaxed">
@@ -1147,10 +1165,11 @@ export default function ScanScreen() {
           })}
         </ScrollView>
 
-        {/* Bottom Floating Navigation Action (Clean borderless backdrop) */}
+        {/* Bottom actions: laid out below the pages (not floating over them), so they never cover the guide however
+            many buttons there are. */}
         <View
           style={{ paddingBottom: Math.max(insets.bottom, 16) }}
-          className="absolute bottom-0 left-0 right-0 p-5 bg-background shadow-lg"
+          className="px-5 pt-3 bg-background border-t border-border/40"
         >
           {(() => {
             const isLastGuide = currentGuideIndex >= uniqueGuideClasses.length - 1;
@@ -1310,10 +1329,10 @@ export default function ScanScreen() {
                         </Text>
                       </View>
                       <Badge
-                        variant={isRecyclable ? 'success' : isNotRecyclable ? 'destructive' : 'secondary'}
+                        variant={isRecyclable ? 'success' : isNotRecyclable ? 'destructive' : 'unsure'}
                         className="px-2.5 py-0.5 rounded-full"
                       >
-                        <Text className="text-[11px] font-bold capitalize">
+                        <Text className="text-[11px] font-bold">
                           {isRecyclable ? 'Recyclable' : isNotRecyclable ? 'Non-recyclable' : 'Unsure'}
                         </Text>
                       </Badge>

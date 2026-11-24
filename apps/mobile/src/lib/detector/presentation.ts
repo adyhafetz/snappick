@@ -28,18 +28,8 @@ export function pickupDecision(label: string, condition: Condition, uncertain: b
 }
 
 /** The name people see for a detector label: "food_waste" reads "Food waste". Unknown labels are tidied the same way. */
-const DISPLAY_LABELS: Record<string, string> = {
-  plastic: 'Plastic',
-  glass: 'Glass',
-  metal: 'Metal',
-  paper: 'Paper',
-  food_waste: 'Food waste',
-  general_waste: 'General waste',
-};
-
 export function displayLabel(label: string): string {
   const key = label.toLowerCase().trim();
-  if (DISPLAY_LABELS[key]) return DISPLAY_LABELS[key];
   const words = key.replace(/_/g, ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
