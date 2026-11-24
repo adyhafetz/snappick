@@ -36,6 +36,11 @@ Strict Operating Rules:
    - Never request, collect, or store personal coordinates, addresses, phone numbers, or real identities.
    - If an item's safety or composition is uncertain, advise checking with local municipal councils.`;
 
+// Per-user budget for language-model calls (cache hits are free). Change these numbers to tune it.
+const LLM_LIMIT_PER_WINDOW = 30;
+const LLM_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const MAX_ITEM_CONTEXT_CHARS = 100;
+
 Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -69,28 +74,35 @@ Deno.serve(async (request: Request) => {
       return json({ error: 'Invalid message payload.' }, 400);
     }
 
+    // Only the client's own 'user' turns are used. Client-supplied 'assistant' turns are ignored: the client
+    // could forge them to steer the model and poison the shared cache.
     const rawMessages = payload.messages.slice(-6); // Last 6 turns for conversation flow
     const userMessages: ChatMessage[] = [];
+    let lastRawRole: string | null = null;
 
     for (const msg of rawMessages) {
-      if (typeof msg.content === 'string' && (msg.role === 'user' || msg.role === 'assistant')) {
+      if (!msg || typeof msg.content !== 'string') continue;
+      lastRawRole = msg.role;
+      if (msg.role === 'user') {
         const trimmed = msg.content.trim().slice(0, 1000);
         if (trimmed.length > 0) {
-          userMessages.push({ role: msg.role, content: trimmed });
+          userMessages.push({ role: 'user', content: trimmed });
         }
       }
     }
 
-    if (userMessages.length === 0 || userMessages[userMessages.length - 1].role !== 'user') {
+    if (userMessages.length === 0 || lastRawRole !== 'user') {
       return json({ error: 'The last message must be from the user.' }, 400);
     }
 
     const lastUserQuery = userMessages[userMessages.length - 1].content;
-    const itemContext = typeof payload.itemContext === 'string' ? payload.itemContext.trim() : '';
+    const itemContext = sanitizeItemContext(payload.itemContext);
 
-    // Step 1: Compute deterministic cache key to save tokens
+    // Step 1: Compute deterministic cache key to save tokens. Only single-turn requests are cached: the key covers
+    // the last message and item context only, so a request with earlier turns must never read or write a shared entry.
+    const cacheable = userMessages.length === 1;
     const normalized = normalizeQuery(lastUserQuery);
-    const cacheKey = await computeCacheKey(normalized, itemContext);
+    const cacheKey = cacheable ? await computeCacheKey(normalized, itemContext) : null;
 
     // Step 2: Check instruction_cache for an existing response
     let adminClient: ReturnType<typeof createClient> | null = null;
@@ -98,6 +110,8 @@ Deno.serve(async (request: Request) => {
       adminClient = createClient(supabaseUrl, serviceKey, {
         auth: { persistSession: false, autoRefreshToken: false },
       });
+    }
+    if (adminClient && cacheKey) {
       const now = new Date().toISOString();
       const { data: cached } = await adminClient
         .from('instruction_cache')
@@ -119,6 +133,29 @@ Deno.serve(async (request: Request) => {
       const fallbackReply = generateSafeRecyclingFallback(lastUserQuery, itemContext);
       return json({ reply: fallbackReply, source: 'fallback' });
     }
+
+    // Per-user budget. Without the service client the budget cannot be checked, so no model call is made.
+    if (!adminClient) {
+      return json({ reply: generateSafeRecyclingFallback(lastUserQuery, itemContext), source: 'fallback' });
+    }
+    const since = new Date(Date.now() - LLM_LIMIT_WINDOW_MS).toISOString();
+    const { count: recentCalls, error: countError } = await adminClient
+      .from('llm_usage')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', authData.user.id)
+      .gte('created_at', since);
+    if (countError) {
+      return json({ reply: generateSafeRecyclingFallback(lastUserQuery, itemContext), source: 'fallback' });
+    }
+    if ((recentCalls ?? 0) >= LLM_LIMIT_PER_WINDOW) {
+      return json({ error: 'You are asking SnapBot too often. Please try again later.' }, 429);
+    }
+    // Reserve a slot before calling the model; the row is completed with token counts afterwards.
+    const { data: reservation } = await adminClient
+      .from('llm_usage')
+      .insert({ user_id: authData.user.id, cache_key: cacheKey, model })
+      .select('id')
+      .maybeSingle();
 
     const contextAddition = itemContext
       ? `\nItem Context: The user is specifically asking about: "${itemContext}".`
@@ -160,8 +197,8 @@ Deno.serve(async (request: Request) => {
       return json({ reply: fallbackReply, source: 'fallback' });
     }
 
-    // Step 4: Write to cache with 14-day expiry to save future tokens
-    if (adminClient) {
+    // Step 4: Write to cache with 14-day expiry to save future tokens (single-turn requests only)
+    if (cacheKey) {
       const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
       await adminClient.from('instruction_cache').upsert({
         cache_key: cacheKey,
@@ -169,19 +206,16 @@ Deno.serve(async (request: Request) => {
         source: 'llm',
         expires_at: expiresAt,
       });
+    }
 
-      // Record token usage for auditing
-      const usage = result.usage;
-      if (usage) {
-        await adminClient.from('llm_usage').insert({
-          user_id: authData.user.id,
-          cache_key: cacheKey,
-          model,
-          prompt_tokens: usage.prompt_tokens ?? null,
-          completion_tokens: usage.completion_tokens ?? null,
-          latency_ms: latencyMs,
-        });
-      }
+    // Complete the reserved usage row with token counts for auditing
+    const usage = result.usage;
+    if (usage && reservation?.id) {
+      await adminClient.from('llm_usage').update({
+        prompt_tokens: usage.prompt_tokens ?? null,
+        completion_tokens: usage.completion_tokens ?? null,
+        latency_ms: latencyMs,
+      }).eq('id', reservation.id);
     }
 
     return json({ reply: assistantReply, source: 'openai' });
@@ -192,6 +226,17 @@ Deno.serve(async (request: Request) => {
     });
   }
 });
+
+// Item context goes into the system prompt and the cache key: keep it short and free of control characters,
+// line breaks and quotes so it cannot add instructions or break out of the quoted sentence.
+function sanitizeItemContext(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029"]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_ITEM_CONTEXT_CHARS);
+}
 
 function normalizeQuery(text: string): string {
   return text.toLowerCase().trim().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ');

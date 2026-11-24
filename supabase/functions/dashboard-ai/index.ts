@@ -10,7 +10,7 @@ Deno.serve(async (request: Request) => {
 
   const expected = Deno.env.get('DASHBOARD_AI_SECRET');
   const given = request.headers.get('x-dashboard-secret') ?? '';
-  if (!expected || given.length !== expected.length || !timingSafeEqual(given, expected)) {
+  if (!expected || !(await timingSafeEqual(given, expected))) {
     return json({ error: 'Not allowed.' }, 401);
   }
 
@@ -51,9 +51,14 @@ Deno.serve(async (request: Request) => {
   }
 });
 
-function timingSafeEqual(a: string, b: string): boolean {
+// Constant-time comparison: both values are hashed first so the length is not leaked either.
+async function timingSafeEqual(a: string, b: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(a)), crypto.subtle.digest('SHA-256', enc.encode(b))]);
+  const x = new Uint8Array(ha);
+  const y = new Uint8Array(hb);
   let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
   return diff === 0;
 }
 

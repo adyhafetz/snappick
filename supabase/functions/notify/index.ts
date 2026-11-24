@@ -2,6 +2,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
 
 const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 
+// Values of the pickup_request_status enum (migration 20261007000100).
+const ALLOWED_STATUSES = new Set(['pending', 'accepted', 'in_progress', 'awaiting_confirmation', 'completed', 'not_collected', 'cancelled', 'expired', 'disputed']);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers });
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
@@ -12,11 +16,11 @@ Deno.serve(async (request) => {
     const clientEmail = Deno.env.get('FCM_CLIENT_EMAIL');
     const privateKey = Deno.env.get('FCM_PRIVATE_KEY')?.replace(/\\n/g, '\n');
     const notifySecret = Deno.env.get('NOTIFY_SECRET');
-    if (!url || !serviceKey || !notifySecret || request.headers.get('x-notify-secret') !== notifySecret) {
+    if (!url || !serviceKey || !notifySecret || !(await timingSafeEqual(request.headers.get('x-notify-secret') ?? '', notifySecret))) {
       return json({ error: 'Notification service is unavailable.' }, 503);
     }
     const body = await request.json().catch(() => null) as Record<string, unknown> | null;
-    if (!body || typeof body.request_id !== 'string' || typeof body.status !== 'string') return json({ error: 'Invalid notification event.' }, 400);
+    if (!body || typeof body.request_id !== 'string' || !UUID_RE.test(body.request_id) || typeof body.status !== 'string' || !ALLOWED_STATUSES.has(body.status)) return json({ error: 'Invalid notification event.' }, 400);
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: requestRow } = await admin.from('pickup_requests_public').select('requester_id,collector_id').eq('id', body.request_id).maybeSingle();
     if (!requestRow) return json({ sent: 0 });
@@ -63,3 +67,13 @@ async function mintAccessToken(email: string, key: string) {
 function encodeBase64Url(value: string) { return encodeBase64UrlBytes(new TextEncoder().encode(value)); }
 function encodeBase64UrlBytes(value: Uint8Array) { let binary = ''; for (const byte of value) binary += String.fromCharCode(byte); return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', ''); }
 function json(body: unknown, status = 200) { return new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } }); }
+
+// Constant-time comparison: both values are hashed first so the length is not leaked either.
+async function timingSafeEqual(a: string, b: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(a)), crypto.subtle.digest('SHA-256', enc.encode(b))]);
+  const x = new Uint8Array(ha); const y = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
