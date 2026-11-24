@@ -47,61 +47,24 @@ export function formatDuration(durationMins: number): string {
 }
 
 /**
- * Fetches driving route from OSRM, with automatic straight-line fallback.
+ * Straight-line estimate between two points, computed on the device. It is deliberately NOT a driving route:
+ * a routing service would have to receive the collector's position and the exact pickup coordinates (AGENTS.md rule 6:
+ * exact coordinates stay in pickup_request_private_details and never go to a third party). Real turn-by-turn directions
+ * come from the collector's own maps app (the Navigate button), which they choose to open.
  */
-export async function fetchDrivingRoute(
-  startLat: number,
-  startLng: number,
-  destLat: number,
-  destLng: number,
-  signal?: AbortSignal
-): Promise<RouteInfo> {
+export function estimateRoute(startLat: number, startLng: number, destLat: number, destLng: number): RouteInfo {
   const straightDist = calculateHaversineDistance(startLat, startLng, destLat, destLng);
-  // Default estimate assuming ~35 km/h driving speed in urban Perak
-  const fallbackMins = Math.max(1, (straightDist / 35) * 60);
-
-  const fallback: RouteInfo = {
+  // Rough estimate assuming ~35 km/h driving speed in urban Perak
+  const mins = Math.max(1, (straightDist / 35) * 60);
+  return {
     coordinates: [
       [startLng, startLat],
       [destLng, destLat],
     ],
     distanceKm: Math.round(straightDist * 10) / 10,
-    durationMins: Math.round(fallbackMins),
+    durationMins: Math.round(mins),
     distanceFormatted: formatDistance(straightDist),
-    durationFormatted: formatDuration(fallbackMins),
+    durationFormatted: formatDuration(mins),
     isDrivingRoute: false,
   };
-
-  try {
-    const url = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${destLng},${destLat}?overview=full&geometries=geojson`;
-    const res = await fetch(url, { signal });
-    if (!res.ok) return fallback;
-    const json = (await res.json()) as {
-      code?: string;
-      routes?: {
-        distance: number;
-        duration: number;
-        geometry: { coordinates: [number, number][] };
-      }[];
-    };
-    if (json.code !== 'Ok' || !json.routes?.[0]?.geometry?.coordinates) {
-      return fallback;
-    }
-
-    const route = json.routes[0];
-    const distKm = route.distance / 1000;
-    const durMins = route.duration / 60;
-
-    return {
-      coordinates: route.geometry.coordinates,
-      distanceKm: Math.round(distKm * 10) / 10,
-      durationMins: Math.round(durMins),
-      distanceFormatted: formatDistance(distKm),
-      durationFormatted: formatDuration(durMins),
-      isDrivingRoute: true,
-    };
-  } catch {
-    return fallback;
-  }
 }
-

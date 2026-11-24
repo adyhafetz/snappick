@@ -8,7 +8,7 @@ import { LocateFixed, MapPin, MapPinned, Navigation } from 'lucide-react-native'
 import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { fetchDrivingRoute, type RouteInfo } from '@/lib/pickup/routing';
+import { estimateRoute, type RouteInfo } from '@/lib/pickup/routing';
 
 const MAP_STYLE = process.env.EXPO_PUBLIC_MAP_STYLE_URL?.trim() || 'https://tiles.openfreemap.org/styles/liberty';
 
@@ -53,7 +53,8 @@ export function RoutePreviewMap({ destination, onNavigateNative }: RoutePreviewM
 
       if (startCoords && !cancelled) {
         const [startLng, startLat] = startCoords;
-        const route = await fetchDrivingRoute(startLat, startLng, destination.latitude, destination.longitude);
+        // Straight-line estimate on the device. No exact coordinates leave the phone (AGENTS.md rule 6).
+        const route = estimateRoute(startLat, startLng, destination.latitude, destination.longitude);
         if (!cancelled) {
           setRouteInfo(route);
         }
@@ -120,11 +121,11 @@ export function RoutePreviewMap({ destination, onNavigateNative }: RoutePreviewM
             {loading ? (
               <View className="flex-row items-center gap-1.5 mt-0.5">
                 <ActivityIndicator size="small" color="#19806d" />
-                <Text className="text-xs font-semibold text-muted-foreground">Calculating route...</Text>
+                <Text className="text-xs font-semibold text-muted-foreground">Locating you...</Text>
               </View>
             ) : routeInfo ? (
               <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>
-                {`${routeInfo.distanceFormatted} • ~${routeInfo.durationFormatted}`}
+                {`About ${routeInfo.distanceFormatted} away • ~${routeInfo.durationFormatted} by car`}
               </Text>
             ) : (
               <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>

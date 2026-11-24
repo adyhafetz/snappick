@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   calculateHaversineDistance,
-  fetchDrivingRoute,
+  estimateRoute,
   formatDistance,
   formatDuration,
 } from './routing';
@@ -27,52 +27,21 @@ describe('routing utilities', () => {
     expect(dist).toBeLessThan(7);
   });
 
-  it('falls back to straight line if API fails or throws', async () => {
+  it('estimates a straight line on the device and never calls the network', () => {
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = vi.fn().mockRejectedValue(new Error('Network error'));
+    const spy = vi.fn();
+    globalThis.fetch = spy as unknown as typeof fetch;
 
-    const route = await fetchDrivingRoute(4.5975, 101.0901, 4.5667, 101.05);
+    const route = estimateRoute(4.5975, 101.0901, 4.5667, 101.05);
     expect(route.isDrivingRoute).toBe(false);
     expect(route.coordinates).toEqual([
       [101.0901, 4.5975],
       [101.05, 4.5667],
     ]);
     expect(route.distanceKm).toBeGreaterThan(0);
-
-    globalThis.fetch = originalFetch;
-  });
-
-  it('parses valid OSRM response', async () => {
-    const originalFetch = globalThis.fetch;
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        code: 'Ok',
-        routes: [
-          {
-            distance: 4200, // 4.2 km
-            duration: 480, // 8 mins
-            geometry: {
-              coordinates: [
-                [101.0901, 4.5975],
-                [101.07, 4.58],
-                [101.05, 4.5667],
-              ],
-            },
-          },
-        ],
-      }),
-    } as Response);
-
-    const route = await fetchDrivingRoute(4.5975, 101.0901, 4.5667, 101.05);
-    expect(route.isDrivingRoute).toBe(true);
-    expect(route.distanceKm).toBe(4.2);
-    expect(route.durationMins).toBe(8);
-    expect(route.distanceFormatted).toBe('4.2 km');
-    expect(route.durationFormatted).toBe('8 min');
-    expect(route.coordinates).toHaveLength(3);
+    expect(route.durationMins).toBeGreaterThanOrEqual(1);
+    expect(spy).not.toHaveBeenCalled();
 
     globalThis.fetch = originalFetch;
   });
 });
-
