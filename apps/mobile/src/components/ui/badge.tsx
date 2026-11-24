@@ -11,7 +11,8 @@ const badgeVariants = cva(
       variant: {
         default: 'border-transparent bg-primary',
         secondary: 'border-transparent bg-secondary',
-        destructive: 'border-transparent bg-destructive',
+        // Soft red, matching the non-recyclable pill on the scan review list (and the soft green `success`).
+        destructive: 'border-destructive/20 bg-destructive/10',
         outline: 'border-border bg-transparent',
         success: 'border-primary/20 bg-primary/10',
         warning: 'border-amber-500/40 bg-amber-500/10',
@@ -29,7 +30,7 @@ const badgeTextVariants = cva('text-xs font-semibold', {
     variant: {
       default: 'text-primary-foreground',
       secondary: 'text-secondary-foreground',
-      destructive: 'text-destructive-foreground',
+      destructive: 'text-destructive font-bold',
       outline: 'text-foreground',
       success: 'text-primary font-bold',
       warning: 'text-amber-900 font-bold dark:text-amber-300',

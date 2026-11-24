@@ -1,37 +1,48 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Image } from 'expo-image';
+import { useReducedMotion } from 'react-native-reanimated';
 import type { RecyclingGuideClass } from '@/lib/guidance/recyclingGuides';
+import type { Scene } from '@/lib/guidance/pourScene';
+import { PLASTIC_SCENE } from '@/lib/guidance/plasticTimeline';
+import { GLASS_SCENE } from '@/lib/guidance/glassTimeline';
+import { METAL_SCENE } from '@/lib/guidance/metalTimeline';
+import { PAPER_SCENE } from '@/lib/guidance/paperTimeline';
+import { FOOD_SCENE } from '@/lib/guidance/foodTimeline';
+import { GENERAL_SCENE } from '@/lib/guidance/generalTimeline';
+import { GuideScene, type SpriteMap } from './GuideScene';
+import { FOOD_SPRITES, GENERAL_SPRITES, GLASS_SPRITES, METAL_SPRITES, PAPER_SPRITES, PLASTIC_SPRITES } from './guideSprites';
 
+/**
+ * The guide animation shown after a scan, acting out the guide's 3 preparation steps for its class. Each class is played
+ * in the app from cut-out illustrations and keyframes (GuideScene and lib/guidance/*Timeline.ts), so every loop is
+ * identical. Only the visible guide plays, and it starts from the beginning whenever its page comes into view; with the
+ * phone's reduce-motion setting on it shows a still frame. Unknown classes show the general waste scene.
+ */
 interface RecyclingAnimationProps {
   recyclingClass: RecyclingGuideClass | string;
+  /** Fixed height; without it the animation fills the width at its own 16:9 shape. */
   size?: number;
+  playing?: boolean;
 }
 
-const RECYCLING_ANIMATION_ASSETS: Record<string, number> = {
-  plastic: require('@/assets/animations/plastic.webp'),
-  metal: require('@/assets/animations/metal.webp'),
-  paper: require('@/assets/animations/paper.webp'),
-  glass: require('@/assets/animations/glass.webp'),
-  food_waste: require('@/assets/animations/food_waste.webp'),
-  general_waste: require('@/assets/animations/general_waste.webp'),
+const SCENES: Record<RecyclingGuideClass, { scene: Scene; sprites: SpriteMap }> = {
+  plastic: { scene: PLASTIC_SCENE, sprites: PLASTIC_SPRITES },
+  glass: { scene: GLASS_SCENE, sprites: GLASS_SPRITES },
+  metal: { scene: METAL_SCENE, sprites: METAL_SPRITES },
+  paper: { scene: PAPER_SCENE, sprites: PAPER_SPRITES },
+  food_waste: { scene: FOOD_SCENE, sprites: FOOD_SPRITES },
+  general_waste: { scene: GENERAL_SCENE, sprites: GENERAL_SPRITES },
 };
 
-export function RecyclingAnimation({ recyclingClass, size = 135 }: RecyclingAnimationProps) {
-  const normClass = (recyclingClass || 'general_waste').toLowerCase() as RecyclingGuideClass;
-  const asset = RECYCLING_ANIMATION_ASSETS[normClass] ?? RECYCLING_ANIMATION_ASSETS.general_waste;
+export function RecyclingAnimation({ recyclingClass, size, playing = true }: RecyclingAnimationProps) {
+  const cls = (recyclingClass || 'general_waste').toLowerCase() as RecyclingGuideClass;
+  const entry = SCENES[cls] ?? SCENES.general_waste;
+  const reduceMotion = useReducedMotion();
+  const animate = playing && !reduceMotion;
 
   return (
-    <View
-      style={{ width: '100%', height: size }}
-      className="items-center justify-center overflow-hidden"
-    >
-      <Image
-        source={asset}
-        contentFit="contain"
-        autoplay
-        style={{ width: '100%', height: '100%' }}
-      />
+    <View style={size ? { width: '100%', height: size } : { width: '100%' }} accessible accessibilityRole="image">
+      <GuideScene scene={entry.scene} sprites={entry.sprites} playing={animate} />
     </View>
   );
 }
