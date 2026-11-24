@@ -1,0 +1,241 @@
+{
+  "format": 2,
+  "experiment": "yolov8s-100ep-1",
+  "architecture": "yolov8s",
+  "imgsz": 384,
+  "recipe": "standard",
+  "augment": {
+    "fliplr": 0.5,
+    "flipud": 0,
+    "hsv_h": 0.015,
+    "hsv_s": 0.7,
+    "hsv_v": 0.4,
+    "degrees": 0,
+    "shear": 0,
+    "perspective": 0,
+    "scale": 0.5,
+    "translate": 0.1,
+    "mosaic": 1,
+    "close_mosaic": 10,
+    "mixup": 0
+  },
+  "repeat": {},
+  "batch": 16,
+  "epochs_max": 100,
+  "patience": 20,
+  "epochs_run": 100,
+  "stopped_early": false,
+  "training_hours": 1.03,
+  "trained_at": "2026-11-24T01:00:50+00:00",
+  "ultralytics": "8.4.212",
+  "datasets": [
+    {
+      "id": "garbage-classification-subset",
+      "name": "Garbage Classification (Single)"
+    },
+    {
+      "id": "malaysian-trash",
+      "name": "Malaysian Trash (Mixed)"
+    },
+    {
+      "id": "real-world-waste",
+      "name": "Real-World Waste (Single)"
+    },
+    {
+      "id": "household-waste",
+      "name": "Household Waste (Mixed)"
+    },
+    {
+      "id": "mrs-waste",
+      "name": "MRS Waste (Single)"
+    },
+    {
+      "id": "bower-waste",
+      "name": "Bower Waste (Single)"
+    }
+  ],
+  "map50": 0.7547762912242596,
+  "map50_95": 0.5788223419008508,
+  "map50_by_dataset": {
+    "garbage-classification-subset": 0.6822025160060073,
+    "malaysian-trash": 0.7586542462496032,
+    "real-world-waste": 0.6502902596907475,
+    "household-waste": 0.5318256753047654,
+    "mrs-waste": 0.687829744629361,
+    "bower-waste": 0.669457668039823
+  },
+  "per_class_map50": {
+    "plastic": 0.6052566708443797,
+    "glass": 0.8632143314527914,
+    "metal": 0.873756983243158,
+    "paper": 0.8610582933035907,
+    "food_waste": 0.6954591144556367,
+    "general_waste": 0.6299123540460018
+  },
+  "per_class_map50_by_dataset": {
+    "garbage-classification-subset": {
+      "plastic": 0.040065240430191246,
+      "glass": 0.9005228309090261,
+      "metal": 0.9243098047910366,
+      "paper": 0.8111541610776856,
+      "food_waste": 0.6796895392749207,
+      "general_waste": 0.7374735195531837
+    },
+    "malaysian-trash": {
+      "plastic": 0.8308520575590577,
+      "glass": 0.963,
+      "metal": 0.9313636363636364,
+      "paper": 0.771688294662392,
+      "food_waste": 0.5033036908926538,
+      "general_waste": 0.5517177980198793
+    },
+    "real-world-waste": {
+      "plastic": 0.4906746502679182,
+      "glass": 0.9409106388478876,
+      "metal": 0.8195065771035623,
+      "paper": 0.8541445595409415,
+      "food_waste": 0.7097678438534086,
+      "general_waste": 0.08673728853076682
+    },
+    "household-waste": {
+      "plastic": 0.5999683517771182,
+      "glass": 0.34299783549783547,
+      "food_waste": 0.6525108386393426
+    },
+    "mrs-waste": {
+      "plastic": 0.18476584022038567,
+      "glass": 0.7461406443363761,
+      "paper": 0.9251764571149028,
+      "food_waste": 0.9399611521751214,
+      "general_waste": 0.6431046293000194
+    },
+    "bower-waste": {
+      "plastic": 0.4398611902831213,
+      "glass": 0.9628921568627452,
+      "metal": 0.7870271710725206,
+      "paper": 0.9260970755365366,
+      "general_waste": 0.23141074644419127
+    }
+  },
+  "test_photos": {
+    "all": 1366,
+    "garbage-classification-subset": 407,
+    "malaysian-trash": 240,
+    "real-world-waste": 260,
+    "household-waste": 44,
+    "mrs-waste": 239,
+    "bower-waste": 176
+  },
+  "test_set_fingerprint": "837a3fcfe3915828",
+  "seed": 42,
+  "train_photos": {
+    "garbage-classification-subset": 1621,
+    "malaysian-trash": 964,
+    "real-world-waste": 1020,
+    "household-waste": 175,
+    "mrs-waste": 932,
+    "bower-waste": 672
+  },
+  "train_boxes": {
+    "plastic": 1958,
+    "glass": 1351,
+    "metal": 1518,
+    "paper": 1695,
+    "food_waste": 1598,
+    "general_waste": 1650
+  },
+  "test_boxes": {
+    "plastic": 594,
+    "glass": 307,
+    "metal": 396,
+    "paper": 397,
+    "food_waste": 433,
+    "general_waste": 362
+  },
+  "decisions": {
+    "garbage-classification-subset": {
+      "photos": 421,
+      "boxes": 436,
+      "added": 8
+    },
+    "malaysian-trash": {
+      "photos": 189,
+      "boxes": 1139,
+      "added": 0
+    },
+    "real-world-waste": {
+      "photos": 319,
+      "boxes": 21,
+      "added": 10
+    },
+    "household-waste": {
+      "photos": 2,
+      "boxes": 2,
+      "added": 2
+    },
+    "mrs-waste": {
+      "photos": 289,
+      "boxes": 9,
+      "added": 3
+    },
+    "bower-waste": {
+      "photos": 549,
+      "boxes": 16,
+      "added": 4
+    }
+  },
+  "outcomes": {
+    "garbage-classification-subset": {
+      "used": 2028,
+      "skipped by you": 302
+    },
+    "malaysian-trash": {
+      "used": 1142,
+      "skipped by you": 29,
+      "contains s-cigarette-butt": 111,
+      "contains s-textile": 32,
+      "contains s-e-waste": 9,
+      "no usable item": 18,
+      "used (turned to match its labels)": 62,
+      "contains s-other": 121,
+      "contains s-hazardous": 8
+    },
+    "real-world-waste": {
+      "skipped by you": 319,
+      "used": 1280
+    },
+    "household-waste": {
+      "used": 219,
+      "skipped by you": 2
+    },
+    "mrs-waste": {
+      "used": 1171,
+      "skipped by you": 289
+    },
+    "bower-waste": {
+      "used": 848,
+      "skipped by you": 549
+    }
+  },
+  "label_check_flags": {
+    "wrong class?": 147,
+    "missing box?": 345,
+    "box not found": 764
+  },
+  "tflite": {
+    "size_bytes": 44680458,
+    "sha256": "15aeef1692a53c3c9350e42ec56ca01441301f6d0c9bfb39528480122a11855f",
+    "input": [
+      1,
+      3,
+      384,
+      384
+    ],
+    "output": [
+      1,
+      10,
+      3024
+    ],
+    "matches_app_contract": true
+  }
+}

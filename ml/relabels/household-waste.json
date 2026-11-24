@@ -1,1 +1,11 @@
-{"format":1,"photos":{},"boxes":{}}
+{
+  "format": 1,
+  "photos": {
+    "images/hw_Image_76_png.jpg": "drop",
+    "images/hw_Image_248_png.jpg": "drop"
+  },
+  "boxes": {
+    "images/hw_Image_88_png.jpg#+1": "glass@0.1426,0.3311,0.2684,0.5259",
+    "images/hw_Image_140_png.jpg#+1": "food_waste@0.2674,0.3102,0.3325,0.3806"
+  }
+}
