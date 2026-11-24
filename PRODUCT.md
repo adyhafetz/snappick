@@ -10,7 +10,7 @@ Android (React Native / Expo SDK 57 new architecture, API 35–37 target).
 
 1. **Residents in Perak, Malaysia:** Photograph household waste, receive instant Community Recycling Guidelines sorting and preparation advice, request community pickups within supported Perak district boundaries, confirm (and rate) or dispute collections, and track real recycling impact stats.
 2. **Community Collectors:** Browse nearby pickup requests on an interactive MapLibre map with privacy-masked 0.01° grid pins and realtime updates, claim jobs (up to 3 active jobs), preview driving routes, launch native navigation (Google Maps / Waze), and complete collections with a proof photo.
-3. **Project Administrator:** Reviews the label edits users make, presses Retrain to train a new detector on Kaggle, compares the new model with the live one and decides whether to use it, and resolves pickup disputes.
+3. **Project Administrator:** Reviews the label edits users make, trains new detectors on Kaggle from the Detector section (Train, or Compare models to train several with identical settings), sends the best finished run to Release, compares the new model with the live one and decides whether to use it, and resolves pickup disputes.
 
 ## Product Purpose
 
@@ -46,4 +46,4 @@ The five main navigation destinations:
 - **Guidance integrity:** Provide clear, practical household sorting and preparation instructions under Community Recycling Guidelines without asserting uncertain detector predictions as fact.
 - **Privacy by default:** Never expose exact user locations, names, phone numbers, or metadata to unauthorized parties or public views.
 - **Robust offline resilience:** Enable offline detection, cached home statistics, and persistent background upload queues that drain automatically upon reconnect.
-- **Transparent model lifecycle:** The bundled baseline model (v0) changes only through a deliberate, documented replacement (the latest on 2026-11-16: run yolo11s-100ep-2), never through an update. A newly trained model goes live only when the admin presses Use, and phones switch only after the user accepts the update prompt. Any load failure falls back to v0.
+- **Transparent model lifecycle:** The bundled baseline model (v0) changes only through a deliberate, documented replacement (the latest on 2026-11-23: run yolo11s-100ep-mixed-scenes-1), never through an update. A newly trained model goes live only when the admin presses Use, and phones switch only after the user accepts the update prompt. Any load failure falls back to v0.

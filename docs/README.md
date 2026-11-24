@@ -4,7 +4,7 @@
 |---|---|
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | How the mobile app, Supabase, admin dashboard and training fit together, and the rules the database enforces |
 | [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) | Setup, running the apps, tests, the database workflow and common problems |
-| [MODEL_LIFECYCLE.md](./MODEL_LIFECYCLE.md) | Gather images → review → retrain → the admin decides → phones update |
+| [MODEL_LIFECYCLE.md](./MODEL_LIFECYCLE.md) | Gather images → review → train and compare → the admin decides → phones update |
 | [KAGGLE_SETUP.md](./KAGGLE_SETUP.md) | One-time Kaggle setup so the admin can train |
 | [BASELINE_GUIDE.md](./BASELINE_GUIDE.md) | Building a new built-in model: download the datasets, review labels in the admin, train on Kaggle, compare runs |
 | [DATASETS.md](./DATASETS.md) | The six labels, the datasets we use, how each was vetted and the first results |
@@ -16,10 +16,4 @@ See also [../PRODUCT.md](../PRODUCT.md) (product purpose and principles) and [..
 
 ## Status
 
-| Part | Status |
-|---|---|
-| Mobile app (`apps/mobile`) | Done |
-| Database, storage, edge functions (`supabase/`) | Done |
-| Admin dashboard (`apps/admin`) | Done |
-| Detector section of the admin and training notebook (`apps/admin`, `ml/baseline/`) | Built; Kaggle group run not yet tested end to end |
-| Public website and community dashboard (`apps/web`) | Built; APK hosting, domain and legal wording still open (see PUBLIC_WEBSITE_AND_DASHBOARD.md) |
+The project status table is kept in one place, [../README.md](../README.md#status).

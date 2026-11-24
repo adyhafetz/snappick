@@ -20,11 +20,11 @@ Environment files (never commit real values):
 | File | Variables |
 |---|---|
 | `apps/mobile/.env` | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, optional `EXPO_PUBLIC_MAP_STYLE_URL` |
-| `apps/admin/.env.local` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `KAGGLE_USERNAME`, `KAGGLE_KEY`, `KAGGLE_KERNEL_SLUG` |
+| `apps/admin/.env.local` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `KAGGLE_USERNAME`, `KAGGLE_KEY`, `KAGGLE_KERNEL_SLUG`, optional `KAGGLE_KERNEL_TITLE` |
 | `apps/web/.env.local` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`; optional server-only `DASHBOARD_AI_SECRET` (AI via the `dashboard-ai` function, see below), or `OPENAI_API_KEY` and `OPENAI_MODEL` for local use only; optional APK values `NEXT_PUBLIC_APK_*` |
-| Supabase function secrets | `DASHBOARD_AI_SECRET` (the same value as in `apps/web/.env.local`; lets the website call `dashboard-ai`), `OPENAI_API_KEY`, `LLM_ENABLED`, `LLM_DAILY_LIMIT` (set with `supabase secrets set`), plus the Firebase and notify secrets used by the `notify` function |
+| Supabase function secrets (`supabase secrets set`) | Listed in `supabase/functions/.env.example`: `OPENAI_API_KEY`, `LLM_ENABLED`, `LLM_DAILY_LIMIT`, `LLM_TEST_FORCE_TIMEOUT` (a test switch named in the example file, keep `false`; no code under `supabase/functions` reads it as of 2026-11-24, so its effect is unverified). Read by the functions but **not listed in that example file**: `DASHBOARD_AI_SECRET` (the same value as in `apps/web/.env.local`; lets the website call `dashboard-ai`), `OPENAI_MODEL` and `OPENAI_LABEL_MODEL` (optional), and for `notify`: `NOTIFY_SECRET`, `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` (Firebase service account). Names read from the function code, not checked against the deployed project. |
 
-Copy `.env.example` in each folder and fill it in. The service-role key and the OpenAI key never go into the mobile app, the admin app or git. The service-role key lives only in the Kaggle notebook's secrets.
+Copy `.env.example` in each folder and fill it in. The service-role key and the OpenAI key never go into the mobile app, the admin app or git. The service-role key is used only inside Supabase edge functions (Supabase provides it to them); it is never given to the mobile app, the admin app or Kaggle. The training notebook needs no Supabase secrets (see [KAGGLE_SETUP.md](./KAGGLE_SETUP.md)).
 
 Google sign-in and Firebase push notifications are configured in Google Cloud and Firebase. The Android package name is `com.snappick.mobile`.
 
@@ -91,11 +91,11 @@ Test data helpers (run from `apps/mobile`):
 
 | Command | Effect |
 |---|---|
-| `npm run db:clean` | Deletes scans, pickups, proofs, ratings and disputes. **Keeps users and profiles.** |
+| `npm run db:clean -- --yes` | Deletes scans, pickups, proofs, ratings and disputes on the linked remote project. **Keeps users and profiles.** Refuses to run without `--yes` (AGENTS.md rule 7: confirm with the user first). |
 | `npm run db:seed` | Runs `scripts/seed/accounts.sql`: states for every mobile screen for the two test accounts. |
 | `npm run db:reset` | Clean, then seed. |
 | `npm run db:demo -- --yes` | **The one to use for a demo.** Resets the remote project to accounts only, then seeds everything below in order (dashboard community, test accounts in every state, the demo account, training scans with real photos and label edits), and prints a summary. `--from N` resumes at step N. |
-| `npx supabase db query --linked -f scripts/clean_all_data.sql` | Resets the remote project to **accounts only**: keeps the four real accounts (`adyhafetz@gmail.com`, `test_a`, `test_b`, `test_admin`), the districts, rule sets and model v0; deletes every sample user and all activity, the AI caches and the dashboard figures. Does not delete files in storage. A single transaction that stops if one of the four accounts is missing. |
+| `npx supabase db query --linked -f scripts/clean_all_data.sql` | Resets the remote project to **accounts only**: keeps the four real accounts (`<your-email>`, `test_a`, `test_b`, `test_admin`), the districts, rule sets and model v0; deletes every sample user and all activity, the AI caches and the dashboard figures. Does not delete files in storage. A single transaction that stops if one of the four accounts is missing. |
 
 These act on the **linked remote project**, so only use them while it holds test data.
 

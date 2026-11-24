@@ -128,7 +128,7 @@ SnapPick uses **Lucide icons** exclusively for crisp geometric alignment.
 
 ### Core Assignments
 - **Navigation Tabs:** Home (`<Home />`), Activity (`<History />`), Scan (`<ScanLine />`), Collect (`<MapPin />`), Profile (`<User />`)
-- **Waste Materials:** Plastic (`<Milk />`), Cardboard (`<Package />`), Paper (`<FileText />`), Glass (`<Wine />`), Metal (`<Cylinder />`), Trash (`<Trash2 />`), Biological (`<Leaf />`)
+- **Waste Materials:** Plastic (`<Milk />`), Glass (`<Wine />`), Metal (`<Cylinder />`), Paper (`<FileText />`, includes cardboard), Food waste (`<Leaf />`), General waste (`<Trash2 />`). The icon mapping is a design intent carried over from the old 7 materials (cardboard, trash and biological no longer exist); check `apps/mobile/src` for the icons actually used
 - **Actions & Status:** Navigation (`<Navigation />`), Proof Camera (`<Camera />`), SnapBot AI (`<Bot />`), Rewards (`<Star />`), Verification (`<CheckCircle2 />`), Warning (`<AlertTriangle />`)
 
 ---
@@ -169,8 +169,8 @@ Version names are always lowercase (`v0`, `v1`), never `V0`. Empty states say wh
    - **Launcher icon and notification icon** fill the whole icon shape: the three-vein leaf mark in Eco Canvas on a Primary Brand Green background (no circle, no wordmark, no dark variant). The splash screen shows the full circular emblem in green on Eco Canvas. Files in `apps/mobile/assets/images`: `icon.png`, `android-icon-foreground.png` (adaptive icon; its background colour `#19806D` is set in `app.json`), `android-icon-monochrome.png` (themed icons), `splash-icon.png`, and `notification-icon.png` (white leaf, tinted `#19806d`). They are generated from `logo.svg`. Changing them needs `npx expo prebuild --platform android` and a native rebuild.
 2. **Admin Panel (`apps/admin`)** follows the same minimalist style as the mobile app:
    - Eco Canvas background (`#f5f7f2`), Deep Slate Ink text (`#183e48`), white `rounded-3xl` cards with a light border.
-   - Short page titles with no subtitles; small icon buttons for refresh and export; one primary action per page (for example Retrain).
-   - A left navigation (Overview, Dataset, Models, Disputes) where the active item has a soft green tint; the same segmented tab control as the mobile Activity screen.
+   - Short page titles with no subtitles; small icon buttons for refresh and export; one primary action per page (for example Train).
+   - A left navigation (Overview, Disputes, and the Detector steps Data, Review, Recipe, Train, Compare, Release) where the active item has a soft green tint; the same segmented tab control as the mobile Activity screen.
    - Status pills use the same token colours as the mobile app (amber for review, red for disputed or upheld, green for live or confirmed).
    - The sign-in page shows the standalone circular emblem.
 

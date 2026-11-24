@@ -2,7 +2,7 @@
 
 Machine and toolchain facts for SnapPick. Values were recorded from commands run on the development machine. Do not write secrets in this file.
 
-Last checked: 2026-11-06
+Last checked: 2026-11-24. Library versions were compared with `apps/*/package.json` and the installed `node_modules`; Node, npm, Git, JDK, adb and the Supabase CLI were re-run on 2026-11-24. The Android SDK, NDK, CMake and test-phone rows were not re-checked (kept from 2026-11-06).
 
 ## Machine
 
@@ -22,9 +22,9 @@ Last checked: 2026-11-06
 | JDK | OpenJDK Temurin 21.0.12.1 |
 | Android Debug Bridge (`adb`) | 1.0.41 |
 | Android SDK | Platform API 37, Build-Tools 37.0.0, NDK 30.0.16248370, CMake 4.1.2 (`ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`) |
-| Supabase CLI | 2.119.0 |
+| Supabase CLI | 2.119.0 installed globally; the repository root `package.json` also pins `supabase` ^3.1.0 (3.1.0 installed, used through `npx supabase`) |
 
-Python and conda are no longer needed: retraining runs on Kaggle.
+Python and conda are no longer needed for training (it runs on Kaggle). Python is only used by the optional `scripts/import_perak_districts.py`.
 
 ## Test phone
 
@@ -55,6 +55,6 @@ Mobile app (`apps/mobile`):
 | @react-native-google-signin/google-signin | 16.1.5 |
 | lucide-react-native / react-native-svg | ^1.56.0 / 15.15.4 |
 
-Admin dashboard (`apps/admin`): Next.js 15.1.3, React 19, Tailwind 3, `@supabase/supabase-js` 2.117.2, `@supabase/ssr`.
+Admin dashboard (`apps/admin`): Next.js 15.5.29, React ^19.0.0, Tailwind ^3.4.1, `@supabase/supabase-js` 2.117.2, `@supabase/ssr` ^0.5.2. Public website (`apps/web`): Next.js ^15.5.29, React ^19.0.0, Tailwind ^3.4.1, `@supabase/supabase-js` 2.117.2.
 
 Use `npx expo install` for Expo packages so versions stay compatible with SDK 57. Run `npm ls` in an app to see the exact installed versions.
