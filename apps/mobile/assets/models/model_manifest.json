@@ -1,7 +1,7 @@
 {
   "version": "v0",
   "file": "waste_detector_v0.tflite",
-  "sha256": "b611ef0213795821a1af0ac9419cb0fa3973e648c77e028da12ab3e10735df4a",
+  "sha256": "94a2a7d939353e1cc61d2bd78f41308e2a5f0fbc2ebb45d11c1eeb5b1fdb144f",
   "framework": {
     "name": "ultralytics",
     "version": "8.4.212"
@@ -47,18 +47,18 @@
     "per_class": {}
   },
   "min_app_version": "1.0.0",
-  "dataset_version": "Dataset Lab run yolo11s-100ep-mixed-weighted-2 (YOLO11s, stopped at epoch 75 of 100, 6 labels): Garbage Classification balanced sample, Malaysian Trash (x2), Real-World Waste 5-class, Household Waste piles (x3), MRS Waste, Bower Waste; label decisions in ml/relabels as of 2026-11-19; test set fingerprint 1bcabb676be1b200",
+  "dataset_version": "Dataset Lab run yolo11s-100ep-mixed-scenes-1 (YOLO11s, stopped at epoch 84 of 100, 6 labels, recipe mixed-scenes): Garbage Classification balanced sample, Malaysian Trash (x2), Real-World Waste 5-class, Household Waste piles (x3), MRS Waste, Bower Waste, SnapPick Photos (x3, 158 training photos); label decisions in ml/relabels as of 2026-11-23; test set fingerprint 5ad5d81361c5ac31",
   "metrics": {
-    "map50": 0.769,
-    "map50_95": 0.594,
-    "source": "Dataset Lab run yolo11s-100ep-mixed-weighted-2: 1,640 test photos never trained on (466 Garbage Classification sample, 240 Malaysian Trash, 319 Real-World Waste, 44 Household Waste, 292 MRS, 279 Bower), PyTorch weights before TFLite export. Mixed 6-label test set: not comparable with the earlier 7-label 83.8%. Bower alone scored 78.1% on its own held-out 20%, but only 41.7% for the previous model on Bower photos it had never seen, so expect real-world scores well below 76.9%.",
+    "map50": 0.776,
+    "map50_95": 0.603,
+    "source": "Dataset Lab run yolo11s-100ep-mixed-scenes-1: 1,676 test photos never trained on (466 Garbage Classification sample, 240 Malaysian Trash, 319 Real-World Waste, 44 Household Waste, 292 MRS, 279 Bower, 36 SnapPick Photos), PyTorch weights before TFLite export. Mixed 6-label test set: not comparable with the earlier 7-label 83.8%. It is 0.7 points above the previous bundled model (76.9% on 1,640 photos, which did not include the SnapPick Photos), a gap within run-to-run noise. Expect real-world scores on unseen phone photos to be well below the pooled score: an earlier model scored only 41.7% on Bower photos it had never seen.",
     "per_class_ap": {
-      "plastic": 0.711,
-      "glass": 0.878,
-      "metal": 0.86,
-      "paper": 0.846,
-      "food_waste": 0.699,
-      "general_waste": 0.617
+      "plastic": 0.734,
+      "glass": 0.888,
+      "metal": 0.869,
+      "paper": 0.831,
+      "food_waste": 0.715,
+      "general_waste": 0.619
     },
     "per_class_recall": {},
     "fp_per_image_negatives": null,
