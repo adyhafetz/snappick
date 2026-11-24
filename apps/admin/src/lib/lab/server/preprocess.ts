@@ -7,6 +7,7 @@ import {
   centreSquare, CLASS_COLORS, clipBox, flipBox, flipBoxVertical, GROUPS, LETTERBOX_GREY, letterbox, mosaicBox, MODEL_INPUT, perspectiveBox,
   perspectiveSource, relativeToFrame, rotateBox, shearBox, shearPoint, shiftBox, stepsFor, zoomBox, type LabelBox, type Step,
 } from '../preprocess';
+import { addedBoxes, parseBoxDecision } from '../relabels';
 import type { Box } from '../review';
 import { cocoIndex, photoFile, readRelabels, yoloLabels, yoloRefs } from './data';
 import { turnedToLabels } from './photo';
@@ -42,20 +43,21 @@ export async function loadPhoto(ds: DatasetEntry, ref: string): Promise<Loaded> 
   const boxes: LabelBox[] = [];
   if (ds.labels === 'yolo') {
     for (const row of yoloLabels(ds, ref) ?? []) {
-      const d = rel.boxes[`${ref}#${row.line}`];
-      if (d === 'delete') continue;
-      const cls = isWasteClass(d) ? d : ds.classIds?.[row.cls];
-      if (isWasteClass(cls)) boxes.push({ box: row.box, cls });
+      const d = parseBoxDecision(rel.boxes[`${ref}#${row.line}`]);
+      if (d?.delete) continue;
+      const cls = d?.cls ?? ds.classIds?.[row.cls];
+      if (isWasteClass(cls)) boxes.push({ box: d?.box ?? row.box, cls });
     }
   } else {
     const photo = cocoIndex(ds)?.get(ref);
     for (const b of photo?.boxes ?? []) {
-      const d = rel.boxes[boxRef(photo!, b.ann)];
-      if (d === 'delete') continue;
-      const cls = isWasteClass(d) ? d : ds.ask?.[b.name] ? null : ds.classMap?.[b.name];
-      if (isWasteClass(cls)) boxes.push({ box: b.box, cls });
+      const d = parseBoxDecision(rel.boxes[boxRef(photo!, b.ann)]);
+      if (d?.delete) continue;
+      const cls = d?.cls ?? (ds.ask?.[b.name] ? null : ds.classMap?.[b.name]);
+      if (isWasteClass(cls)) boxes.push({ box: d?.box ?? b.box, cls });
     }
   }
+  for (const a of addedBoxes(rel, ref)) boxes.push({ box: a.box, cls: a.cls });
   return { ds, upright, width, height, boxes, frame: ds.prepare === 'centre-crop' ? centreSquare(width, height) : null, turned: !!turnedBuffer };
 }
 
@@ -331,17 +333,19 @@ const allRefs = (ds: DatasetEntry): string[] => (ds.labels === 'yolo' ? yoloRefs
 function usedBoxCount(ds: DatasetEntry, ref: string, rel: ReturnType<typeof readRelabels>): number {
   if (rel.photos[ref] === 'drop') return 0;
   if (ds.labels === 'yolo') {
-    return (yoloLabels(ds, ref) ?? []).filter((r) => {
-      const d = rel.boxes[`${ref}#${r.line}`];
-      return d !== 'delete' && (isWasteClass(d) || isWasteClass(ds.classIds?.[r.cls]));
+    const kept = (yoloLabels(ds, ref) ?? []).filter((r) => {
+      const d = parseBoxDecision(rel.boxes[`${ref}#${r.line}`]);
+      return !d?.delete && (!!d?.cls || isWasteClass(ds.classIds?.[r.cls]));
     }).length;
+    return kept + addedBoxes(rel, ref).length;
   }
   const photo = cocoIndex(ds)?.get(ref);
   if (!photo || photo.alwaysSkipped) return 0;
-  return photo.boxes.filter((b) => {
-    const d = rel.boxes[boxRef(photo, b.ann)];
-    return d !== 'delete' && (isWasteClass(d) || (!ds.ask?.[b.name] && isWasteClass(ds.classMap?.[b.name])));
+  const kept = photo.boxes.filter((b) => {
+    const d = parseBoxDecision(rel.boxes[boxRef(photo, b.ann)]);
+    return !d?.delete && (!!d?.cls || (!ds.ask?.[b.name] && isWasteClass(ds.classMap?.[b.name])));
   }).length;
+  return kept + addedBoxes(rel, ref).length;
 }
 
 /** `n` random photos that training uses, in a fixed order for a given seed. `minBoxes` favours busier photos. */

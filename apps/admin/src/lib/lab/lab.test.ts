@@ -2,13 +2,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { emptyRelabels, parseRelabels, serializeRelabels, withDecision } from './relabels';
+import { addedBoxes, addedBoxRef, emptyRelabels, formatBoxDecision, isValidDecision, parseBoxDecision, parseRelabels, serializeRelabels, withDecision } from './relabels';
 import { parseRegistry, type DatasetEntry } from './datasets';
 import { askItems, boxInFrame, cocoPhotos, cocoReadiness, fromFrame, photoFrame, type Coco } from './coco';
 import { parseYoloLines } from './yolo';
 import { labelCheckItems, parseCsv, parseLabelCheck } from './labelcheck';
-import { applyRequest, confirmRequest, discardRequest, nextUndecided, undoRequest } from './review-actions';
-import { decisionFor, type ReviewItem } from './review';
+import { applyRequest, confirmRequest, discardRequest, editChanges, nextUndecided, undoRequest } from './review-actions';
+import { decisionFor, effectiveBoxes, type ReviewItem } from './review';
+import { parseDrafts } from './drafts';
 import { commonFingerprint, parseExperiment, sortExperiments } from './experiments';
 import { isImageSize, isModelId, MODELS, runName } from './models';
 import { AUGMENTATIONS, BUILTIN_PIPELINES, checkAugment, checkRepeat, DEFAULT_AUGMENT, describeChanges, isOn, parsePipeline, serializePipeline, slugify, withRepeat } from './pipeline';
@@ -50,6 +51,72 @@ describe('decision files', () => {
     expect(() => parseRelabels('{"format":1,"boxes":{"x#1":"cardbord"}}', 't')).toThrow(/x#1/);
     expect(() => withDecision(emptyRelabels(), 'photos', 'x', 'cardboard')).toThrow();
   });
+  it('reads box decisions with a box (same cases as the notebook)', () => {
+    expect(parseBoxDecision('glass')).toEqual({ cls: 'glass', box: null, delete: false });
+    expect(parseBoxDecision('delete')).toEqual({ cls: null, box: null, delete: true });
+    expect(parseBoxDecision('keep')).toEqual({ cls: null, box: null, delete: false });
+    expect(parseBoxDecision(undefined)).toEqual({ cls: null, box: null, delete: false });
+    expect(parseBoxDecision('glass@0.1,0.2,0.5,0.9')).toEqual({ cls: 'glass', box: { x1: 0.1, y1: 0.2, x2: 0.5, y2: 0.9 }, delete: false });
+    expect(parseBoxDecision('@0.1,0.2,0.5,0.9')).toMatchObject({ cls: null, box: { x1: 0.1, y2: 0.9 } });
+    for (const bad of ['cardboard@0.1,0.2,0.5,0.9', 'glass@0.5,0.2,0.1,0.9', 'glass@0.1,0.2,1.5,0.9', 'glass@0.1,0.2,0.102,0.9', 'nonsense']) {
+      expect(parseBoxDecision(bad)).toBeNull();
+    }
+    expect(formatBoxDecision('metal', { x1: 0.123456, y1: 0, x2: 1.2, y2: 0.5 })).toBe('metal@0.1235,0,1,0.5');
+    expect(parseBoxDecision(formatBoxDecision(null, { x1: 0.1, y1: 0.1, x2: 0.5, y2: 0.5 }))).toMatchObject({ cls: null, box: { x1: 0.1, y2: 0.5 } });
+  });
+  it('keeps added boxes in order and needs a class and a box for them', () => {
+    const rel = parseRelabels('{"format":1,"photos":{},"boxes":{"p.jpg#+2":"metal@0.2,0.2,0.4,0.4","p.jpg#+1":"glass@0.5,0.5,0.9,0.9","p.jpg#3":"@0.1,0.1,0.6,0.6","q.jpg#+1":"paper@0.1,0.1,0.2,0.2"}}', 't');
+    expect(addedBoxes(rel, 'p.jpg').map((a) => [a.ref, a.cls])).toEqual([['p.jpg#+1', 'glass'], ['p.jpg#+2', 'metal']]);
+    expect(addedBoxes(rel, 'none.jpg')).toEqual([]);
+    expect(() => parseRelabels('{"format":1,"boxes":{"p.jpg#+1":"glass"}}', 't')).toThrow(/p\.jpg#\+1/);
+    expect(() => parseRelabels('{"format":1,"boxes":{"p.jpg#+1":"@0.1,0.1,0.5,0.5"}}', 't')).toThrow(/p\.jpg#\+1/);
+    expect(isValidDecision('boxes', '@0.1,0.1,0.5,0.5', 'p.jpg#3')).toBe(true);
+    expect(isValidDecision('boxes', 'glass', addedBoxRef('p.jpg', 1))).toBe(false);
+    expect(Object.keys(JSON.parse(serializeRelabels(rel)).boxes)).toEqual(['p.jpg#+1', 'p.jpg#+2', 'p.jpg#3', 'q.jpg#+1']);
+  });
+});
+
+describe('editing the boxes of a photo', () => {
+  const b = (x1: number, y1: number, x2: number, y2: number) => ({ x1, y1, x2, y2 });
+  const item = { photoRef: 'images/a.jpg', boxRef: 'images/a.jpg#1' as string | null };
+  const before = [
+    { ref: 'images/a.jpg#1', cls: 'plastic' as const, box: b(0.1, 0.1, 0.5, 0.5), base: { cls: 'plastic' as const, box: b(0.1, 0.1, 0.5, 0.5) } },
+    { ref: 'images/a.jpg#2', cls: 'glass' as const, box: b(0.6, 0.6, 0.9, 0.9), base: { cls: 'glass' as const, box: b(0.6, 0.6, 0.9, 0.9) } },
+  ];
+  const same = before.map((x) => ({ ...x }));
+  it('records only what changed and marks the item done', () => {
+    expect(editChanges(item, before, same, emptyRelabels())).toEqual([{ scope: 'boxes', ref: 'images/a.jpg#1', value: 'keep' }]);
+    const moved = [{ ...same[0], box: b(0.2, 0.2, 0.6, 0.6) }, { ...same[1], cls: 'metal' as const }];
+    expect(editChanges(item, before, moved, emptyRelabels())).toEqual([
+      { scope: 'boxes', ref: 'images/a.jpg#1', value: '@0.2,0.2,0.6,0.6' },
+      { scope: 'boxes', ref: 'images/a.jpg#2', value: 'metal' },
+    ]);
+    expect(editChanges(item, before, [same[0]], emptyRelabels())).toEqual([{ scope: 'boxes', ref: 'images/a.jpg#2', value: 'delete' }, { scope: 'boxes', ref: 'images/a.jpg#1', value: 'keep' }]);
+  });
+  it('adds drawn boxes with the next free number and clears a box put back', () => {
+    const rel = { format: 1 as const, photos: {}, boxes: { 'images/a.jpg#1': '@0.2,0.2,0.6,0.6', 'images/a.jpg#+3': 'paper@0.1,0.1,0.2,0.2' } };
+    const edited = [...same, { ref: null, cls: 'food_waste' as const, box: b(0.7, 0.1, 0.9, 0.3), base: null }];
+    const changes = editChanges(item, before, edited, rel);
+    expect(changes).toContainEqual({ scope: 'boxes', ref: 'images/a.jpg#1', value: null });
+    expect(changes).toContainEqual({ scope: 'boxes', ref: 'images/a.jpg#+4', value: 'food_waste@0.7,0.1,0.9,0.3' });
+    // a missing-box photo is kept per photo
+    expect(editChanges({ photoRef: 'images/a.jpg', boxRef: null }, before, same, emptyRelabels())).toEqual([{ scope: 'photos', ref: 'images/a.jpg', value: 'keep' }]);
+  });
+  it('shows the saved decisions in the boxes of a photo', () => {
+    const rel = { format: 1 as const, photos: {}, boxes: { 'p#1': 'delete', 'p#2': 'metal@0.1,0.1,0.4,0.4', 'p#+1': 'paper@0.5,0.5,0.9,0.9' } };
+    const out = effectiveBoxes([{ ref: 'p#1', cls: 'glass', box: b(0, 0, 1, 1) }, { ref: 'p#2', cls: 'glass', box: b(0.2, 0.2, 0.5, 0.5) }], rel, 'p');
+    expect(out.map((x) => [x.ref, x.cls])).toEqual([['p#2', 'metal'], ['p#+1', 'paper']]);
+    expect(out[0].base).toEqual({ cls: 'glass', box: b(0.2, 0.2, 0.5, 0.5) });
+    expect(out[1].base).toBeNull();
+  });
+  it('reads drafts and skips the ones it does not understand', () => {
+    const d = parseDrafts(JSON.stringify({ format: 1, items: {
+      a: { kind: 'add', cls: 'glass', box: b(0.1, 0.1, 0.5, 0.5), by: 'Claude', confidence: 'medium', note: 'can' },
+      b: { kind: 'add', box: b(0.1, 0.1, 0.5, 0.5) }, c: { kind: 'move', box: b(0.5, 0.1, 0.1, 0.5) }, d: { kind: 'delete' }, e: { kind: 'zoom' },
+    } }));
+    expect(Object.keys(d)).toEqual(['a', 'd']);
+    expect(parseDrafts('not json')).toEqual({});
+  });
 });
 
 describe('YOLO labels (same as the notebook)', () => {
@@ -82,20 +149,29 @@ describe('COCO datasets (same rules as the notebook)', () => {
     const photos = cocoPhotos(MALAY_ASK, 'train', 'train', coco);
     const items = askItems(MALAY_ASK, photos, 'm-paper', 'ask/malaysian-trash/m-paper');
     expect(items.map((i) => [i.boxRef, i.photoRef, i.preselect, i.labelText])).toEqual([['train/10', 'train/1', 'paper', 'Paper or cardboard?']]);
-    expect(items[0].imageUrl).toBe('/api/image?dataset=malaysian-trash&ref=train%2F1');
+    expect(items[0].imageUrl).toBe('/api/lab/image?dataset=malaysian-trash&ref=train%2F1');
     expect(cocoReadiness(MALAY_ASK, photos, emptyRelabels())).toMatchObject({ ready: 1, waitingPhotos: 1, waitingBoxes: 1 });
     const decided = cocoReadiness(MALAY_ASK, photos, { format: 1, photos: {}, boxes: { 'train/10': 'metal' } });
     expect(decided).toMatchObject({ ready: 2, waitingPhotos: 0 });
     expect(decided.boxes.metal).toBe(1);
     expect(cocoReadiness(MALAY_ASK, photos, { format: 1, photos: { 'train/1': 'drop' }, boxes: {} }).waitingPhotos).toBe(0);
   });
+  it('counts moved and added boxes in the right class', () => {
+    const photos = cocoPhotos(MALAY_ASK, 'train', 'train', coco);
+    const base = cocoReadiness(MALAY_ASK, photos, { format: 1, photos: {}, boxes: { 'train/10': 'metal' } });
+    const moved = cocoReadiness(MALAY_ASK, photos, { format: 1, photos: {}, boxes: { 'train/10': 'metal@0.2,0.2,0.5,0.5' } });
+    expect(moved.boxes).toEqual(base.boxes);
+    const added = cocoReadiness(MALAY_ASK, photos, { format: 1, photos: {}, boxes: { 'train/10': 'metal', 'train/1#+1': 'glass@0.1,0.1,0.3,0.3' } });
+    expect(added.boxes.glass).toBe(base.boxes.glass + 1);
+    expect(cocoReadiness(MALAY_ASK, photos, { format: 1, photos: {}, boxes: { 'train/10': 'delete' } }).waitingPhotos).toBe(0);
+  });
 });
 
 const csv = [
   'issue,source,photo_ref,box_ref,split,label_class,model_class,confidence,x1,y1,x2,y2',
   'wrong class?,garbage-classification-subset,"data/my, photo.jpg","data/my, photo.jpg#2",train,paper,food_waste,0.810,0.1,0.1,0.5,0.5',
-  'missing box?,malaysian-trash,valid/7,,val,,trash,0.700,0,0,1,1',
-  'box not found,garbage-classification-subset,gone.jpg,gone.jpg#1,val,trash,,0.000,0,0,0.5,0.5',
+  'missing box?,malaysian-trash,valid/7,,val,,general_waste,0.700,0,0,1,1',
+  'box not found,garbage-classification-subset,gone.jpg,gone.jpg#1,val,general_waste,,0.000,0,0,0.5,0.5',
   'wrong class?,removed-dataset,x.jpg,x.jpg#1,val,paper,glass,0.900,0,0,0.5,0.5',
 ].join('\r\n');
 
@@ -228,6 +304,15 @@ describe('files on this computer', () => {
     ]);
     expect(data.readRelabels('malaysian-trash')).toEqual({ format: 1, photos: { 'train/2': 'drop' }, boxes: { 'train/10': 'general_waste' } });
     await expect(data.saveDecision('../etc', 'photos', 'x', 'drop')).rejects.toThrow(/Unknown dataset/);
+    // Several changes in one write: all of them, or none when one is not valid.
+    await data.saveDecisions('malaysian-trash', [
+      { scope: 'boxes', ref: 'train/11', value: '@0.1,0.1,0.5,0.5' },
+      { scope: 'boxes', ref: 'train/2#+1', value: 'glass@0.2,0.2,0.4,0.4' },
+      { scope: 'boxes', ref: 'train/10', value: null },
+    ]);
+    expect(data.readRelabels('malaysian-trash').boxes).toEqual({ 'train/11': '@0.1,0.1,0.5,0.5', 'train/2#+1': 'glass@0.2,0.2,0.4,0.4' });
+    await expect(data.saveDecisions('malaysian-trash', [{ scope: 'boxes', ref: 'train/12', value: 'metal' }, { scope: 'boxes', ref: 'train/2#+2', value: 'metal' }])).rejects.toThrow();
+    expect(Object.keys(data.readRelabels('malaysian-trash').boxes)).toEqual(['train/2#+1', 'train/11']);
     expect(fs.readdirSync(path.join(dir, 'relabels'))).toEqual(['malaysian-trash.json']);
     const n = 'yolo11s-100ep-1';
     expect(runs.outputTarget(n, `${n}.json`)).toEqual([path.join(dir, 'baseline', 'experiments', `${n}.json`), path.join(dir, 'data', 'models', n, `${n}.json`)]);
@@ -384,9 +469,9 @@ describe('detector steps', () => {
   });
 });
 
-describe('the four models', () => {
-  it('offers exactly YOLOv8 and YOLO11, Nano and Small', () => {
-    expect(MODELS.map((m) => m.id)).toEqual(['yolov8n', 'yolo11n', 'yolov8s', 'yolo11s']);
+describe('the models', () => {
+  it('offers YOLOv8, YOLO11 and YOLO26, Nano and Small', () => {
+    expect(MODELS.map((m) => m.id)).toEqual(['yolov8n', 'yolo11n', 'yolov8s', 'yolo11s', 'yolo26n', 'yolo26s']);
     expect(isModelId('yolo11m')).toBe(false);
     expect(isModelId('yolov8s')).toBe(true);
   });
@@ -597,6 +682,38 @@ describe('own photos and comparison groups on this computer', () => {
     expect(pool.readPool().find((p) => p.stem === 'a0001')!.items.map((i) => i.cls)).toEqual(['glass', 'metal']);
   });
 
+  it('simultaneous imports keep every photo, a deleted app photo is not synced back, and only waiting shots follow a whole-group class', async () => {
+    const sharp = (await import('sharp')).default;
+    const dir = await tmpLab();
+    process.env.LAB_ML_DIR = dir;
+    vi.resetModules();
+    const pool = await import('./server/pool');
+    const jpeg = await sharp({ create: { width: 400, height: 400, channels: 3, background: '#808080' } }).jpeg().toBuffer();
+    const added = await Promise.all([1, 2, 3, 4].map((i) => pool.importOwnPhoto(jpeg, i * 100_000)));
+    expect(new Set(added.map((p) => p.stem)).size).toBe(4);
+    expect(pool.readPool()).toHaveLength(4);
+    // deleting an app photo remembers its scan, so the next sync skips it; it is forgotten when the person stops sharing
+    const box = [0.1, 0.1, 0.5, 0.5] as [number, number, number, number];
+    const x = pool.addAppPhoto(jpeg, [{ cls: 'plastic', box }], 'scan-x', 1);
+    pool.deletePhoto(x.stem);
+    expect(pool.readPool().some((p) => p.ref === 'scan-x')).toBe(false);
+    expect(pool.appRefs().has('scan-x')).toBe(true);
+    pool.dropWithdrawn(new Set());
+    expect(pool.appRefs().has('scan-x')).toBe(false);
+    // a class chosen for a whole item changes only shots that are still waiting
+    const photos = pool.readPool();
+    const [a, b, c] = photos.slice(0, 3).map((p) => p.stem);
+    photos.slice(0, 3).forEach((p) => { p.group = 1; });
+    fs.writeFileSync(path.join(dir, 'data', 'my-photos', 'photos.json'), JSON.stringify({ format: 2, photos }));
+    pool.saveLabel(b, { items: [{ cls: 'glass', box }] }, false);
+    pool.saveLabel(b, { status: 'approved' }, false);
+    pool.saveLabel(c, { items: [{ cls: 'glass', box }] }, false);
+    pool.saveLabel(a, { cls: 'metal', box }, true);
+    const now = pool.readPool();
+    expect(now.find((p) => p.stem === b)!.items[0].cls).toBe('glass'); // approved: left alone
+    expect(now.find((p) => p.stem === c)!.items[0].cls).toBe('metal'); // waiting: follows
+  });
+
   it('keeps a user\'s label edits with the photo and confirms or discards them when the photo is approved or rejected', async () => {
     const sharp = (await import('sharp')).default;
     const dir = await tmpLab();
@@ -637,7 +754,35 @@ describe('own photos and comparison groups on this computer', () => {
     expect(() => pool.saveLabel(photo.stem, { putBack: 3 }, false)).toThrow(/No such removed/);
   });
 
-  it('starts four models on identical settings and starts the next one when the one before ends', async () => {
+  it('two overlapping refreshes send a waiting run to Kaggle only once', async () => {
+    const dir = await tmpLab();
+    process.env.LAB_ML_DIR = dir;
+    process.env.KAGGLE_USERNAME = 'tester';
+    process.env.KAGGLE_KEY = 'KGAT_test';
+    vi.resetModules();
+    const pushed: string[] = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('/kernels/push')) { await new Promise((r) => setTimeout(r, 20)); pushed.push(JSON.parse(String(init?.body)).text); return new Response('{}'); }
+      if (url.includes('/kernels/status')) { await new Promise((r) => setTimeout(r, 5)); return new Response(JSON.stringify({ status: 'KernelWorkerStatus.ERROR', failureMessage: 'boom' })); }
+      if (url.includes('/kernels/list')) return new Response(JSON.stringify([{ ref: 'tester/snappick-baseline', lastRunTime: new Date(Date.now() + 60_000).toISOString() }]));
+      throw new Error(`unexpected request ${url}`);
+    }) as typeof fetch;
+    try {
+      const runs = await import('./server/runs');
+      await runs.startGroup(['yolov8n', 'yolo11n'], 100, ['bower-waste']);
+      expect(pushed).toHaveLength(1);
+      await Promise.all([runs.refreshRuns(), runs.refreshRuns()]);
+      // First refresh: run 1 failed, run 2 pushed. Second (after it): run 2 failed, nothing left waiting. Without the lock run 2 was pushed twice.
+      expect(pushed).toHaveLength(2);
+      expect(runs.readRuns().map((r) => r.state)).toEqual(['failed', 'failed']);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it('starts several models on identical settings and starts the next one when the one before ends', async () => {
     const dir = await tmpLab();
     process.env.LAB_ML_DIR = dir;
     process.env.KAGGLE_USERNAME = 'tester';

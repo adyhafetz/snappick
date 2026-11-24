@@ -6,7 +6,7 @@ import { ChevronRight } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { CountUp } from '@/components/CountUp';
 
-/** Photos worth having before the next detector is trained (same threshold as get_ml_retraining_trigger_stats()). */
+/** Photos worth having before the next detector is trained (a guide for the bar below, not enforced anywhere). */
 export const PHOTO_TARGET = 200;
 
 export interface PhotoCounts {

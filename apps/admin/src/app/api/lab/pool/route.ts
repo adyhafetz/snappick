@@ -81,6 +81,8 @@ export async function DELETE(request: Request) {
   return respond(async () => {
     const body = (await request.json()) as { stem?: unknown };
     if (typeof body.stem !== 'string') throw new Error('Which photo?');
+    // Like Reject: waiting label changes from the app are discarded in the database before the photo goes.
+    await settleEdits([body.stem], false);
     return summary(deletePhoto(body.stem));
   }, 400);
 }

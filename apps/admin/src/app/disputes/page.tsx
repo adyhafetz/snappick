@@ -77,10 +77,12 @@ export default function DisputesPage() {
           .from('pickup_proofs')
           .select('request_id, storage_path')
           .in('request_id', requestIds)
-          .eq('is_non_collection_evidence', false);
+          .eq('is_non_collection_evidence', false)
+          .order('created_at', { ascending: true });
 
         if (proofs) {
           proofs.forEach((p) => {
+            // Oldest first, so the latest proof of a request is the one that stays.
             proofMap[p.request_id] = p.storage_path;
           });
         }

@@ -1,6 +1,6 @@
 import { CLASSES, isWasteClass, type WasteClass } from './classes';
 import type { DatasetEntry } from './datasets';
-import type { Relabels } from './relabels';
+import { addedBoxes, decisionClass, parseBoxDecision, type Relabels } from './relabels';
 import { imageUrl, type Box, type ReviewItem } from './review';
 
 export interface CocoImage { id: number; file_name: string; width: number; height: number }
@@ -137,12 +137,14 @@ export function cocoReadiness(ds: DatasetEntry, photos: CocoPhoto[], rel: Relabe
     let waiting = 0;
     for (const b of p.boxes) {
       const d = rel.boxes[boxRef(p, b.ann)];
-      if (d === 'delete') continue;
-      if (isWasteClass(d)) classes.push(d);
+      if (parseBoxDecision(d)?.delete) continue;
+      const set = decisionClass(d);
+      if (set) classes.push(set);
       else if (ds.ask?.[b.name]) waiting++;
       else classes.push(ds.classMap![b.name] as WasteClass);
     }
     if (waiting) { out.waitingPhotos++; out.waitingBoxes += waiting; continue; }
+    for (const a of addedBoxes(rel, photoRef(p))) classes.push(a.cls);
     if (!classes.length) continue;
     out.ready++;
     for (const c of classes) out.boxes[c]++;

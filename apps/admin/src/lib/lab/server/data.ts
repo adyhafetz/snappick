@@ -208,3 +208,15 @@ export function saveDecision(id: string, scope: DecisionScope, ref: string, valu
   writing = run.catch(() => undefined);
   return run;
 }
+
+/** Records several decisions in one write: all of them or, when one is not valid, none. */
+export function saveDecisions(id: string, changes: { scope: DecisionScope; ref: string; value: string | null }[]): Promise<Relabels> {
+  const run = writing.then(() => {
+    let next = readRelabels(id);
+    for (const c of changes) next = withDecision(next, c.scope, c.ref, c.value);
+    writeAtomic(relabelPath(id), serializeRelabels(next));
+    return next;
+  });
+  writing = run.catch(() => undefined);
+  return run;
+}

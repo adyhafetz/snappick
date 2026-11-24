@@ -59,7 +59,6 @@ export interface OwnPhoto {
   removed?: PhotoItem[];
 }
 
-export const hasLabel = (p: Pick<OwnPhoto, 'items'>) => p.items.length > 0;
 
 /** The next photo of the same item is taken within this time (otherwise it is surely another item). */
 export const SAME_ITEM_MAX_GAP_MS = 120_000;
@@ -139,8 +138,11 @@ export function setItemBreak<T extends Pick<OwnPhoto, 'takenAt' | 'stem' | 'grou
   return photos;
 }
 
+/** The smallest side of a box in the photo pool, as a share of the photo. */
+export const MIN_BOX_SIDE = 0.02;
+
 export function isBox(v: unknown): v is [number, number, number, number] {
-  return Array.isArray(v) && v.length === 4 && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1) && v[2] - v[0] >= 0.02 && v[3] - v[1] >= 0.02;
+  return Array.isArray(v) && v.length === 4 && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1) && v[2] - v[0] >= MIN_BOX_SIDE && v[3] - v[1] >= MIN_BOX_SIDE;
 }
 
 /** One YOLO line for the photo's item: class number, then the box centre and size. */

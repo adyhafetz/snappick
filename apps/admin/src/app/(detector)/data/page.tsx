@@ -26,12 +26,16 @@ export default function DataPage() {
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async (refresh = false) => {
-    const [r, p, c] = await Promise.all([fetch(`/api/lab/overview${refresh ? '?refresh=1' : ''}`), fetch('/api/lab/pool'), fetch('/api/lab/community')]);
-    const body = await r.json();
-    if (!r.ok) setError(body.error);
-    else { setError(null); setData(body); }
-    if (p.ok) setPool(await p.json());
-    if (c.ok) { setPending((await c.json()).pending); }
+    try {
+      const [r, p, c] = await Promise.all([fetch(`/api/lab/overview${refresh ? '?refresh=1' : ''}`), fetch('/api/lab/pool'), fetch('/api/lab/community')]);
+      const body = await r.json();
+      if (!r.ok) setError(body.error);
+      else { setError(null); setData(body); }
+      if (p.ok) setPool(await p.json());
+      if (c.ok) { setPending((await c.json()).pending); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -68,13 +72,18 @@ export default function DataPage() {
         added += body.added;
         if (body.failed.length) setError(`${body.failed.length} files in the folder could not be read as photos.`);
       }
-      if (pending !== 0) {
+      let removed = 0;
+      // Always sync: it also drops app photos that are no longer shared, even when nothing new is waiting.
+      {
         const r = await fetch('/api/lab/community', { method: 'POST' });
         const body = await r.json();
         if (!r.ok) throw new Error(body.error);
         added += (body.sync as CommunitySync).added;
+        removed = (body.sync as CommunitySync).removed ?? 0;
       }
-      setNote(added ? `${plural(added, 'photo')} added, waiting in Review.` : 'Nothing new to add.');
+      const parts = [added ? `${plural(added, 'photo')} added, waiting in Review.` : 'Nothing new to add.'];
+      if (removed) parts.push(`${plural(removed, 'photo')} no longer shared in the app removed.`);
+      setNote(parts.join(' '));
       await load(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -138,7 +147,7 @@ export default function DataPage() {
                   className="h-10 px-4 rounded-xl border border-border bg-white hover:border-primary/40 text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
                   <FolderOpen size={15} /> Open folder
                 </button>
-                <button type="button" onClick={() => void addAll()} disabled={busy !== null || (newCount === 0 && pending !== null)}
+                <button type="button" onClick={() => void addAll()} disabled={busy !== null || (newCount === 0 && pending !== null && (pool?.counts.bySource.app ?? 0) === 0)}
                   className="h-10 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
                   {busy === 'add' ? 'Adding…' : 'Add'}
                 </button>

@@ -3,10 +3,12 @@
 import { useRef } from 'react';
 import { CLASS_NAMES } from '@/lib/lab/classes';
 import { CLASS_COLORS } from '@/lib/lab/preprocess';
-import type { Box, PhotoItem } from '@/lib/lab/own-photos';
+import { MIN_BOX_SIDE, type Box, type PhotoItem } from '@/lib/lab/own-photos';
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
-const MIN = 0.02;
+const MIN = MIN_BOX_SIDE;
+/** The dragged corner, kept at least MIN away from the fixed one (resizing may never make a box the approve step would refuse). */
+const away = (fixed: number, v: number) => (Math.abs(v - fixed) >= MIN ? v : fixed + MIN <= 1 && (v >= fixed || fixed - MIN < 0) ? fixed + MIN : fixed - MIN);
 
 type Drag = { mode: 'draw' | 'move' | 'corner'; index: number; start: [number, number]; base: PhotoItem[]; corner?: number };
 
@@ -15,13 +17,15 @@ type Drag = { mode: 'draw' | 'move' | 'corner'; index: number; start: [number, n
  * photo, even inside another box), select a box by clicking inside it, move it by dragging its tag and resize it by dragging a corner.
  * Without onChange the boxes are only shown.
  */
-export function BoxEditor({ src, items, sel = null, defaultCls = 'plastic', maxHeight, onChange }: {
+export function BoxEditor({ src, items, sel = null, defaultCls = 'plastic', maxHeight, onChange, ghosts }: {
   src: string;
   items: PhotoItem[];
   sel?: number | null;
   defaultCls?: PhotoItem['cls'];
   maxHeight?: number;
   onChange?: (items: PhotoItem[], sel: number | null) => void;
+  /** Dashed outlines that are only shown (the box under review, an AI draft); they are not part of the items. */
+  ghosts?: { box: Box; label: string; color: string }[];
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -65,7 +69,7 @@ export function BoxEditor({ src, items, sel = null, defaultCls = 'plastic', maxH
     } else {
       // The corner opposite to the one being dragged stays where it is.
       const fixed: [number, number] = [d.corner === 0 || d.corner === 2 ? origin[2] : origin[0], d.corner === 0 || d.corner === 1 ? origin[3] : origin[1]];
-      onChange(replace(d.base, d.index, norm(fixed, p)), d.index);
+      onChange(replace(d.base, d.index, norm(fixed, [away(fixed[0], p[0]), away(fixed[1], p[1])])), d.index);
     }
   }
   function up() {
@@ -94,6 +98,12 @@ export function BoxEditor({ src, items, sel = null, defaultCls = 'plastic', maxH
     <div ref={wrap} className="relative inline-block select-none touch-none max-w-full leading-none" onPointerDown={(e) => start(e, 'draw', -1)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="The photo" draggable={false} style={maxHeight ? { maxHeight } : undefined} className="block max-w-full rounded-xl" />
+      {ghosts?.map((g, i) => (
+        <div key={`g${i}`} className="absolute pointer-events-none"
+          style={{ left: `${g.box[0] * 100}%`, top: `${g.box[1] * 100}%`, width: `${(g.box[2] - g.box[0]) * 100}%`, height: `${(g.box[3] - g.box[1]) * 100}%`, border: `3px dashed ${g.color}` }}>
+          <span className="absolute left-0 bottom-full max-w-full truncate px-1 py-0.5 text-[10px] font-bold text-black leading-none rounded-t" style={{ background: g.color }}>{g.label}</span>
+        </div>
+      ))}
       {items.map((it, i) => {
         const color = CLASS_COLORS[it.cls];
         const selected = i === sel;

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
@@ -27,6 +27,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  /** The person the admin answer belongs to, so repeated sign-in events for the same person (tab focus, token refresh) do not flash the loading state. */
+  const checkedFor = useRef<string | null>(null);
 
   async function checkAdminStatus(currentUser: User | null) {
     if (!currentUser) {
@@ -63,6 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(initialSession);
       setUser(initialSession?.user ?? null);
       if (initialSession?.user) {
+        checkedFor.current = initialSession.user.id;
         void checkAdminStatus(initialSession.user).finally(() => setLoading(false));
       } else {
         setLoading(false);
@@ -75,11 +78,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(newSession);
       setUser(newSession?.user ?? null);
       if (newSession?.user) {
-        void checkAdminStatus(newSession.user);
+        // Stay "loading" until the admin check is done, so a signed-in admin never sees "Admin Access Only" for a moment.
+        if (checkedFor.current !== newSession.user.id) setLoading(true);
+        checkedFor.current = newSession.user.id;
+        void checkAdminStatus(newSession.user).finally(() => setLoading(false));
       } else {
+        checkedFor.current = null;
         setIsAdmin(false);
+        setLoading(false);
       }
-      setLoading(false);
     });
 
     return () => {

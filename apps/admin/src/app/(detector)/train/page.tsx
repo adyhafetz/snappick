@@ -99,12 +99,17 @@ export default function TrainPage() {
   const [confirming, setConfirming] = useState(false);
 
   const load = useCallback(async () => {
-    const r = await fetch('/api/lab/train');
-    const body = await r.json();
-    if (!r.ok) setError(body.error);
-    else {
-      setData(body);
-      setPicked((p) => p ?? body.datasets.filter((d: DatasetPick) => d.available).map((d: DatasetPick) => d.id));
+    try {
+      const r = await fetch('/api/lab/train');
+      const body = await r.json();
+      if (!r.ok) setError(body.error);
+      else {
+        setError(null);
+        setData(body);
+        setPicked((p) => p ?? body.datasets.filter((d: DatasetPick) => d.available).map((d: DatasetPick) => d.id));
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -144,6 +149,8 @@ export default function TrainPage() {
       const r = await fetch('/api/lab/train', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const body = await r.json();
       if (!r.ok) throw new Error(body.error);
+      // Tells the run watcher (which stops asking while nothing runs) to start asking again.
+      window.dispatchEvent(new Event('lab-runs-changed'));
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

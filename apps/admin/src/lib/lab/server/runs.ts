@@ -37,6 +37,18 @@ export function readRuns(): Run[] {
     return [];
   }
 }
+/**
+ * Everything that talks to Kaggle and then writes lab-runs.json runs one at a time. The Train page (30 s) and the
+ * run watcher (60 s) both call refreshRuns, and two overlapping calls could push the same waiting run twice.
+ * Kept on globalThis so every route bundle shares one line.
+ */
+const lock = globalThis as unknown as { __labRunsLock?: Promise<unknown> };
+function exclusive<T>(job: () => Promise<T>): Promise<T> {
+  const result = (lock.__labRunsLock ?? Promise.resolve()).then(job);
+  lock.__labRunsLock = result.catch(() => undefined);
+  return result;
+}
+
 function saveRuns(runs: Run[]) {
   writeAtomic(PATHS.runs, JSON.stringify({ runs }, null, 2) + '\n');
 }
@@ -85,7 +97,10 @@ const kaggleSourcesOf = (datasetIds: string[]) =>
 const queueFile = (name: string) => path.join(PATHS.queue, `${name}.ipynb`);
 
 /** Starts a run on Kaggle (one at a time: Kaggle runs one version of the notebook at once). */
-export async function startRun(model: ModelId, epochs: number, datasetIds: string[], opts: Options = {}): Promise<Run> {
+export function startRun(model: ModelId, epochs: number, datasetIds: string[], opts: Options = {}): Promise<Run> {
+  return exclusive(() => startRunNow(model, epochs, datasetIds, opts));
+}
+async function startRunNow(model: ModelId, epochs: number, datasetIds: string[], opts: Options): Promise<Run> {
   const cfg = kaggleConfig();
   if (!cfg) throw new Error('Kaggle is not set up for the admin app yet (see the Train page).');
   const runs = readRuns();
@@ -97,7 +112,7 @@ export async function startRun(model: ModelId, epochs: number, datasetIds: strin
   const text = notebookFor(model, epochs, datasetIds, name, imgsz, pipeline, opts.urls);
   await pushNotebook(cfg, text, kaggleSourcesOf(datasetIds));
   const run: Run = { name, model, epochs, imgsz, recipe: pipelineId, ...(opts.repeat ? { repeat: opts.repeat } : {}), datasets: datasetIds, startedAt: Date.now(), state: 'queued', detail: null, fetched: false };
-  saveRuns([run, ...runs]);
+  saveRuns([run, ...readRuns()]);
   return run;
 }
 
@@ -106,7 +121,10 @@ export async function startRun(model: ModelId, epochs: number, datasetIds: strin
  * Every run's notebook is built now and saved, so a label change made while the group is running cannot make the
  * models differ. The first run starts at once; each next one starts when the one before has finished and its results are in.
  */
-export async function startGroup(models: ModelId[], epochs: number, datasetIds: string[], opts: Options = {}): Promise<Run[]> {
+export function startGroup(models: ModelId[], epochs: number, datasetIds: string[], opts: Options = {}): Promise<Run[]> {
+  return exclusive(() => startGroupNow(models, epochs, datasetIds, opts));
+}
+async function startGroupNow(models: ModelId[], epochs: number, datasetIds: string[], opts: Options): Promise<Run[]> {
   const cfg = kaggleConfig();
   if (!cfg) throw new Error('Kaggle is not set up for the admin app yet (see the Train page).');
   const unique = [...new Set(models)];
@@ -135,7 +153,7 @@ export async function startGroup(models: ModelId[], epochs: number, datasetIds: 
   created[0].run.state = 'queued';
   created[0].run.startedAt = Date.now();
   for (const c of created.slice(1)) writeAtomic(queueFile(c.run.name), c.text);
-  saveRuns([...created.map((c) => c.run).reverse(), ...runs]);
+  saveRuns([...created.map((c) => c.run).reverse(), ...readRuns()]);
   return created.map((c) => c.run);
 }
 
@@ -192,7 +210,10 @@ async function fetchResults(run: Run) {
 }
 
 /** Asks Kaggle about the latest Kaggle run, downloads its results when it has finished, then starts the next waiting run. */
-export async function refreshRuns(): Promise<Run[]> {
+export function refreshRuns(): Promise<Run[]> {
+  return exclusive(refreshNow);
+}
+async function refreshNow(): Promise<Run[]> {
   const cfg = kaggleConfig();
   const runs = readRuns();
   const current = runs.find((r) => isRunning(r));
@@ -201,7 +222,8 @@ export async function refreshRuns(): Promise<Run[]> {
       const { state, detail } = await runStatus(cfg, current.startedAt);
       current.state = state;
       current.detail = detail;
-      saveRuns(runs);
+      // Re-read before writing: a run may have been cancelled or changed while Kaggle was answering.
+      updateRun(current.name, (r) => { r.state = state; r.detail = detail; });
     }
     if (current.state === 'complete' && !current.fetched) {
       fetching.__labFetch ??= fetchResults(current)

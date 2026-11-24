@@ -3,8 +3,9 @@ import { CLASSES, type WasteClass } from '../classes';
 import { askItems, cocoReadiness } from '../coco';
 import type { DatasetEntry } from '../datasets';
 import { labelCheckItems, parseLabelCheck, type LabelCheckRow } from '../labelcheck';
-import { askQueueId, CHECKS, decisionFor, type CheckName, type Decision, type ReviewItem } from '../review';
+import { askQueueId, CHECKS, decisionFor, draftKey, type CheckName, type Decision, type ReviewItem } from '../review';
 import { cocoIndex, datasetById, datasets, PATHS, readRelabels, yoloLabels } from './data';
+import { readDrafts } from './drafts';
 import { poolCounts } from './pool';
 
 export interface DatasetStatus {
@@ -93,14 +94,21 @@ export function queue(id: string): { items: ReviewItem[]; decisions: Record<stri
     const items = askItems(ds, [...photos.values()], b, id);
     return { items, decisions: withDecisions(items), missing: 0, title: `${ds.name}: ${ask.question}`, question: ask.question };
   }
-  if (group === 'check' && a in CHECKS) {
+  if (group === 'check' && Object.hasOwn(CHECKS, a)) {
     const rows = labelCheckRows();
     if (!rows) throw new Error('No check yet: it arrives with your first training run.');
     const { items, missing } = labelCheckItems(rows, a as CheckName, {
       dataset: datasetById,
       yolo: (dsId, ref) => { const ds = datasetById(dsId); return ds ? yoloLabels(ds, ref) : null; },
       coco: (dsId, ref) => { const ds = datasetById(dsId); return ds ? cocoIndex(ds)?.get(ref) ?? null : null; },
+      relabels: (dsId) => readRelabels(dsId),
     });
+    // AI drafts, shown next to the item (never recorded by themselves).
+    const drafts: Record<string, ReturnType<typeof readDrafts>> = {};
+    for (const item of items) {
+      const d = (drafts[item.source] ??= readDrafts(item.source))[draftKey(item)];
+      if (d) item.draft = d;
+    }
     const c = CHECKS[a as CheckName];
     return { items, decisions: withDecisions(items), missing, title: c.title, question: c.question };
   }

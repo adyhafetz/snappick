@@ -1,3 +1,4 @@
+import { CLASSES } from './classes';
 import type { DatasetEntry } from './datasets';
 import { BUILTIN_PIPELINES, DEFAULT_PIPELINE, type Pipeline } from './pipeline';
 import type { Relabels } from './relabels';
@@ -43,7 +44,7 @@ export function configCell(s: RunSettings): string {
     'BATCH = 16',
     'SEED = 42',
     '',
-    "CLASSES = ['plastic', 'glass', 'metal', 'paper', 'food_waste', 'general_waste']",
+    `CLASSES = [${CLASSES.map((c) => `'${c}'`).join(', ')}]`,
     `DATASETS = json.loads(r"""${json(s.datasets)}""")`,
     `RELABELS = json.loads(r"""${json(rel)}""")`,
     '',

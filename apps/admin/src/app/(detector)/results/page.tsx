@@ -85,7 +85,7 @@ export default function ComparePage() {
             <tbody>
               {data.live && (
                 <tr className="border-b border-border text-muted-foreground">
-                  <td className="p-3">In the app now ({data.live.version}) <span className="block text-[11px]">scored on its own test photos</span></td>
+                  <td className="p-3">In the app now ({data.live.version})</td>
                   <td className="p-3 text-right">{pct(data.live.map50)}</td>
                   {datasets.map((d) => <td key={d.id} className="p-3 text-right">–</td>)}
                   <td className="p-3 text-right">{data.live.sizeBytes ? `${(data.live.sizeBytes / 1e6).toFixed(1)} MB` : '–'}</td>
@@ -101,10 +101,7 @@ export default function ComparePage() {
                     <tr className="border-b border-border cursor-pointer hover:bg-secondary/40" onClick={() => setOpen(open === row.file ? null : row.file)}>
                       <td className="p-3">
                         <span className="font-bold">{r.experiment}</span>
-                        <span className="block text-[11px] text-muted-foreground">
-                          {r.epochs_run ?? r.epochs_max} epochs · {r.imgsz} px{r.recipe && r.recipe !== 'standard' ? ` · ${r.recipe}` : ''}
-                          {!same && <span className="text-amber-700"> · other test photos</span>}
-                        </span>
+                        {!same && <span className="block text-[11px] text-amber-700">other test photos</span>}
                       </td>
                       <td className={cn('p-3 text-right', same && r.map50 === bestOverall && comparable.length > 1 && 'font-black text-primary')}>{pct(r.map50)}</td>
                       {datasets.map((d) => {

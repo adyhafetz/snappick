@@ -10,7 +10,9 @@ import {
   type Choice, type DecisionRequest,
 } from '@/lib/lab/review-actions';
 import { CloseUp, PhotoView } from '@/components/lab/PhotoView';
+import { parseBoxDecision } from '@/lib/lab/relabels';
 import { cn } from '@/lib/utils';
+import { BoxFixer } from './BoxFixer';
 
 interface ListData {
   items: ReviewItem[];
@@ -26,7 +28,7 @@ const CHOICES: { id: Choice; label: string; key: string }[] = [
 
 function initialChoice(item: ReviewItem | undefined, d: Decision | null | undefined): Choice | null {
   if (!item) return null;
-  if (d?.scope === 'boxes') return d.value === 'delete' ? 'none' : d.value === 'keep' ? item.preselect : (d.value as Choice);
+  if (d?.scope === 'boxes') return d.value === 'delete' ? 'none' : d.value === 'keep' ? item.preselect : (parseBoxDecision(d.value)?.cls ?? item.preselect);
   return item.preselect;
 }
 
@@ -36,6 +38,9 @@ export function Reviewer({ listId }: { listId: string }) {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [busy, setBusy] = useState(false);
+  // Fixing the boxes of the open photo (BoxFixer); saving reloads the list so every item shows the new boxes.
+  const [fixing, setFixing] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -53,7 +58,7 @@ export function Reviewer({ listId }: { listId: string }) {
       })
       .catch((e) => alive && setError(e.message));
     return () => { alive = false; };
-  }, [listId]);
+  }, [listId, reloadTick]);
 
   const item = data?.items[index];
   const decision = item ? data?.decisions[item.id] ?? null : null;
@@ -99,7 +104,8 @@ export function Reviewer({ listId }: { listId: string }) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (fixing || e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
+      if ((e.key === 'b' || e.key === 'B') && item?.boxes) { setFixing(true); e.preventDefault(); return; }
       const pick = CHOICES.find((c) => c.key === e.key);
       if (pick && item?.boxRef) { setChoice(pick.id); e.preventDefault(); }
       else if (e.key === 'Enter') { void save(); e.preventDefault(); }
@@ -110,7 +116,15 @@ export function Reviewer({ listId }: { listId: string }) {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [item, save, skipPhoto, undo, move]);
+  }, [item, save, skipPhoto, undo, move, fixing]);
+
+  if (fixing && item?.boxes) {
+    return (
+      <div className="animate-appear">
+        <BoxFixer key={item.id} item={item} onCancel={() => setFixing(false)} onSaved={() => { setFixing(false); setReloadTick((t) => t + 1); }} />
+      </div>
+    );
+  }
 
   return (
     <div className="animate-appear">
@@ -160,6 +174,13 @@ export function Reviewer({ listId }: { listId: string }) {
               </div>
             )}
 
+            {item.boxes && (
+              <button type="button" onClick={() => setFixing(true)} title="Move, resize, delete or add boxes on this photo (B)"
+                className="h-9 rounded-xl border border-primary/40 bg-primary/5 text-primary text-xs font-bold hover:bg-primary/10">
+                Fix boxes{item.draft ? ` · ${item.draft.by} has a draft` : ''} (B)
+              </button>
+            )}
+
             <div className="flex gap-2">
               <button type="button" onClick={() => void skipPhoto()} disabled={busy} title="Not sure? Skip it and it won't be used (S)"
                 className="h-10 px-3 shrink-0 rounded-xl border border-border bg-white text-xs font-bold flex items-center gap-1.5 text-muted-foreground hover:text-destructive disabled:opacity-50">
@@ -177,7 +198,7 @@ export function Reviewer({ listId }: { listId: string }) {
               <button type="button" onClick={() => void undo()} disabled={!decision || busy} className="flex items-center gap-1 font-bold text-muted-foreground hover:text-foreground disabled:opacity-40"><RotateCcw size={13} /> Undo</button>
               <button type="button" onClick={() => move(1)} className="flex items-center gap-1 font-bold text-muted-foreground hover:text-foreground">Next <ArrowRight size={14} /></button>
             </div>
-            <p className="text-[11px] text-muted-foreground text-center">Keys: 1–8 pick · Enter save · S skip · ← → move · U undo</p>
+            <p className="text-[11px] text-muted-foreground text-center">Keys: 1–{CHOICES.length} pick · B fix boxes · Enter save · S skip · ← → move · U undo</p>
           </div>
         </div>
       )}

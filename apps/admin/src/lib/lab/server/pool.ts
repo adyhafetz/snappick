@@ -53,14 +53,15 @@ const nextGroup = (photos: OwnPhoto[], source: PhotoSource) => photos.filter((p)
  * otherwise it starts a new item. Photos must be added oldest first for this to work, which the import does.
  */
 export async function importOwnPhoto(bytes: Buffer, takenAt: number | null): Promise<OwnPhoto> {
+  const upright = sharp(bytes).rotate();
+  // A broken or unsupported file throws here and nothing is saved. All the slow image work is done first, and the pool is
+  // then read, changed and written in one go with no await between, so simultaneous imports cannot lose each other's photo or share a stem.
+  const small = await upright.clone().resize(SIGNATURE_WIDTH, SIGNATURE_HEIGHT, { fit: 'fill' }).removeAlpha().raw().toBuffer();
+  const jpeg = await upright.resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
   const photos = readPool();
   const stem = stemFor(nextNumber(photos));
   fs.mkdirSync(path.dirname(imageFile(stem)), { recursive: true });
-  const upright = sharp(bytes).rotate();
-  // A broken or unsupported file throws here and nothing is saved.
-  const small = await upright.clone().resize(SIGNATURE_WIDTH, SIGNATURE_HEIGHT, { fit: 'fill' }).removeAlpha().raw().toBuffer();
-  await upright.resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toFile(imageFile(stem) + '.part');
-  fs.renameSync(imageFile(stem) + '.part', imageFile(stem));
+  writeAtomic(imageFile(stem), jpeg);
   const sig = signature(new Uint8Array(small));
   const own = inOrder(photos.filter((p) => p.source === 'own'));
   const prev = takenAt === null ? own[own.length - 1] : own.filter((p) => p.takenAt !== null && p.takenAt <= takenAt).pop();
@@ -85,8 +86,22 @@ export function addAppPhoto(image: Buffer, items: PhotoItem[], ref: string, take
   return photo;
 }
 
-/** Scans already in the pool, so a sync adds only the new ones. */
-export const appRefs = (): Set<string> => new Set(readPool().filter((p) => p.ref).map((p) => p.ref as string));
+const removedFile = () => path.join(poolDir(), '_removed.json');
+/** Scans of photos the admin deleted, so the next sync does not bring them back. Forgotten once the person stops sharing the scan. */
+function readRemoved(): string[] {
+  try {
+    const list = (JSON.parse(fs.readFileSync(removedFile(), 'utf8')) as { scans?: unknown }).scans;
+    return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+function writeRemoved(scans: string[]) {
+  writeAtomic(removedFile(), JSON.stringify({ scans: [...new Set(scans)] }, null, 1) + '\n');
+}
+
+/** Scans a sync must not add: the ones already in the pool and the ones the admin deleted. */
+export const appRefs = (): Set<string> => new Set([...readPool().filter((p) => p.ref).map((p) => p.ref as string), ...readRemoved()]);
 
 /** Removes photos from the app whose scan is no longer shared (the person turned sharing off). Returns how many. */
 export function dropWithdrawn(stillShared: Set<string>): number {
@@ -94,6 +109,9 @@ export function dropWithdrawn(stillShared: Set<string>): number {
   const gone = photos.filter((p) => p.source === 'app' && p.ref && !stillShared.has(p.ref));
   for (const p of gone) fs.rmSync(imageFile(p.stem), { force: true });
   if (gone.length) writePool(photos.filter((p) => !gone.includes(p)));
+  const removed = readRemoved();
+  const keep = removed.filter((r) => stillShared.has(r));
+  if (keep.length !== removed.length) writeRemoved(keep);
   return gone.length;
 }
 
@@ -158,7 +176,7 @@ export function saveLabel(stem: string, change: Change, wholeGroup: boolean, by:
     if (photo.status !== 'rejected') photo.status = photo.items.length ? 'labelled' : 'new';
     if (wholeGroup && change.cls !== undefined) {
       for (const m of groupMembers(photos, stem)) {
-        if (m !== photo && m.items.length === 1) { m.items[0].cls = change.cls as WasteClass; m.by = by; }
+        if (m !== photo && m.status !== 'approved' && m.status !== 'rejected' && m.items.length === 1) { m.items[0].cls = change.cls as WasteClass; m.by = by; }
       }
     }
   }
@@ -228,6 +246,8 @@ export function suggestOwnItems(): OwnPhoto[] {
 export function deletePhoto(stem: string): OwnPhoto[] {
   const photos = readPool();
   if (!photos.some((p) => p.stem === stem)) throw new Error('No such photo.');
+  const ref = photos.find((p) => p.stem === stem)?.ref;
+  if (ref) writeRemoved([...readRemoved(), ref]);
   fs.rmSync(imageFile(stem), { force: true });
   const rest = photos.filter((p) => p.stem !== stem);
   writePool(rest);
@@ -270,24 +290,35 @@ export function dropInfo(): { folder: string; waiting: number } {
  * Adds every photo in a folder (the drop folder, or for example the phone's camera folder copied to this computer). The
  * capture time comes from the file name, or else from the file's date. With moveTo, each photo that was added is moved there.
  */
-export async function importOwnFolder(folder: string, moveTo?: string): Promise<{ added: number; failed: string[] }> {
+export async function importOwnFolder(folder: string, moveTo?: string): Promise<{ added: number; failed: string[]; notMoved?: string[] }> {
   if (!path.isAbsolute(folder) || !fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) throw new Error('Give the full path of a folder on this computer, for example C:\\Users\\you\\Pictures\\my-photos.');
   const names = fs.readdirSync(folder).filter((n) => PHOTO_FILE.test(n)).sort();
   if (!names.length) throw new Error('No .jpg, .png or .webp photos in that folder.');
   const items = names.map((n) => ({ n, t: takenAtFromName(n) ?? Math.round(fs.statSync(path.join(folder, n)).mtimeMs) })).sort((a, b) => a.t - b.t);
   let added = 0;
   const failed: string[] = [];
+  const notMoved: string[] = [];
   if (moveTo) fs.mkdirSync(moveTo, { recursive: true });
   for (const { n, t } of items) {
     try {
       await importOwnPhoto(fs.readFileSync(path.join(folder, n)), t);
       added += 1;
-      if (moveTo) fs.renameSync(path.join(folder, n), path.join(moveTo, fs.existsSync(path.join(moveTo, n)) ? `${Date.now()}-${n}` : n));
     } catch {
       failed.push(n);
+      continue;
+    }
+    // The photo is in the pool now: a move that fails must not count it as failed (it would be added again next time).
+    if (moveTo) {
+      const from = path.join(folder, n);
+      const to = path.join(moveTo, fs.existsSync(path.join(moveTo, n)) ? `${Date.now()}-${n}` : n);
+      try {
+        try { fs.renameSync(from, to); } catch { fs.copyFileSync(from, to); fs.rmSync(from); }
+      } catch {
+        notMoved.push(n);
+      }
     }
   }
-  return { added, failed };
+  return { added, failed, ...(notMoved.length ? { notMoved } : {}) };
 }
 
 /** Adds the photos in the drop folder. */

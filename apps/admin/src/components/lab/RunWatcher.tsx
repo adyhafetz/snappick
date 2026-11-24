@@ -37,8 +37,11 @@ export function RunWatcher() {
       if (!stop && active) timer = setTimeout(tick, 60_000);
     }
     void tick();
+    // A run started on the Train page: poll again even if the watcher had gone idle.
+    const restart = () => { clearTimeout(timer); void tick(); };
+    window.addEventListener('lab-runs-changed', restart);
     const clock = setInterval(() => setNow(Date.now()), 30_000);
-    return () => { stop = true; clearTimeout(timer); clearInterval(clock); };
+    return () => { stop = true; clearTimeout(timer); clearInterval(clock); window.removeEventListener('lab-runs-changed', restart); };
   }, [pathname]);
 
   const running = runs.find(isRunning);

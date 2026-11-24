@@ -46,7 +46,7 @@ export function parseExperiment(file: string, text: string): ExperimentRow {
   }
 }
 
-/** The dataset whose accuracy ranks runs: the first one (the clean photos, the 90% target). */
+/** The dataset whose accuracy ranks runs: the first one listed in the run (the clean photos). */
 export function primaryDataset(rows: ExperimentRow[]): string | null {
   return rows.find((r) => r.result)?.result?.datasets[0]?.id ?? null;
 }

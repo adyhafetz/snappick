@@ -1,7 +1,8 @@
-import { isWasteClass } from './classes';
+import { isWasteClass, type WasteClass } from './classes';
 import { fromFrame, frameBox, type CocoPhoto } from './coco';
 import type { DatasetEntry } from './datasets';
-import { CHECKS, checkQueueId, imageUrl, type Box, type CheckName, type ReviewItem } from './review';
+import { emptyRelabels, type Relabels } from './relabels';
+import { CHECKS, checkQueueId, effectiveBoxes, imageUrl, type Box, type CheckName, type ReviewItem } from './review';
 import type { YoloRow } from './yolo';
 
 /** One row of label_check.csv (written by the baseline notebook). source = dataset id. */
@@ -55,6 +56,20 @@ export interface PhotoLookup {
   yolo(datasetId: string, photoRef: string): YoloRow[] | null;
   /** COCO dataset photo, or null when its labels are not on this computer. */
   coco(datasetId: string, photoRef: string): CocoPhoto | null;
+  /** The saved decisions of a dataset, so the boxes shown are the ones training would use. */
+  relabels?(datasetId: string): Relabels;
+}
+
+export type BaseBox = { ref: string; cls: WasteClass; box: Box };
+
+/** The boxes of a YOLO photo that training can use (classes mapped to one of the six labels), with their box refs. */
+export function yoloBase(ds: DatasetEntry, photoRef: string, labels: YoloRow[]): BaseBox[] {
+  return labels.flatMap((l) => { const c = ds.classIds?.[l.cls]; return isWasteClass(c) ? [{ ref: `${photoRef}#${l.line}`, cls: c, box: l.box }] : []; });
+}
+
+/** The same for a COCO photo (boxes inside the training frame, classes through the dataset's classMap). */
+export function cocoBase(ds: DatasetEntry, photo: CocoPhoto): BaseBox[] {
+  return photo.boxes.flatMap((b) => { const c = ds.classMap?.[b.name]; return isWasteClass(c) ? [{ ref: `${photo.split}/${b.ann.id}`, cls: c, box: b.box }] : []; });
 }
 
 /** Items for one "check after training" queue. Rows whose photo is not on this computer are counted as missing. */
@@ -67,6 +82,7 @@ export function labelCheckItems(rows: LabelCheckRow[], check: CheckName, lookup:
     if (!ds) { missing++; continue; }
     const boxRef = r.box_ref || null;
     let target: Box, context: ReviewItem['context'], crop: Box | null = null;
+    const base: BaseBox[] = [];
     if (ds.labels === 'yolo') {
       const labels = lookup.yolo(ds.id, r.photo_ref);
       if (!labels) { missing++; continue; }
@@ -74,6 +90,7 @@ export function labelCheckItems(rows: LabelCheckRow[], check: CheckName, lookup:
       context = labels
         .filter((l) => `${r.photo_ref}#${l.line}` !== boxRef)
         .map((l) => ({ box: l.box, label: ds.classIds?.[l.cls] ?? `class ${l.cls}` }));
+      base.push(...yoloBase(ds, r.photo_ref, labels));
     } else {
       const photo = lookup.coco(ds.id, r.photo_ref);
       if (!photo) { missing++; continue; }
@@ -83,6 +100,7 @@ export function labelCheckItems(rows: LabelCheckRow[], check: CheckName, lookup:
       context = photo.boxes
         .filter((b) => `${photo.split}/${b.ann.id}` !== boxRef)
         .map((b) => ({ box: b.box, label: ds.classMap?.[b.name] ?? b.name }));
+      base.push(...cocoBase(ds, photo));
     }
     const labelClass = isWasteClass(r.label_class) ? r.label_class : null;
     items.push({
@@ -99,6 +117,7 @@ export function labelCheckItems(rows: LabelCheckRow[], check: CheckName, lookup:
       // e.g. "Labelled paper. Which is right?" with "Model says: food_waste" below it
       suggestion: { cls: isWasteClass(r.model_class) ? r.model_class : '', confidence: r.confidence },
       preselect: labelClass,
+      boxes: effectiveBoxes(base, lookup.relabels?.(ds.id) ?? emptyRelabels(), r.photo_ref),
     });
   }
   return { items, missing };

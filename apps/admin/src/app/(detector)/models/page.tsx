@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { computeFileSha256 } from '@/lib/crypto';
+import { CLASSES } from '@/lib/lab/classes';
 import {
   RefreshCw,
   CheckCircle2,
@@ -35,7 +36,6 @@ interface ModelVersion {
   };
 }
 
-const LABELS = ['plastic', 'glass', 'metal', 'paper', 'food_waste', 'general_waste'];
 const pct = (n: number) => (n * 100).toFixed(2);
 const ACCURACY_THRESHOLD = 0.65; // 65% mAP threshold for green recommendation
 
@@ -58,6 +58,18 @@ export default function ModelsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<ModelVersion | null>(null);
+  const [resetConfirm, setResetConfirm] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  function clearForm() {
+    setNewVersion('');
+    setNewFileName('');
+    setNewSizeMb('');
+    setNewAccuracy('');
+    setNewSha256('');
+    setSelectedFile(null);
+    setFormError(null);
+  }
 
   const loadModels = useCallback(async () => {
     setLoading(true);
@@ -89,6 +101,7 @@ export default function ModelsPage() {
       setSelectedFile(file);
       setNewFileName(file.name);
       setNewSizeMb((file.size / (1024 * 1024)).toFixed(1));
+      setNewSha256('');
 
       try {
         const hash = await computeFileSha256(file);
@@ -102,6 +115,7 @@ export default function ModelsPage() {
   // Set selected model as active live model
   async function handleActivateModel() {
     if (!useConfirmModal.model) return;
+    setActionError(null);
     setSaving(true);
     try {
       const { error } = await supabase.rpc('admin_approve_model_version', {
@@ -117,7 +131,8 @@ export default function ModelsPage() {
       setUseConfirmModal({ visible: false, model: null });
       await loadModels();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Activation failed');
+      setUseConfirmModal({ visible: false, model: null });
+      setActionError(err instanceof Error ? err.message : 'Activation failed');
     } finally {
       setSaving(false);
     }
@@ -125,11 +140,12 @@ export default function ModelsPage() {
 
   // Rollback to bundled baseline v0
   async function handleResetToBaseModel() {
-    if (!confirm('Revert mobile app back to the built-in Base Model (v0)?')) return;
+    if (!activeModel || activeModel.version === 'v0') { setResetConfirm(false); return; }
+    setActionError(null);
     setSaving(true);
     try {
       const { error } = await supabase.rpc('admin_rollback_model_version', {
-        p_version: activeModel?.version ?? 'v1',
+        p_version: activeModel.version,
         p_reason: 'Admin reverted back to base model v0',
       });
 
@@ -137,8 +153,9 @@ export default function ModelsPage() {
       setNotice('Active model switched back to built-in Base Model (v0).');
       await loadModels();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Reset failed');
+      setActionError(err instanceof Error ? err.message : 'Reset failed');
     } finally {
+      setResetConfirm(false);
       setSaving(false);
     }
   }
@@ -146,6 +163,7 @@ export default function ModelsPage() {
   // Delete a rejected model (never the live model or the bundled baseline; the database enforces it too)
   async function handleDeleteModel() {
     if (!deleteConfirm) return;
+    setActionError(null);
     setSaving(true);
     try {
       const { data, error } = await supabase.rpc('admin_delete_model_version', {
@@ -162,7 +180,8 @@ export default function ModelsPage() {
       setDeleteConfirm(null);
       await loadModels();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Delete failed');
+      setDeleteConfirm(null);
+      setActionError(err instanceof Error ? err.message : 'Delete failed');
     } finally {
       setSaving(false);
     }
@@ -202,17 +221,13 @@ export default function ModelsPage() {
       const versionTag = newVersion.trim().toLowerCase();
       const fileName = newFileName.trim();
       const storagePath = `${versionTag}/${fileName}`;
-      const bytes = selectedFile
-        ? selectedFile.size
-        : Math.round(parseFloat(newSizeMb || '12.7') * 1024 * 1024);
+      const bytes = selectedFile.size;
 
-      if (selectedFile) {
-        const { error: uploadErr } = await supabase.storage
-          .from('models')
-          .upload(storagePath, selectedFile, { upsert: true });
+      const { error: uploadErr } = await supabase.storage
+        .from('models')
+        .upload(storagePath, selectedFile, { upsert: true });
 
-        if (uploadErr) throw uploadErr;
-      }
+      if (uploadErr) throw uploadErr;
       const accTyped = parseFloat(newAccuracy);
       const accMap = Number.isFinite(accTyped) && accTyped > 0 && accTyped <= 100 ? accTyped / 100 : null;
 
@@ -221,7 +236,7 @@ export default function ModelsPage() {
           version: versionTag,
           role: 'candidate',
           status: 'approved',
-          sha256: newSha256 || 'manual-hash',
+          sha256: newSha256,
           size_bytes: bytes,
           storage_path: storagePath,
           rollout_percent: 0,
@@ -229,7 +244,7 @@ export default function ModelsPage() {
           manifest: {
             version: versionTag,
             file: fileName,
-            labels: LABELS,
+            labels: [...CLASSES],
             input: { width: 384, height: 384, resize: 'centre_crop' },
             ...(accMap != null ? { accuracy_map50: accMap } : {}),
           },
@@ -241,20 +256,17 @@ export default function ModelsPage() {
 
       setNotice(`Model ${versionTag.toUpperCase()} uploaded successfully! Press Use to make it live.`);
       setAddModal(false);
-      setNewVersion('');
-      setNewFileName('');
-      setNewSizeMb('');
-      setSelectedFile(null);
+      clearForm();
       await loadModels();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Upload failed');
+      setFormError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setSaving(false);
     }
   }
 
   function formatBytes(bytes: number): string {
-    if (!bytes) return '12.7 MB';
+    if (!bytes) return 'size unknown';
     const mb = bytes / (1024 * 1024);
     return `${mb.toFixed(1)} MB`;
   }
@@ -282,7 +294,7 @@ export default function ModelsPage() {
           </Button>
           <Button
             size="sm"
-            onClick={() => { setFormError(null); setAddModal(true); }}
+            onClick={() => { clearForm(); setAddModal(true); }}
             className="h-9 px-4 rounded-xl font-bold text-xs gap-2 bg-primary hover:bg-primary-dark text-white"
           >
             <Upload size={13} />
@@ -290,6 +302,16 @@ export default function ModelsPage() {
           </Button>
         </div>
       </div>
+
+      {actionError && (
+        <button
+          onClick={() => setActionError(null)}
+          role="alert"
+          className="w-full text-left mb-4 px-4 py-3 rounded-2xl border border-rose-500/25 bg-rose-500/10 text-rose-700 text-xs font-bold"
+        >
+          {actionError}
+        </button>
+      )}
 
       {notice && (
         <button
@@ -341,9 +363,9 @@ export default function ModelsPage() {
               {liveAcc != null ? `${pct(liveAcc)}% accuracy` : 'Accuracy not measured yet'} · {formatBytes(activeModel?.size_bytes || 0)}
             </div>
           </div>
-          {liveVersion !== 'v0' && (
+          {liveVersion !== 'v0' && !resetConfirm && (
             <button
-              onClick={() => void handleResetToBaseModel()}
+              onClick={() => setResetConfirm(true)}
               disabled={saving}
               aria-label="Go back to the built-in detector"
               title="Go back to the built-in detector"
@@ -354,6 +376,25 @@ export default function ModelsPage() {
             </button>
           )}
         </div>
+        {resetConfirm && (
+          <div className="relative px-5 pb-4 flex flex-wrap items-center gap-2 text-xs font-bold text-white">
+            <span className="mr-auto">Go back to the built-in detector (v0)?</span>
+            <button
+              onClick={() => setResetConfirm(false)}
+              disabled={saving}
+              className="h-8 px-3 rounded-xl border border-white/30 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={() => void handleResetToBaseModel()}
+              disabled={saving}
+              className="h-8 px-3 rounded-xl bg-white text-primary disabled:opacity-50"
+            >
+              {saving ? 'Switching...' : 'Go back'}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Versions */}
@@ -576,7 +617,7 @@ export default function ModelsPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setAddModal(false)}
+                  onClick={() => { setAddModal(false); clearForm(); }}
                   disabled={saving}
                   className="flex-1 h-10 rounded-xl text-xs font-bold"
                 >

@@ -10,11 +10,13 @@ function Lists() {
   const [lists, setLists] = useState<QueueSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    fetch('/api/lab/lists').then(async (r) => {
-      const body = await r.json();
-      if (!r.ok) setError(body.error);
-      else setLists(body.lists);
-    });
+    fetch('/api/lab/lists')
+      .then(async (r) => {
+        const body = await r.json();
+        if (!r.ok) setError(body.error);
+        else setLists(body.lists);
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
   return (
@@ -23,7 +25,7 @@ function Lists() {
       {error && <p className="rounded-2xl bg-destructive/10 border border-destructive/20 p-3 text-sm font-semibold text-destructive">{error}</p>}
       {!lists && !error && <p className="text-sm text-muted-foreground">Loading…</p>}
       {lists && lists.length === 0 && (
-        <p className="text-sm text-muted-foreground">Nothing to label. Download a dataset on the <Link className="underline" href="/data">Datasets</Link> page first.</p>
+        <p className="text-sm text-muted-foreground">Nothing to label. Download a dataset on the <Link className="underline" href="/data">Data</Link> page first.</p>
       )}
       {lists && lists.length > 0 && (
         <div className="grid gap-3 md:grid-cols-2">

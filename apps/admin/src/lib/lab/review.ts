@@ -1,4 +1,4 @@
-import type { Relabels } from './relabels';
+import { addedBoxes, formatBoxDecision, parseBoxDecision, type Relabels } from './relabels';
 import type { WasteClass } from './classes';
 
 /** A box normalised to the whole photo (0..1). */
@@ -38,6 +38,45 @@ export interface ReviewItem {
   labelText: string;
   suggestion: { cls: WasteClass | ''; confidence: number } | null;
   preselect: WasteClass | null;
+  /** Every box of the photo as training would use it now (decisions applied); set when the photo's boxes can be edited. */
+  boxes?: EditBox[];
+  /** A draft (made by an AI reviewer) for this item. It is only shown; a person's Save is what records anything. */
+  draft?: Draft | null;
+}
+
+/** One box of a photo in the box editor. base = what the dataset itself has (null for a box a person added). */
+export interface EditBox {
+  /** The box ref in ml/relabels (dataset box, or "<photo ref>#+<k>" for an added one); null for a box drawn just now. */
+  ref: string | null;
+  cls: WasteClass;
+  box: Box;
+  base: { cls: WasteClass; box: Box } | null;
+}
+
+/** A draft for an item: add a box, move the box under review, or delete it. */
+export interface Draft {
+  kind: 'add' | 'move' | 'delete';
+  cls: WasteClass | null;
+  box: Box | null;
+  by: string;
+  confidence: string;
+  note: string;
+}
+
+/** The key of an item in a drafts file (ml/data/review-suggestions/<dataset id>.json). */
+export const draftKey = (item: Pick<ReviewItem, 'boxRef' | 'photoRef' | 'target'>): string =>
+  item.boxRef ?? `${item.photoRef}|${formatBoxDecision(null, item.target)}`;
+
+/** The boxes of a photo after the saved decisions: deleted ones are gone, moved ones moved, added ones included. */
+export function effectiveBoxes(base: { ref: string; cls: WasteClass; box: Box }[], rel: Relabels, photoRef: string): EditBox[] {
+  const out: EditBox[] = [];
+  for (const b of base) {
+    const d = parseBoxDecision(rel.boxes[b.ref]);
+    if (d?.delete) continue;
+    out.push({ ref: b.ref, cls: d?.cls ?? b.cls, box: d?.box ?? b.box, base: { cls: b.cls, box: b.box } });
+  }
+  for (const a of addedBoxes(rel, photoRef)) out.push({ ref: a.ref, cls: a.cls, box: a.box, base: null });
+  return out;
 }
 
 export interface Decision {
@@ -56,5 +95,5 @@ export function decisionFor(item: ReviewItem, store: Record<string, Relabels>): 
 }
 
 export function imageUrl(datasetId: string, photoRef: string): string {
-  return `/api/image?dataset=${encodeURIComponent(datasetId)}&ref=${encodeURIComponent(photoRef)}`;
+  return `/api/lab/image?dataset=${encodeURIComponent(datasetId)}&ref=${encodeURIComponent(photoRef)}`;
 }

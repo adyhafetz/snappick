@@ -22,34 +22,58 @@ export interface CommunitySample {
   removed: { class_name: string; class_index: number; bbox: number[]; detection_id: string }[];
 }
 
+const PAGE = 1000;
+const CHUNK = 100;
+
+/** Reads every row of a query, a page at a time: Supabase returns at most 1000 rows per request and does not say when it cut the list short. */
+async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
+    if ((data?.length ?? 0) < PAGE) return rows;
+  }
+}
+
+/** Reads the rows whose scan_id is in the list, a few ids per request (a long list in the URL fails) and page by page. */
+async function rowsForScans<T>(ids: string[], page: (chunk: string[], from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (let i = 0; i < ids.length; i += CHUNK) rows.push(...(await allRows((from, to) => page(ids.slice(i, i + CHUNK), from, to))));
+  return rows;
+}
+
 /**
  * The photos people chose to share for training (storage consent and training opt-in) with their boxes. A scan whose label
  * edit an admin has not checked yet is left out; checked edits change or remove the box. Shared by the JSON export and the
  * sync that fills the pool's inbox.
  */
 export async function communitySamples(supabase: SupabaseClient, opts: { includePending?: boolean } = {}): Promise<CommunitySample[]> {
-  const { data: scans, error: scansErr } = await supabase
+  const scans = await allRows((from, to) => supabase
     .from('scans')
     .select('id, image_path, image_width, image_height, created_at')
     .eq('image_storage_consent', true)
     .eq('training_opt_in', true)
-    .not('image_path', 'is', null);
-  if (scansErr) throw scansErr;
-  if (!scans?.length) return [];
-  const scanIds = scans.map((s) => s.id);
-  const { data: detections, error: detErr } = await supabase
+    .not('image_path', 'is', null)
+    .order('id')
+    .range(from, to));
+  if (!scans.length) return [];
+  const scanIds = scans.map((s) => s.id as string);
+  const detections = await rowsForScans(scanIds, (chunk, from, to) => supabase
     .from('detections')
     .select('id, scan_id, model_label, app_class, box_x1, box_y1, box_x2, box_y2')
-    .in('scan_id', scanIds);
-  if (detErr) throw detErr;
-  const { data: feedback, error: fbErr } = await supabase
+    .in('scan_id', chunk)
+    .order('id')
+    .range(from, to));
+  const feedback = await rowsForScans(scanIds, (chunk, from, to) => supabase
     .from('label_feedback')
     .select('id, scan_id, detection_id, original_model_label, corrected_app_class, feedback_type, collector_verified_at')
-    .in('scan_id', scanIds);
-  if (fbErr) throw fbErr;
+    .in('scan_id', chunk)
+    .order('id')
+    .range(from, to));
 
-  const feedbackByScan = new Map<string, NonNullable<typeof feedback>>();
-  (feedback || []).forEach((fb) => {
+  const feedbackByScan = new Map<string, typeof feedback>();
+  feedback.forEach((fb) => {
     const list = feedbackByScan.get(fb.scan_id) || [];
     list.push(fb);
     feedbackByScan.set(fb.scan_id, list);
@@ -63,7 +87,7 @@ export async function communitySamples(supabase: SupabaseClient, opts: { include
     if (pendingRows.length && !opts.includePending) continue;
     const annotations: CommunitySample['annotations'] = [];
     const removed: CommunitySample['removed'] = [];
-    for (const det of (detections || []).filter((d) => d.scan_id === scan.id)) {
+    for (const det of detections.filter((d) => d.scan_id === scan.id)) {
       if (det.box_x1 == null || det.box_y1 == null || det.box_x2 == null || det.box_y2 == null) continue;
       const x1 = Number(det.box_x1), y1 = Number(det.box_y1), x2 = Number(det.box_x2), y2 = Number(det.box_y2);
       const cx = Number(((x1 + x2) / 2).toFixed(6)), cy = Number(((y1 + y2) / 2).toFixed(6));
@@ -120,9 +144,8 @@ export async function pendingShared(supabase: SupabaseClient): Promise<number> {
 
 /** The scans whose owners still share them for training (both consents on), whether or not a label edit waits for review. */
 async function sharedScanIds(supabase: SupabaseClient): Promise<Set<string>> {
-  const { data, error } = await supabase.from('scans').select('id').eq('image_storage_consent', true).eq('training_opt_in', true).not('image_path', 'is', null);
-  if (error) throw error;
-  return new Set((data ?? []).map((s) => s.id as string));
+  const rows = await allRows((from, to) => supabase.from('scans').select('id').eq('image_storage_consent', true).eq('training_opt_in', true).not('image_path', 'is', null).order('id').range(from, to));
+  return new Set(rows.map((s) => s.id as string));
 }
 
 /**

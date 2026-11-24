@@ -1,6 +1,6 @@
 /**
  * Kaggle from the lab's server (never the browser). Credentials come from apps/admin/.env.local, ignored by
- * Git. Push and status use the same calls as the admin's Retrain button; the output listing uses the endpoint of
+ * Git. Push and status use the same calls as the admin's Train page; the output listing uses the endpoint of
  * Kaggle's official client (kagglesdk: KernelsApiService/ListKernelSessionOutput).
  */
 export function kaggleConfig() {

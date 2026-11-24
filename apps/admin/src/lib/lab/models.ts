@@ -1,16 +1,19 @@
 import { DEFAULT_PIPELINE } from './pipeline';
 
 /**
- * The four models SnapPick trains and compares, on exactly the same data and settings: YOLOv8 and YOLO11, Nano and Small.
+ * The models SnapPick trains and compares, on exactly the same data and settings: YOLOv8, YOLO11 and YOLO26, Nano and Small.
  * All are Ultralytics detection models that export to the TFLite layout the app reads (input [1, 3, 384, 384], output
- * [1, 10, 3024]); the notebook checks this after every export. Sizes marked measured come from SnapPick's own exports; the
- * others are estimates (4 bytes per weight).
+ * [1, 10, 3024]); the notebook checks this after every export (YOLO26 is exported with the default raw head, not its
+ * NMS-free head, so the app's decoder and NMS stay as they are). Sizes marked measured come from SnapPick's own exports;
+ * the others are estimates (4 bytes per weight; the YOLO26 ones from the parameter counts Ultralytics lists, unchecked).
  */
 export const MODELS = [
   { id: 'yolov8n', name: 'YOLOv8 Nano', sizeMb: 12.1, measured: true },
   { id: 'yolo11n', name: 'YOLO11 Nano', sizeMb: 10.1, measured: true },
   { id: 'yolov8s', name: 'YOLOv8 Small', sizeMb: 45, measured: false },
   { id: 'yolo11s', name: 'YOLO11 Small', sizeMb: 36.1, measured: true },
+  { id: 'yolo26n', name: 'YOLO26 Nano', sizeMb: 9.6, measured: false },
+  { id: 'yolo26s', name: 'YOLO26 Small', sizeMb: 38, measured: false },
 ] as const;
 export type ModelId = (typeof MODELS)[number]['id'];
 export const DEFAULT_MODEL: ModelId = 'yolo11s';
