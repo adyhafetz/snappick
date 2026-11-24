@@ -1,5 +1,6 @@
 // Builds the curated training sources for the 6-label model (docs/DATASETS.md), from raw downloads in
-// ml/data/_incoming and the Garbage Classification photos in ml/data/garbage-classification.
+// ml/data/_incoming (real-world-5class, household-waste, mrs). The Garbage Classification subset is NOT built here any
+// more: ml/datasets.json takes it ready-made from the Kaggle dataset adyhafetz/snappick-garbage-subset.
 //
 //   node scripts/curate-datasets.mjs     (from the repository root; needs sharp, which the admin app installs)
 //
@@ -10,6 +11,8 @@
 //   - leaves out photos that contain a class that cannot be mapped (hazards, electronics, ambiguous cups),
 //   - samples a balanced, capped set so training stays short (see CAPS below).
 // It is deterministic (fixed seed) and prints the counts that go into datasets.json "listed".
+// Each source is checked BEFORE its output folder is replaced, one failing source does not stop the others, and
+// ml/data/curation-report.json is always written (with an "error" entry for a source that failed). Exit code 1 if any failed.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -61,6 +64,7 @@ async function roboflowPhotos(dir) {
 }
 
 async function writeSource(id, photos, { resize } = {}) {
+  if (!photos.length) throw new Error(`${id}: no photos to write; the existing folder is left untouched`);
   const root = path.join(ML, 'data', 'public', id);
   fs.rmSync(root, { recursive: true, force: true });
   mk(path.join(root, 'images')); mk(path.join(root, 'labels'));
@@ -77,26 +81,38 @@ async function writeSource(id, photos, { resize } = {}) {
 }
 
 const report = [];
+let failed = 0;
+/** Runs one source; a failure is recorded in the report instead of stopping the rest. */
+async function step(id, needs, fn) {
+  try {
+    for (const d of needs) if (!fs.existsSync(d)) throw new Error(`missing input: ${path.relative(ML, d)}`);
+    await fn();
+  } catch (e) {
+    failed++;
+    report.push({ id, error: String(e && e.message ? e.message : e) });
+    console.error(`[${id}] failed: ${e && e.message ? e.message : e}`);
+  }
+}
 
 // ---- Real-World Waste 5-class (Roboflow): glass, metal, organic, paper, plastic. All unique photos, kept as they are.
-{
+await step('real-world-waste', [path.join(IN, 'real-world-5class')], async () => {
   const all = await roboflowPhotos(path.join(IN, 'real-world-5class'));
   const photos = all.filter((p) => p.boxes.length > 0).map((p) => ({ ...p, stem: 'rw_' + p.key.replace(/[^A-Za-z0-9_-]/g, '_') }));
   report.push({ ...(await writeSource('real-world-waste', photos)), sourceFiles: all.reduce((n, p) => n + p.copies, 0), uniquePhotos: all.length });
-}
+});
 
 // ---- Household Waste (Roboflow): classes ids 0 egg shell, 1 glass, 2 cup (ambiguous: photos left out), 3 bag, 4 bottle,
 // 5 cutlery, 6 detergent bottle, 7 food container, 8 straw. Dense piles: every item boxed.
-{
+await step('household-waste', [path.join(IN, 'household-waste')], async () => {
   const all = await roboflowPhotos(path.join(IN, 'household-waste'));
   const photos = all.filter((p) => p.boxes.length > 0 && !p.boxes.some((v) => v[0] === '2')).map((p) => ({ ...p, stem: 'hw_' + p.key.replace(/[^A-Za-z0-9_-]/g, '_') }));
   report.push({ ...(await writeSource('household-waste', photos, { resize: 640 })), sourceFiles: all.reduce((n, p) => n + p.copies, 0), uniquePhotos: all.length, leftOutForCups: all.length - photos.length });
-}
+});
 
 // ---- MRS (ModelScope YizheDev/trash_detection). Class ids were read from the photos (the dataset has no names file):
 // 0 hazardous (batteries, medicine) and 4 metal+electronics (cables, plugs, cans) cannot be mapped: photos with them are left out.
 // 1 kitchen waste, 2 glass, 3 textiles, 5 wood and bamboo, 6 shoes and bags, 7 plastic, 8 residual (dirty dishes, ceramics), 9 paper.
-{
+await step('mrs-waste', [path.join(IN, 'mrs'), path.join(IN, 'mrs', '_label', 'image')], async () => {
   const MRS = path.join(IN, 'mrs');
   const images = new Map();
   for (let i = 1; i <= 8; i++) for (const f of fs.readdirSync(`${MRS}/_images${i}/images${i}`)) images.set(f.replace(/\.[^.]+$/, ''), `${MRS}/_images${i}/images${i}/${f}`);
@@ -137,31 +153,9 @@ const report = [];
     chosen.push(...[...multi, ...single].slice(0, CAP[kind]));
   }
   report.push({ ...(await writeSource('mrs-waste', chosen)), poolBeforeSampling: Object.fromEntries(Object.entries(pool).map(([k, v]) => [k, Object.values(v).reduce((n, l) => n + l.length, 0)])) });
-}
+});
 
-// ---- Garbage Classification subset: same folder layout as the original (<class>/images, <class>/labels), so the
-// existing relabel decisions keep their photo and box refs. A balanced sample of the photos you did not drop.
-{
-  const SRC = path.join(ML, 'data', 'garbage-classification');
-  const rel = JSON.parse(rd(path.join(ML, 'relabels', 'garbage-classification.json')));
-  const PER = { metal: 600, trash: 400, glass: 330, paper: 170, cardboard: 170, plastic: 330, biological: 330 };
-  const root = path.join(ML, 'data', 'public', 'garbage-classification-subset');
-  fs.rmSync(root, { recursive: true, force: true });
-  const kept = {};
-  let total = 0;
-  for (const [cls, n] of Object.entries(PER)) {
-    const imgDir = path.join(SRC, cls, 'images');
-    const files = shuffle(fs.readdirSync(imgDir).filter((f) => /\.(jpe?g|png)$/i.test(f)).filter((f) => rel.photos[`${cls}/images/${f}`] !== 'drop')).slice(0, n);
-    mk(path.join(root, cls, 'images')); mk(path.join(root, cls, 'labels'));
-    for (const f of files) {
-      fs.copyFileSync(path.join(imgDir, f), path.join(root, cls, 'images', f));
-      const lbl = path.join(SRC, cls, 'labels', f.replace(/\.[^.]+$/, '.txt'));
-      if (fs.existsSync(lbl)) fs.copyFileSync(lbl, path.join(root, cls, 'labels', f.replace(/\.[^.]+$/, '.txt')));
-    }
-    kept[cls] = files.length; total += files.length;
-  }
-  report.push({ id: 'garbage-classification-subset', photos: total, byFolder: kept });
-}
-
+mk(path.join(ML, 'data'));
 fs.writeFileSync(path.join(ML, 'data', 'curation-report.json'), JSON.stringify(report, null, 1));
 console.log(JSON.stringify(report, null, 1));
+if (failed) process.exit(1);

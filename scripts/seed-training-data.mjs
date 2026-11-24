@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const require = createRequire(import.meta.url);
-const sharp = require(path.join(root, 'apps/dataset-lab/node_modules/sharp'));
+const sharp = require(path.join(root, 'apps/admin/node_modules/sharp'));
 const { createClient } = require(path.join(here, 'node_modules/@supabase/supabase-js'));
 
 function readEnv(file) {
