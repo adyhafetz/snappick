@@ -50,7 +50,7 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'Is SnapPick an official collection scheme?', a: 'No. It is a community pilot for Perak. It is not an official municipal or statutory collection scheme.' },
   { q: 'Which phones does it work on?', a: 'Android phones. The app is installed directly from the Download page.' },
   { q: 'Where can I request a pickup?', a: 'Inside the 13 districts of Perak. You place a pin on the map and the app checks the district for you.' },
-  { q: 'What can the scanner recognise?', a: 'Plastic, glass, metal, paper and cardboard, food waste and general waste. Batteries, bulbs, chemicals and electronics are declared by you, never guessed by the app.' },
+  { q: 'What can the scanner recognise?', a: 'Plastic, glass, metal, paper (including cardboard), food waste and general waste. Batteries, bulbs, chemicals and electronics are declared by you, never guessed by the app.' },
   { q: 'Who can see where I live?', a: 'Only the collector who accepts your request sees your exact meeting spot. Everyone else sees an approximate spot snapped to a grid roughly a kilometre wide.' },
   { q: 'Does it work without internet?', a: 'Scanning runs on your phone, so it works offline. Scans are saved and uploaded when you reconnect.' },
   { q: 'Can I be both a resident and a collector?', a: 'Yes. Any account can request pickups and claim them. Collectors are the only people who get rated.' },

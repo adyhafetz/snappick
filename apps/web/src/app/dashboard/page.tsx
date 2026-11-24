@@ -13,7 +13,8 @@ export default async function DashboardPage() {
   try {
     snapshot = await fetchSnapshot();
   } catch (e) {
-    error = e instanceof Error ? e.message : 'Could not load the statistics.';
+    console.error('dashboard: could not load the statistics', e);
+    error = 'Could not load the statistics right now. Please try again later.';
   }
   return (
     <>

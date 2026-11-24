@@ -11,11 +11,16 @@ export interface LlmRequest {
 /**
  * Preferred: the `dashboard-ai` Supabase edge function, which holds the project's OPENAI_API_KEY secret
  * (the same one SnapBot in the mobile app uses). It is called with a shared secret, DASHBOARD_AI_SECRET.
- * Fallback for local work: OPENAI_API_KEY in .env.local. Returns null when neither is set or the call fails,
+ * Fallback for local work only (never in production): OPENAI_API_KEY in .env.local. Returns null when neither is set or the call fails,
  * so callers use their rule-based text instead.
  */
+/** The direct OpenAI key is read only outside production; production uses the gateway secret. */
+function devKey(): string | undefined {
+  return process.env.NODE_ENV !== 'production' ? process.env.OPENAI_API_KEY : undefined;
+}
+
 export function llmConfigured(): boolean {
-  return Boolean(process.env.DASHBOARD_AI_SECRET || process.env.OPENAI_API_KEY);
+  return Boolean(process.env.DASHBOARD_AI_SECRET || devKey());
 }
 
 export async function askLlm(r: LlmRequest): Promise<string | null> {
@@ -37,7 +42,7 @@ export async function askLlm(r: LlmRequest): Promise<string | null> {
       const b = (await res.json()) as { content?: string };
       return b.content?.trim() || null;
     }
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = devKey();
     if (!apiKey) return null;
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',

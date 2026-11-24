@@ -16,6 +16,7 @@ export async function GET(req: Request) {
   try {
     return NextResponse.json(await fetchRangeStats(range));
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : 'Could not load that range.' }, { status: 400 });
+    console.error('range: could not load the statistics', e);
+    return NextResponse.json({ error: 'Could not load that range. Please try again later.' }, { status: 503 });
   }
 }

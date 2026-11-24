@@ -35,6 +35,7 @@ export async function GET(req: Request) {
       },
     });
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : 'Could not build the report.' }, { status: 503 });
+    console.error('report: could not build the report', e);
+    return NextResponse.json({ error: 'Could not build the report. Please try again later.' }, { status: 503 });
   }
 }

@@ -17,8 +17,27 @@ export async function fetchRangeStats(range: DateRange): Promise<{ period: Perio
   return { period: d?.period ?? [], materials: d?.materials ?? [] };
 }
 
-/** Reads the published snapshot tables with the public (anon) key. No other table is ever read. With a range, the custom figures are added. */
-export async function fetchSnapshot(range?: DateRange | null): Promise<Snapshot> {
+const TTL_MS = 60_000;
+let cached: { at: number; base: BaseSnapshot } | null = null;
+let inflight: Promise<BaseSnapshot> | null = null;
+
+type BaseSnapshot = Omit<Snapshot, 'range'>;
+
+/** The six published-table queries, cached in this server's memory for at most 60 s (one shared in-flight load). */
+async function loadBase(): Promise<BaseSnapshot> {
+  if (cached && Date.now() - cached.at < TTL_MS) return cached.base;
+  inflight ??= queryBase()
+    .then((base) => {
+      cached = { at: Date.now(), base };
+      return base;
+    })
+    .finally(() => {
+      inflight = null;
+    });
+  return inflight;
+}
+
+async function queryBase(): Promise<BaseSnapshot> {
   const db = client();
   const [meta, period, monthly, materials, hotspots, districts] = await Promise.all([
     db.from('public_meta').select('refreshed_at, snapshot_hash').maybeSingle(),
@@ -31,14 +50,24 @@ export async function fetchSnapshot(range?: DateRange | null): Promise<Snapshot>
   for (const r of [meta, period, monthly, materials, hotspots, districts]) {
     if (r.error) throw new Error(`Could not load the public statistics: ${r.error.message}`);
   }
+  return {
+    meta: (meta.data as Meta | null) ?? null,
+    period: (period.data ?? []) as PeriodRow[],
+    monthly: (monthly.data ?? []) as MonthlyRow[],
+    materials: (materials.data ?? []) as MaterialRow[],
+    hotspots: (hotspots.data ?? []) as HotspotRow[],
+    districts: (districts.data ?? []) as DistrictShape[],
+  };
+}
+
+/** Reads the published snapshot tables with the public (anon) key. No other table is ever read. With a range, the custom figures are added (not cached). */
+export async function fetchSnapshot(range?: DateRange | null): Promise<Snapshot> {
+  const base = await loadBase();
   const extra = range ? await fetchRangeStats(range) : null;
   return {
     ...(range ? { range } : {}),
-    meta: (meta.data as Meta | null) ?? null,
-    period: [...((period.data ?? []) as PeriodRow[]), ...(extra?.period ?? [])],
-    monthly: (monthly.data ?? []) as MonthlyRow[],
-    materials: [...((materials.data ?? []) as MaterialRow[]), ...(extra?.materials ?? [])],
-    hotspots: (hotspots.data ?? []) as HotspotRow[],
-    districts: (districts.data ?? []) as DistrictShape[],
+    ...base,
+    period: [...base.period, ...(extra?.period ?? [])],
+    materials: [...base.materials, ...(extra?.materials ?? [])],
   };
 }
