@@ -1,7 +1,7 @@
 {
   "version": "v0",
   "file": "waste_detector_v0.tflite",
-  "sha256": "94a2a7d939353e1cc61d2bd78f41308e2a5f0fbc2ebb45d11c1eeb5b1fdb144f",
+  "sha256": "f772add4519e8378e4dc2ac627835a4397b96cad5641e61940fbc55742e3c646",
   "framework": {
     "name": "ultralytics",
     "version": "8.4.212"
@@ -47,21 +47,21 @@
     "per_class": {}
   },
   "min_app_version": "1.0.0",
-  "dataset_version": "Dataset Lab run yolo11s-100ep-mixed-scenes-1 (YOLO11s, stopped at epoch 84 of 100, 6 labels, recipe mixed-scenes): Garbage Classification balanced sample, Malaysian Trash (x2), Real-World Waste 5-class, Household Waste piles (x3), MRS Waste, Bower Waste, SnapPick Photos (x3, 158 training photos); label decisions in ml/relabels as of 2026-11-23; test set fingerprint 5ad5d81361c5ac31",
+  "dataset_version": "Model study run yolo26s-100ep-1 retrained after the wrapper label fix (YOLO26 Small, up to 100 epochs, stopped at 88, seed 42, 6 labels, standard recipe, 384 px): Garbage Classification balanced sample, Malaysian Trash, Real-World Waste 5-class, Household Waste piles, MRS Waste, Bower Waste; label decisions in ml/relabels as of 2026-11-25; test set fingerprint 135106ab241a52ad",
   "metrics": {
-    "map50": 0.776,
-    "map50_95": 0.603,
-    "source": "Dataset Lab run yolo11s-100ep-mixed-scenes-1: 1,676 test photos never trained on (466 Garbage Classification sample, 240 Malaysian Trash, 319 Real-World Waste, 44 Household Waste, 292 MRS, 279 Bower, 36 SnapPick Photos), PyTorch weights before TFLite export. Mixed 6-label test set: not comparable with the earlier 7-label 83.8%. It is 0.7 points above the previous bundled model (76.9% on 1,640 photos, which did not include the SnapPick Photos), a gap within run-to-run noise. Expect real-world scores on unseen phone photos to be well below the pooled score: an earlier model scored only 41.7% on Bower photos it had never seen.",
+    "map50": 0.786,
+    "map50_95": 0.616,
+    "source": "Model study run yolo26s-100ep-1 (after the wrapper label fix): 1,627 test photos never trained on (466 Garbage Classification sample, 240 Malaysian Trash, 309 Real-World Waste, 44 Household Waste, 289 MRS, 279 Bower), PyTorch weights before TFLite export. Chosen from four detectors trained on identical settings (YOLO11n 74.4, YOLO11s 75.9, YOLO26n 75.8, YOLO26s 78.6). The test photos come from the same public sources as the training photos, so real-world scores on new phone photos will be lower.",
     "per_class_ap": {
-      "plastic": 0.734,
-      "glass": 0.888,
-      "metal": 0.869,
-      "paper": 0.831,
-      "food_waste": 0.715,
-      "general_waste": 0.619
+      "plastic": 0.693,
+      "glass": 0.901,
+      "metal": 0.868,
+      "paper": 0.84,
+      "food_waste": 0.724,
+      "general_waste": 0.69
     },
     "per_class_recall": {},
     "fp_per_image_negatives": null,
-    "model_size_bytes": 37894296
+    "model_size_bytes": 38139845
   }
 }
