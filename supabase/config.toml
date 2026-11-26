@@ -398,6 +398,13 @@ verify_jwt = true
 [functions.notify]
 verify_jwt = false
 
+# Both check the caller themselves: the first the user token, the second the server-only notify secret.
+[functions.get-pickup-private-details]
+verify_jwt = false
+
+[functions.purge-expired]
+verify_jwt = false
+
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 

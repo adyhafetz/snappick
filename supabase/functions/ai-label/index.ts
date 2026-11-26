@@ -15,12 +15,12 @@ const corsHeaders = {
 
 const PROMPT = `You are SnapBot, the SnapPick recycling assistant, helping an admin label photos of single waste items for the app's training data. The photo shows one main item (sometimes a few shots of the same item) on a floor.
 Pick the material of the main item:
-- plastic: bottles, containers, bags, film, wrappers made of plastic, caps, cutlery, bubble wrap
+- plastic: bottles, containers, caps, cutlery, and clean single-material soft plastic (carrier bags, clear film, bubble wrap)
 - glass: bottles, jars
-- metal: cans, tins, lids, foil
-- paper: paper and cardboard together (boxes, egg trays, flyers, receipts, paper cups and holders)
+- metal: cans, tins, metal lids, clean aluminium foil and foil trays (never a shiny snack packet)
+- paper: paper and cardboard together (boxes, egg trays, flyers, receipts, cup holders)
 - food_waste: food scraps, peels, leftovers
-- general_waste: anything else that cannot be recycled, or mixed materials (for example padded mailers)
+- general_waste: food and snack wrappers and sachets (printed, shiny or foil-lined packets), dirty or greasy wrappers, bags or paper, used lined paper cups, foam, tissues, tubes, mixed materials (for example padded mailers), and anything else that cannot be recycled
 If the photo shows batteries, electronics, bulbs, chemicals or no waste item at all, answer "none".
 Also give a tight box around the whole item as fractions of the photo: [x1, y1, x2, y2] with 0,0 at the top left and 1,1 at the bottom right.
 Add a "reason" of at most 12 words saying what you saw (for example "clear PET bottle with a blue label").
