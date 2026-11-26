@@ -9,8 +9,8 @@ A community recycling app for Perak, Malaysia (Android only). Residents photogra
 | Mobile app | `apps/mobile` | Done |
 | Database, storage, edge functions | `supabase/` | Done |
 | Admin dashboard | `apps/admin` | Done |
-| Public website and dashboard | `apps/web` | Built (see docs/PUBLIC_WEBSITE_AND_DASHBOARD.md) |
-| Model training and comparison (Kaggle) | `ml/`, admin Detector section | Built; see docs/MODEL_LIFECYCLE.md |
+| Public website and dashboard | `apps/web` | Built (see docs/web/WEBSITE_AND_DASHBOARD.md) |
+| Model training (Kaggle) | `ml/`, admin Detector section | Built; see docs/admin/DETECTOR_WORKFLOW.md and docs/ml/MODEL_SELECTION_STUDY.md |
 
 ## What it does
 
@@ -18,7 +18,7 @@ A community recycling app for Perak, Malaysia (Android only). Residents photogra
 - **Pickups:** request a pickup inside the 13 Perak districts. Exact addresses stay private; collectors see a grid-snapped pin until they claim.
 - **Collect:** collectors claim jobs on a live map, collect with a proof photo, and the requester confirms and rates (or disputes).
 - **SnapBot:** a recycling chat assistant.
-- **Admin:** review user label edits, build datasets (public datasets plus the SnapPick photo pool: photos we upload and photos from app users, each approved in Review first), train and compare six YOLO models (YOLOv8n/s, YOLO11n/s, YOLO26n/s), decide which model is live, resolve disputes.
+- **Admin:** review user label edits, build datasets (public datasets plus the SnapPick photo pool: photos we upload and photos from app users, each approved in Review first), retrain the detector (YOLO26 Small, chosen from a four-model comparison) with the approved SnapPick photos, decide which model is live, resolve disputes.
 
 ## Repository layout
 
@@ -50,20 +50,21 @@ npm install
 npm run dev                 # http://localhost:3001
 ```
 
-Everything is developed and tested against the linked remote Supabase project. See [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md).
+Everything is developed and tested against the linked remote Supabase project. See [docs/dev/SETUP_AND_ENVIRONMENT.md](docs/dev/SETUP_AND_ENVIRONMENT.md).
 
 ## Documentation
 
+Every topic has its own document; [docs/README.md](docs/README.md) is the full index.
+
 | Document | What it covers |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the system fits together |
-| [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md) | Setup, running, tests, database workflow, common problems |
-| [docs/MODEL_LIFECYCLE.md](docs/MODEL_LIFECYCLE.md) | Gather → review → train and compare → decide → phones update |
-| [docs/BASELINE_GUIDE.md](docs/BASELINE_GUIDE.md) | Building a new built-in model: datasets, label review, training, comparing |
-| [docs/DATASETS.md](docs/DATASETS.md) | The six labels, the datasets, how each was vetted, results and the label clean-up history |
-| [docs/PUBLIC_WEBSITE_AND_DASHBOARD.md](docs/PUBLIC_WEBSITE_AND_DASHBOARD.md) | Specification of the public website and dashboard (`apps/web`) |
-| [docs/KAGGLE_SETUP.md](docs/KAGGLE_SETUP.md) | One-time Kaggle setup for training |
-| [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) | Machine, toolchain and library versions |
+| [docs/overview/PROJECT_OVERVIEW.md](docs/overview/PROJECT_OVERVIEW.md) | What SnapPick is and its scope |
+| [docs/architecture/SYSTEM_OVERVIEW.md](docs/architecture/SYSTEM_OVERVIEW.md) | How the system fits together |
+| [docs/mobile/APP_OVERVIEW.md](docs/mobile/APP_OVERVIEW.md) | The mobile app |
+| [docs/ml/MODEL_SELECTION_STUDY.md](docs/ml/MODEL_SELECTION_STUDY.md) | The four-model comparison and why YOLO26 Small was chosen |
+| [docs/admin/DETECTOR_WORKFLOW.md](docs/admin/DETECTOR_WORKFLOW.md) | The retraining flow in the admin app |
+| [docs/dev/SETUP_AND_ENVIRONMENT.md](docs/dev/SETUP_AND_ENVIRONMENT.md) | Setup, running, versions |
+| [docs/dev/TESTING.md](docs/dev/TESTING.md) | Tests and remote checks |
 | [docs/BRAND_IDENTITY.md](docs/BRAND_IDENTITY.md) | Colours, type, components, tone of voice |
 | [docs/README.md](docs/README.md) | Index of every document in `docs/` |
 | [PRODUCT.md](PRODUCT.md) | Product purpose, users and principles |

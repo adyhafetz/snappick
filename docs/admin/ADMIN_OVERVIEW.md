@@ -1,0 +1,71 @@
+# Admin dashboard overview
+
+**Covers:** what the admin dashboard (`apps/admin`) is, who can sign in, how access is enforced, and what each non-Detector page is for.
+**Does not cover:** the Detector pages (photos, review, train, compare) – see [DETECTOR_WORKFLOW.md](./DETECTOR_WORKFLOW.md); day-to-day rules for disputes and model releases – see [OPERATIONS.md](./OPERATIONS.md).
+**Source of truth:** `apps/admin/src` (pages, `middleware.ts`, `lib/supabase-server.ts`) and the admin functions in `supabase/migrations/`.
+
+## What it is
+
+A Next.js 15 (App Router) app that runs on port 3001 (`npm run dev` in `apps/admin`). It is the single place where the owner of SnapPick looks after the things users cannot: disputes, the detector model, and the training photos. It talks to the same Supabase project as the phone app, **using the signed-in admin's own session**. There is no service-role key in the admin app, so every action is still checked by the database's Row Level Security (RLS) and by `is_admin()` inside the SQL functions.
+
+## Who can sign in
+
+Only accounts whose `profiles.is_admin` is `true`.
+
+| Check | Where | Behaviour |
+|---|---|---|
+| Sign-in page | `app/login/page.tsx` | After a successful Supabase sign-in it reads `profiles.is_admin`; a non-admin is refused ("Access denied: account is not an admin"). |
+| Every page and API route | `middleware.ts` | Reads the session on each request. Not signed in → redirected to `/login`; signed in but not admin → redirected to `/login?error=unauthorized`. Static files and images are not gated. If the Supabase URL or anon key is missing it answers `503` and serves nothing (fails closed). |
+| API routes | `lib/supabase-server.ts` | Re-checks `is_admin` on the server before running. |
+| Database | RLS and `is_admin()` | Even a forged request cannot read or change admin-only rows. |
+
+**How to make someone an admin.** `is_admin` cannot be changed through the app or the normal client (migration `20261124000300` removed it from the columns a user may update, and a trigger also blocks it). Set it with SQL as the project owner, for example in the Supabase SQL editor:
+
+```sql
+update public.profiles set is_admin = true where id = '<user id>';
+```
+
+This is a security-sensitive change; do it only for people who should see proof photos and decide disputes.
+
+## Pages
+
+| Page | Route | What the admin does |
+|---|---|---|
+| Overview | `/` | Sees the live model, how many photos are ready, label edits waiting for review, open disputes, and the new-photos bar. |
+| Disputes | `/disputes` | Opens the proof photo and the two sides, then upholds, rejects or closes a dispute (rules in [OPERATIONS.md](./OPERATIONS.md)). |
+| Release (Models) | `/models` | Lists model versions; makes one live with **Use**, resets to the built-in model, deletes a rejected one, or uploads a `.tflite` trained elsewhere. |
+| Detector steps | `/data`, `/review`, `/train`, `/results` | The model-improvement flow. Described in [DETECTOR_WORKFLOW.md](./DETECTOR_WORKFLOW.md). It needs the repository on the computer running the admin app. |
+| Sign-in | `/login` | Admin sign-in. |
+
+The Overview, Disputes and Release pages work from the database alone, so they also work from a hosted copy of the admin app. The Detector steps read and write the repository's `ml/` folder and Kaggle credentials in `apps/admin/.env.local`, so they only work when the admin app runs on the computer that holds the repository.
+
+## Configuration
+
+`apps/admin/.env.local` (copy `.env.example`):
+
+| Variable | Use |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public values; same project as the phone app. |
+| `KAGGLE_USERNAME`, `KAGGLE_KEY`, optional `KAGGLE_BASELINE_SLUG` | Only for starting training runs on Kaggle (see [RUNNING_TRAINING.md](../ml/RUNNING_TRAINING.md)). Never leave the admin app. |
+
+Only public values may use the `NEXT_PUBLIC_` prefix. The service-role key and the OpenAI key never enter the admin app (AGENTS.md rule 5). AI label suggestions go through the `ai-label` Supabase edge function, which keeps the OpenAI key in Supabase secrets; see [BACKEND_AND_SECURITY.md](../architecture/BACKEND_AND_SECURITY.md).
+
+## How the pieces connect
+
+```mermaid
+flowchart LR
+  Admin[Admin browser] -->|signed-in admin session| App[apps/admin on port 3001]
+  App -->|RLS + is_admin| DB[(Supabase)]
+  App -->|ai-label, admin only| Fn[Edge function]
+  App -->|Detector only, local repo| ML[ml/ folder + Kaggle]
+  DB --> Phone[Phone app gets the live model]
+```
+
+## Tests
+
+`npm run typecheck` and `npm test` in `apps/admin` (Vitest, mostly the lab logic). See [TESTING.md](../dev/TESTING.md). The sign-in redirect and middleware have no automated test; they were checked by hand in a browser.
+
+## Known limits
+
+- The admin app has no role levels: an admin can do everything an admin can do. There is no per-action approval.
+- Nothing here has been checked against a hosted deployment; it is only run on `localhost:3001`.

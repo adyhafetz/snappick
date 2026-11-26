@@ -1,7 +1,7 @@
 # SnapPick Brand Identity & Design System
 
 > **Version:** 1.0.0  
-> **Source of Truth:** [`BRAND_INDENTITY.svg`](./BRAND_INDENTITY.svg)  
+> **Source of Truth:** [`BRAND_IDENTITY.svg`](./BRAND_IDENTITY.svg)  
 > **System:** SNAPPICK / IDENTITY SYSTEM / 2026  
 > **Brand Vision:** *"A naturally smarter identity. Smart recycling & pickup VISUAL SYSTEM / 01.0"*  
 > **Taglines:** *"Circular by nature. Forward by design."* · *"Small action. Circular impact."*
@@ -35,7 +35,7 @@ SnapPick is an eco-centric, community-driven civic platform built for Perak, Mal
 
 ## 2. Color Palette & Purposeful Tokens
 
-SnapPick adheres to a restrained eco-tech palette of **six purposeful tokens** from `BRAND_INDENTITY.svg`. We lead with neutral space and brand green, using amber sparingly to signal meaningful moments.
+SnapPick adheres to a restrained eco-tech palette of **six purposeful tokens** from `BRAND_IDENTITY.svg`. We lead with neutral space and brand green, using amber sparingly to signal meaningful moments.
 
 ### The Six Core Brand Tokens
 
@@ -170,7 +170,7 @@ Version names are always lowercase (`v0`, `v1`), never `V0`. Empty states say wh
 2. **Admin Panel (`apps/admin`)** follows the same minimalist style as the mobile app:
    - Eco Canvas background (`#f5f7f2`), Deep Slate Ink text (`#183e48`), white `rounded-3xl` cards with a light border.
    - Short page titles with no subtitles; small icon buttons for refresh and export; one primary action per page (for example Train).
-   - A left navigation (Overview, Disputes, and the Detector steps Data, Review, Recipe, Train, Compare, Release) where the active item has a soft green tint; the same segmented tab control as the mobile Activity screen.
+   - A left navigation (Overview, Disputes, and the Detector steps Photos, Review, Recipe, Train, Compare, Release) where the active item has a soft green tint; the same segmented tab control as the mobile Activity screen.
    - Status pills use the same token colours as the mobile app (amber for review, red for disputed or upheld, green for live or confirmed).
    - The sign-in page shows the standalone circular emblem.
 
