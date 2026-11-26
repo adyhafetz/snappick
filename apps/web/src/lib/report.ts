@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import { NOT_COLLECTED_ACTIONS, RECYCLERS, RECYCLERS_NOTE } from '@/content/recyclers';
 import { buildInsights, type Insight, type InsightGroup } from './insights';
 import { districtName, districtSummaries, formatPct, keyNumbers, materialsFor, monthlySeries, titleCase } from './selectors';
 import { type Period, periodText, type Snapshot } from './snapshot';
@@ -133,6 +134,20 @@ export function buildReport(s: Snapshot, period: Period, key: string, aiInsights
   const gaps = rows.filter((r) => !r.suppressed && r.requested > 0).sort((a, b) => (b.unclaimedShare ?? 0) - (a.unclaimedShare ?? 0));
   bars(gaps.map((g) => ({ label: g.name, value: g.unclaimed, note: formatPct(g.unclaimedShare), color: AMBER })));
   small('Requests that expired or that a collector could not collect, with their share of the district\'s requests.');
+
+  // What can be done
+  h1('What can be done about requests not collected');
+  NOT_COLLECTED_ACTIONS.forEach((a) => p(`• ${a}`));
+  ensure(90);
+  p('Recyclers and contacts in Perak', 12);
+  for (const r of RECYCLERS) {
+    ensure(62);
+    doc.font('Helvetica-Bold').fontSize(10).fillColor(INK).text(r.name, { width: W });
+    doc.font('Helvetica').fontSize(9.5).fillColor(INK).text(`${r.area}. ${r.accepts}.`, { width: W });
+    doc.fillColor(PRIMARY).text(`Phone: ${r.phone}`, { width: W, link: `tel:${r.tel}` });
+    doc.text(r.url, { width: W, link: r.url, underline: true }).moveDown(0.6);
+  }
+  small(RECYCLERS_NOTE);
 
   // Recommendations
   h1(aiInsights ? 'Recommendations (AI-written)' : 'Recommendations');

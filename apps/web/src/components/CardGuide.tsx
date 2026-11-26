@@ -2,6 +2,7 @@
 
 import { HelpCircle, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { NOT_COLLECTED_ACTIONS, RECYCLERS, RECYCLERS_NOTE } from '@/content/recyclers';
 import { setupGsap } from '@/lib/motion';
 
 const BOT = 72;
@@ -40,6 +41,7 @@ type Phase = 'flying' | 'thinking' | 'talking';
  * shows for a moment, then the explanation is typed into a square speech bubble.
  */
 export function CardGuide({ target, text, onClose }: { target: string; text: string; onClose: () => void }) {
+  const withContacts = target === 'unclaimed';
   const [rect, setRect] = useState<Rect | null>(null);
   const [armed, setArmed] = useState(false);
   const [phase, setPhase] = useState<Phase>('flying');
@@ -194,8 +196,39 @@ export function CardGuide({ target, text, onClose }: { target: string; text: str
             )}
           </div>
           <p className="sr-only" role="status">{phase === 'talking' ? text : ''}</p>
+          {/* Laid out from the start (like the text) so the bubble keeps its size; shown once SnapBot has finished. */}
+          {withContacts && <Contacts visible={phase === 'talking' && shown >= text.length} />}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** What can be done about requests that were not collected, with recyclers to call. */
+function Contacts({ visible }: { visible: boolean }) {
+  return (
+    <div className={`mt-3 max-h-[38vh] overflow-y-auto border-t border-border pt-3 ${visible ? 'visible' : 'invisible'}`}>
+      <p className="font-bold text-ink">What you can do</p>
+      <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-ink/80">
+        {NOT_COLLECTED_ACTIONS.map((a) => (
+          <li key={a}>{a}</li>
+        ))}
+      </ul>
+      <p className="mt-3 font-bold text-ink">Recyclers and contacts in Perak</p>
+      <ul className="mt-1 space-y-2">
+        {RECYCLERS.map((r) => (
+          <li key={r.name} className="rounded-md bg-secondary/60 p-2 text-xs">
+            <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline">
+              {r.name}
+            </a>
+            <span className="block text-ink/80">{r.area}. {r.accepts}.</span>
+            <a href={`tel:${r.tel}`} className="font-medium text-primary hover:underline">
+              {r.phone}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-[11px] text-muted-foreground">{RECYCLERS_NOTE}</p>
     </div>
   );
 }

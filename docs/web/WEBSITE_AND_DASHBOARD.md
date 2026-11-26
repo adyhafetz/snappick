@@ -53,6 +53,8 @@ npm test                          # unit tests
 
 **Custom range:** two dates at least 7 days apart, not in the future, read as Malaysia time. Numbers, map, charts, SnapBot, the "?" explanations and the report all follow it, except the monthly chart, which always shows whole months.
 
+**Requests not collected:** the "?" explanation of this card also lists what can be done and recyclers in Perak with phone numbers and links; the report has the same section. The list is hand-kept in `apps/web/src/content/recyclers.ts`: only details read on the linked page, no personal names or staff mobiles, with the date they were checked. Re-check the links before relying on them. SnapPick is not affiliated with them, the pages do not all say households are served, and no glass collector was verified.
+
 **"?" on every card:** SnapBot flies to the card and types an explanation written by the page from the published figures (`src/lib/cardHelp.ts`). There is no AI call. The phone's reduce-motion setting skips the animation.
 
 **Report:** Preview report builds a PDF through `/api/report` (PDFKit, A4, about 4 pages: cover, summary, method and data notes, participation, materials, districts, service gaps, recommendations, appendix; no logo or map).
