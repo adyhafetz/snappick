@@ -15,7 +15,7 @@ export interface RecyclingPreparationStep {
 /**
  * What to do with one detector class after a scan. One guide per label in DETECTOR_LABELS (see detector/rules.ts,
  * which decides pickup eligibility; the notes here must not contradict it). The class's animation
- * (components/guidance/GuideScene.tsx with lib/guidance/<class>Timeline.ts) acts out the 3 steps in order. `afterPickup` is kept in the data but the guide screen no longer shows it.
+ * (components/guidance/GuideScene.tsx with lib/guidance/<class>Timeline.ts) acts out the 3 steps in order.
  */
 export interface RecyclingClassGuide {
   className: RecyclingGuideClass;
@@ -28,9 +28,7 @@ export interface RecyclingClassGuide {
   quickSummary: string;
   steps: [RecyclingPreparationStep, RecyclingPreparationStep, RecyclingPreparationStep];
   /** What happens to it after collection (the last scene of the animation). */
-  afterPickup: string;
   importantNote: string;
-  snapBotSuggestions: string[];
 }
 
 export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> = {
@@ -47,13 +45,7 @@ export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> 
       { stepNumber: 2, title: 'Squash it', detail: 'Flatten bottles, tubs and cups to save space.' },
       { stepNumber: 3, title: 'Bag it together', detail: 'Bottles, containers, cups and clean plastic bags go in the recycling bag.' },
     ],
-    afterPickup: 'Shredded into flakes and made into new bottles and containers.',
     importantNote: 'Bottles that held pesticide, motor oil or other chemicals are not accepted.',
-    snapBotSuggestions: [
-      'Should I leave bottle caps on or off?',
-      'Can plastic food containers be recycled?',
-      'Are thin plastic bags accepted?',
-    ],
   },
 
   glass: {
@@ -69,13 +61,7 @@ export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> 
       { stepNumber: 2, title: 'Keep it whole', detail: 'Never break bottles or jars. Broken glass is not accepted.' },
       { stepNumber: 3, title: 'Stand it upright', detail: 'Put bottles and jars upright in a sturdy box or basin.' },
     ],
-    afterPickup: 'Crushed, melted and blown into new bottles and jars.',
     importantNote: 'Broken glass, mirrors, bulbs, ceramics and oven glass are not accepted.',
-    snapBotSuggestions: [
-      'What should I do with broken glass?',
-      'Can drinking cups and ceramics be recycled with glass?',
-      'Should I remove paper labels from glass jars?',
-    ],
   },
 
   metal: {
@@ -91,13 +77,7 @@ export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> 
       { stepNumber: 2, title: 'Crush it', detail: 'Squash cans and tins and scrunch foil to save space. Tuck sharp lids inside.' },
       { stepNumber: 3, title: 'Bag it', detail: 'Cans, tins and foil go in the recycling bag together.' },
     ],
-    afterPickup: 'Melted down and rolled into new cans.',
     importantNote: 'Aerosol cans and chemical containers are not accepted for pickup.',
-    snapBotSuggestions: [
-      'Can I recycle tin cans with sharp lids?',
-      'Are aerosol spray cans recyclable here?',
-      'Do I need to peel off the paper labels on cans?',
-    ],
   },
 
   paper: {
@@ -113,13 +93,7 @@ export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> 
       { stepNumber: 2, title: 'Fold boxes flat', detail: 'Fold cardboard boxes completely flat.' },
       { stepNumber: 3, title: 'Stack it', detail: 'Stack paper and flat cardboard in two separate, neat piles.' },
     ],
-    afterPickup: 'Soaked into pulp and pressed into new paper and boxes.',
     importantNote: 'Wet, mouldy or greasy paper and cardboard (like the bottom of a pizza box) go to general waste.',
-    snapBotSuggestions: [
-      'Can I recycle greasy pizza boxes?',
-      'Are thermal supermarket receipts recyclable?',
-      'Do I need to remove all packaging tape from cardboard?',
-    ],
   },
 
   food_waste: {
@@ -135,13 +109,7 @@ export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> 
       { stepNumber: 2, title: 'Into the compost bag', detail: 'Drop them into a compost bag or bin, one kind after another.' },
       { stepNumber: 3, title: 'Keep it apart', detail: 'Never mix food scraps with your recycling bag.' },
     ],
-    afterPickup: 'Composted into soil that feeds new plants.',
     importantNote: 'Food waste is not collected for recycling pickup. Never mix it with dry recyclables.',
-    snapBotSuggestions: [
-      'Why cant food waste be placed in the recycling bag?',
-      'How can I easily compost vegetable scraps at home?',
-      'How to prevent odors from organic waste?',
-    ],
   },
 
   general_waste: {
@@ -157,13 +125,7 @@ export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> 
       { stepNumber: 2, title: 'Tie it', detail: 'Tie the bag tightly closed when it is full.' },
       { stepNumber: 3, title: 'Into the council bin', detail: 'Put the tied bag in your council bin for the usual collection.' },
     ],
-    afterPickup: 'Collected by the council truck for disposal.',
     importantNote: 'Batteries, e-waste and chemicals are hazardous: take them to an approved drop-off point.',
-    snapBotSuggestions: [
-      'What belongs in general residual waste?',
-      'Where can I dispose of e-waste and old electronics in Perak?',
-      'What is the scheduled 2+1 collection system?',
-    ],
   },
 };
 

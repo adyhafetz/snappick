@@ -18,11 +18,6 @@ export const BUNDLED_RULE_SET = {
     food_waste: { material: 'not_recyclable', conditionRules: { clean_dry: { eligibility: 'not_eligible', reason: 'Food waste is not accepted for this recycling pickup.' }, contaminated_wet: { eligibility: 'not_eligible', reason: 'Food waste is not accepted for this recycling pickup.' }, broken_unsafe: { eligibility: 'not_eligible', reason: 'Food waste is not accepted for this recycling pickup.' }, unknown: { eligibility: 'not_eligible', reason: 'Food waste is not accepted for this recycling pickup.' } } },
   },
 } satisfies RuleSet;
-
-export const MANUAL_SAFETY_LABELS = {
-  batteries: 'Batteries', bulbs: 'Bulbs', e_waste: 'E-waste', chemicals: 'Chemicals', sharp_objects: 'Sharp objects', other_hazards: 'Other hazards',
-} as const;
-export type ManualSafetyKey = keyof typeof MANUAL_SAFETY_LABELS;
 export const CONDITIONS: readonly Condition[] = ['clean_dry', 'contaminated_wet', 'broken_unsafe', 'unknown'];
 
 export function evaluateEligibility(label: string, condition: Condition, ruleSet: RuleSet = BUNDLED_RULE_SET): RuleDecision {
@@ -30,8 +25,6 @@ export function evaluateEligibility(label: string, condition: Condition, ruleSet
   if (!entry) return { eligibility: 'not_eligible', reason: 'This label is not in the active rule set.' };
   return entry.conditionRules[condition] ?? { eligibility: 'needs_confirmation', reason: 'No specific local rule is available; confirm with the collection provider.' };
 }
-
-export function isEligible(label: string, condition: Condition, ruleSet?: RuleSet): boolean { return evaluateEligibility(label, condition, ruleSet).eligibility === 'eligible'; }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

@@ -22,11 +22,9 @@ import Animated from 'react-native-reanimated';
 import { Button } from '@/components/ui/button';
 import { appear } from '@/lib/motion';
 import { Text } from '@/components/ui/text';
-import { ProofPhotoModal } from '@/components/pickup/ProofPhotoModal';
-import { PickupRatingModal } from '@/components/pickup/PickupRatingModal';
-import { PickupDisputeModal } from '@/components/pickup/PickupDisputeModal';
 import { PickupStatusPill } from '@/components/pickup/PickupStatusPill';
 import { MyRequestDetailsModal, type MyRequestItem } from '@/components/pickup/MyRequestDetailsModal';
+import { subscribeMarketplace } from '@/lib/pickup/marketplace-channel';
 import { supabase } from '@/lib/supabase';
 import { formatPickupWindow } from '@/lib/pickup/collect';
 import { isStatusActive } from '@/lib/pickup/status';
@@ -63,9 +61,6 @@ export default function ActivityScreen() {
   const [selectedClaimed, setSelectedClaimed] = useState<ClaimedPickup | null>(null);
   const [startingClaimedId, setStartingClaimedId] = useState<string | null>(null);
   const [releasingClaimedId, setReleasingClaimedId] = useState<string | null>(null);
-  const [proofUrl, setProofUrl] = useState<string | null>(null);
-  const [ratingRequestId, setRatingRequestId] = useState<string | null>(null);
-  const [disputeRequestId, setDisputeRequestId] = useState<string | null>(null);
 
   const loadRequests = useCallback(async (isRefresh = false) => {
     if (isRefresh) {
@@ -107,15 +102,7 @@ export default function ActivityScreen() {
   useFocusEffect(
     useCallback(() => {
       void loadRequests();
-      const channel = supabase
-        .channel('pickup-marketplace')
-        .on('broadcast', { event: 'refresh' }, () => {
-          void loadRequests();
-        })
-        .subscribe();
-      return () => {
-        void supabase.removeChannel(channel);
-      };
+      return subscribeMarketplace(() => void loadRequests());
     }, [loadRequests])
   );
 
@@ -189,17 +176,6 @@ export default function ActivityScreen() {
       },
     ]);
   }, [loadRequests]);
-
-  const openProof = useCallback(async (requestId: string) => {
-    const { data, error } = await supabase.functions.invoke('get-pickup-proof', {
-      body: { request_id: requestId },
-    });
-    if (error || typeof data?.signed_url !== 'string') {
-      Alert.alert('Unavailable', 'Collection proof photo could not be loaded.');
-      return;
-    }
-    setProofUrl(data.signed_url);
-  }, []);
 
   // Counts for My Requests
   const activeRequestsCount = useMemo(
@@ -554,9 +530,6 @@ export default function ActivityScreen() {
         onClose={() => setSelectedRequest(null)}
         onCancelRequest={cancelRequest}
         cancelling={cancelling === selectedRequest?.id}
-        onViewProof={(requestId) => void openProof(requestId)}
-        onConfirm={(requestId) => setRatingRequestId(requestId)}
-        onReportDispute={(requestId) => setDisputeRequestId(requestId)}
       />
 
       <MyRequestDetailsModal
@@ -568,29 +541,8 @@ export default function ActivityScreen() {
         starting={startingClaimedId === selectedClaimed?.id}
         onReleasePickup={(requestId) => handleReleaseClaimedPickup(requestId)}
         releasing={releasingClaimedId === selectedClaimed?.id}
-        onContinuePickup={(requestId) => {
-          setSelectedClaimed(null);
-          router.push(`/pickup/${requestId}` as Href);
-        }}
       />
 
-      <ProofPhotoModal
-        visible={Boolean(proofUrl)}
-        photoUrl={proofUrl}
-        onClose={() => setProofUrl(null)}
-      />
-      <PickupRatingModal
-        visible={Boolean(ratingRequestId)}
-        requestId={ratingRequestId}
-        onClose={() => setRatingRequestId(null)}
-        onSuccess={() => void loadRequests()}
-      />
-      <PickupDisputeModal
-        visible={Boolean(disputeRequestId)}
-        requestId={disputeRequestId}
-        onClose={() => setDisputeRequestId(null)}
-        onSuccess={() => void loadRequests()}
-      />
     </SafeAreaView>
   );
 }

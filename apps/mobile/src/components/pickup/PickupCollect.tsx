@@ -13,6 +13,7 @@ import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { groupMarketplaceRequests, formatPickupSummary, formatPickupWindow, type MarketplaceRequest } from '@/lib/pickup/collect';
+import { subscribeMarketplace } from '@/lib/pickup/marketplace-channel';
 import { supabase } from '@/lib/supabase';
 
 const MAP_STYLE = process.env.EXPO_PUBLIC_MAP_STYLE_URL?.trim() || 'https://tiles.openfreemap.org/styles/liberty';
@@ -81,13 +82,11 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
   useEffect(() => {
     const stateTimer = setTimeout(() => setRealtime(online ? 'connecting' : 'offline'), 0);
     if (!online) return () => clearTimeout(stateTimer);
-    const channel = supabase.channel('pickup-marketplace')
-      .on('broadcast', { event: 'refresh' }, () => { void refresh(); })
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') { setRealtime('live'); void refresh(); }
-        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') setRealtime('reconnecting');
-      });
-    return () => { clearTimeout(stateTimer); void supabase.removeChannel(channel); };
+    const leave = subscribeMarketplace(() => void refresh(), (status) => {
+      if (status === 'SUBSCRIBED') { setRealtime('live'); void refresh(); }
+      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') setRealtime('reconnecting');
+    });
+    return () => { clearTimeout(stateTimer); leave(); };
   }, [online, refresh]);
 
   const cells = useMemo(() => groupMarketplaceRequests(requests), [requests]);
@@ -367,7 +366,11 @@ async function claim(requestId: string, refresh: () => Promise<void>) {
     const message = error.message.toLowerCase();
     Alert.alert('Could not claim pickup', message.includes('active_claim_limit')
       ? 'You are already collecting 3 pickups. Finish one before claiming another.'
-      : message.includes('cannot_claim_own')
+      : message.includes('claim_repeat_blocked')
+        ? 'You released this pickup earlier. You can claim it again after 24 hours.'
+        : message.includes('claim_rate_limited')
+          ? 'You have claimed 10 pickups in the last 24 hours. Try again later.'
+          : message.includes('cannot_claim_own')
         ? 'You cannot claim your own request.'
         : message.includes('request_') || message.includes('unavailable')
           ? 'This pickup is no longer available.'

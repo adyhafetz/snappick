@@ -4,7 +4,6 @@ import { ActivityIndicator, Alert, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
 import * as Network from 'expo-network';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Calendar, ChevronDown, CircleAlert, LocateFixed, MapPin, Send, ShieldCheck } from 'lucide-react-native';
 import { Camera as MapCamera, Map } from '@maplibre/maplibre-react-native';
 
@@ -15,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useAuth } from '@/providers/AuthProvider';
 import { BUNDLED_RULE_SET, parseRuleSet, type RuleSet } from '@/lib/detector/rules';
-import { clearPickupDraft } from '@/lib/pickup/draft-storage';
+import { loadSavedAddress, saveAddress } from '@/lib/pickup/saved-address';
 import {
   evaluatePickupItems,
   isValidCoordinate,
@@ -28,7 +27,6 @@ import { buildPickupWindow, DATE_CHOICES, dayLabel, TIME_CHOICES, type TimeChoic
 
 const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const INITIAL_POINT: [number, number] = [101.0901, 4.5975];
-const LAST_ADDRESS_STORAGE_KEY = 'snappick:last-pickup-address';
 
 type AreaResolution = { districtId: string; districtName: string; ruleSet: RuleSet };
 
@@ -53,6 +51,11 @@ export function PickupRequestSection({
   const mapStyle = process.env.EXPO_PUBLIC_MAP_STYLE_URL?.trim() || DEFAULT_MAP_STYLE;
 
   const [point, setPoint] = useState<[number, number]>(INITIAL_POINT);
+  // The map opens on central Ipoh. A request is only sent once the person has put the pin somewhere themselves (by
+  // moving the map or using their location) or it was restored from their last request.
+  const [pinChosen, setPinChosen] = useState(false);
+  const pinChosenRef = useRef(false);
+  const [restoredPoint, setRestoredPoint] = useState<[number, number] | null>(null);
   const [area, setArea] = useState<AreaResolution | null>(null);
   const [areaState, setAreaState] = useState<'loading' | 'ready' | 'outside' | 'unavailable' | 'unauthenticated' | 'error'>('loading');
   const [mapReady, setMapReady] = useState(false);
@@ -124,32 +127,24 @@ export function PickupRequestSection({
     }
   }, []);
 
+  const userId = profile?.id;
   useEffect(() => {
+    if (!userId) return;
     let unmounted = false;
-    void AsyncStorage.getItem(LAST_ADDRESS_STORAGE_KEY).then((stored) => {
-      if (!unmounted && stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (parsed && typeof parsed === 'object') {
-            if (parsed.landmark || parsed.accessInstructions || parsed.pickupNote) {
-              setShowOptionalDetails(true);
-            }
-            setForm((current) => ({
-              ...current,
-              unitNumber: parsed.unitNumber || current.unitNumber,
-              street: parsed.street || current.street,
-              landmark: parsed.landmark || current.landmark,
-              accessInstructions: parsed.accessInstructions || current.accessInstructions,
-              pickupNote: parsed.pickupNote || current.pickupNote,
-            }));
-          }
-        } catch {
-          // ignore
-        }
-      }
-    });
+    void loadSavedAddress(userId).then((saved) => {
+      if (unmounted || !saved) return;
+      if (saved.landmark || saved.accessInstructions) setShowOptionalDetails(true);
+      setForm((current) => ({
+        ...current,
+        unitNumber: current.unitNumber || saved.unitNumber,
+        street: current.street || saved.street,
+        landmark: current.landmark || saved.landmark,
+        accessInstructions: current.accessInstructions || saved.accessInstructions,
+      }));
+      if (saved.point && !pinChosenRef.current) setRestoredPoint(saved.point);
+    }).catch(() => undefined);
     return () => { unmounted = true; };
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     const timer = setTimeout(() => void resolveArea(INITIAL_POINT[1], INITIAL_POINT[0]), 0);
@@ -160,6 +155,11 @@ export function PickupRequestSection({
     if (debounce.current) clearTimeout(debounce.current);
   }, []);
 
+  const choosePin = useCallback(() => {
+    pinChosenRef.current = true;
+    setPinChosen(true);
+  }, []);
+
   const updatePoint = useCallback((nextPoint: [number, number]) => {
     if (!isValidCoordinate(nextPoint[1], nextPoint[0])) return;
     setPoint(nextPoint);
@@ -168,6 +168,17 @@ export function PickupRequestSection({
     if (debounce.current) clearTimeout(debounce.current);
     debounce.current = setTimeout(() => void resolveArea(nextPoint[1], nextPoint[0]), 450);
   }, [resolveArea]);
+
+  // Put the saved pin back once both the map and the saved address are there, unless the person has moved it since.
+  useEffect(() => {
+    if (!restoredPoint || !mapReady || pinChosenRef.current) return;
+    const timer = setTimeout(() => {
+      camera.current?.easeTo({ center: restoredPoint, zoom: 15, duration: 250 });
+      updatePoint(restoredPoint);
+      choosePin();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [restoredPoint, mapReady, updatePoint, choosePin]);
 
   const detectLocation = async () => {
     setLocationState('Finding your location…');
@@ -180,6 +191,7 @@ export function PickupRequestSection({
       const current = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       const nextPoint: [number, number] = [current.coords.longitude, current.coords.latitude];
       setPoint(nextPoint);
+      choosePin();
       camera.current?.easeTo({ center: nextPoint, zoom: 15, duration: 650 });
       setLocationState('Current location selected.');
       if (debounce.current) clearTimeout(debounce.current);
@@ -221,6 +233,7 @@ export function PickupRequestSection({
     const formError = validatePickupForm(form);
     if (formError) return setError(formError);
     if (!safetyConfirmed) return setError('Confirm that restricted and hazardous items have been removed or handled separately.');
+    if (!pinChosen) return setError('Move the map so the pin is on your house, or use your current location.');
     if (areaState !== 'ready' || !area) {
       return setError(areaState === 'outside'
         ? 'This point is outside the supported Perak service area.'
@@ -254,13 +267,16 @@ export function PickupRequestSection({
       if (!created || typeof created !== 'object' || !('id' in created)) {
         throw new Error('The request could not be confirmed. Refresh My Requests before trying again.');
       }
-      await clearPickupDraft();
-      await AsyncStorage.setItem(LAST_ADDRESS_STORAGE_KEY, JSON.stringify({
-        unitNumber: form.unitNumber.trim(),
-        street: form.street.trim(),
-        landmark: form.landmark.trim(),
-        accessInstructions: form.accessInstructions.trim(),
-      }));
+      // Remembering the address is a convenience: a failure here must not make a sent request look unsent.
+      if (userId) {
+        await saveAddress(userId, {
+          unitNumber: form.unitNumber.trim(),
+          street: form.street.trim(),
+          landmark: form.landmark.trim(),
+          accessInstructions: form.accessInstructions.trim(),
+          point,
+        }).catch(() => undefined);
+      }
       onSuccess();
       Alert.alert('Pickup requested', 'Your request is pending and your exact address remains private.');
       router.replace({ pathname: '/(tabs)/activity', params: { tab: 'requests' } });
@@ -311,11 +327,15 @@ export function PickupRequestSection({
             onDidFailLoadingMap={() => { setMapError(true); setMapReady(false); }}
             onLongPress={(event) => {
               const next = event.nativeEvent.lngLat as [number, number];
+              choosePin();
               setPoint(next);
               camera.current?.easeTo({ center: next, duration: 250 });
               updatePoint(next);
             }}
-            onRegionDidChange={(event) => updatePoint(event.nativeEvent.center as [number, number])}
+            onRegionDidChange={(event) => {
+              if (event.nativeEvent.userInteraction) choosePin();
+              updatePoint(event.nativeEvent.center as [number, number]);
+            }}
           >
             <MapCamera ref={camera} initialViewState={{ center: INITIAL_POINT, zoom: 12.5 }} minZoom={4} maxZoom={19} />
           </Map>
@@ -372,7 +392,7 @@ export function PickupRequestSection({
         <View className="mt-3.5 flex-row items-center gap-1.5 pt-2.5 border-t border-border/50">
           <ShieldCheck size={14} color="#19806d" />
           <Text className="flex-1 text-[11px] text-muted-foreground">
-            Only the collector who accepts your pickup sees your address.
+            Only the collector who accepts your pickup sees your address, once they start it.
           </Text>
         </View>
       </Card>
@@ -421,6 +441,7 @@ export function PickupRequestSection({
           eligibleItems.length === 0 ||
           !safetyConfirmed ||
           !allAddressValid ||
+          !pinChosen ||
           areaState !== 'ready';
 
         return (
@@ -448,6 +469,8 @@ export function PickupRequestSection({
                   ? 'Please confirm the safety declaration above'
                   : !allAddressValid
                   ? 'Please enter your unit/house number and street'
+                  : !pinChosen
+                  ? 'Move the map so the pin is on your house'
                   : areaState === 'loading'
                   ? 'Checking service area...'
                   : areaState === 'outside'

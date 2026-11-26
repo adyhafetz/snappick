@@ -17,7 +17,6 @@ describe('Recycling guide dictionary', () => {
       expect(guide.steps[1].title.length).toBeGreaterThan(0);
       expect(guide.steps[2].title.length).toBeGreaterThan(0);
       expect(guide.importantNote.length).toBeGreaterThan(0);
-      expect(guide.snapBotSuggestions.length).toBe(3);
     }
   });
 

@@ -14,4 +14,4 @@ Set `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` and `EXPO_PUBLIC
 
 `npm run db:clean`, `db:seed` and `db:reset` act on the linked remote Supabase project, so use them only while it holds test data.
 
-More: [../../docs/DEVELOPMENT_GUIDE.md](../../docs/DEVELOPMENT_GUIDE.md) and [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+More: [../../docs/dev/SETUP_AND_ENVIRONMENT.md](../../docs/dev/SETUP_AND_ENVIRONMENT.md) and [../../docs/architecture/SYSTEM_OVERVIEW.md](../../docs/architecture/SYSTEM_OVERVIEW.md).

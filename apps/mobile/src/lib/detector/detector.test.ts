@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import manifestJson from '../../../assets/models/model_manifest.json';
 import { parseManifest, validateManifestAgainstTensors } from './manifest';
-import { createInputTensor, createTransform, inputLayoutFromShape, inverseBox, type RgbaImage } from './preprocess';
+import { createInputTensor, createTransform, inverseBox, type RgbaImage } from './preprocess';
 import { classWiseNms, classifyConfidence, decodeYoloOutput, toDetections, type RawDetection } from './postprocess';
 import { evaluateEligibility } from './rules';
 import { displayLabel, materialPresentation, pickupDecision } from './presentation';
@@ -35,8 +35,6 @@ describe('preprocessing transforms', () => {
     expect(new Float32Array(nchw.buffer)[0]).toBe(1);
     expect(new Float32Array(nchw.buffer)[4]).toBe(0);
     expect(new Float32Array(nchw.buffer)[8]).toBe(0);
-    expect(inputLayoutFromShape([1, 3, 384, 384])).toBe('NCHW');
-    expect(inputLayoutFromShape([1, 384, 384, 3])).toBe('NHWC');
   });
 });
 

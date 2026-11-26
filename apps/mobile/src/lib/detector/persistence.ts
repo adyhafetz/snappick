@@ -10,6 +10,8 @@ import {
 
 export interface DetectionRecord {
   id?: string;
+  /** Whether the detector was sure, by the model's own thresholds (not stored; used to pick photos to share). */
+  confident?: boolean;
   model_label: string;
   app_class: string;
   score: number;
@@ -84,16 +86,15 @@ export async function persistScanSession(
   // 2. Classify active learning
   const classificationInputs = params.detections.map((d) => {
     // Find matching correction if any
-    const matchingCorrection = params.corrections?.find(
-      (c) => c.originalModelLabel === d.model_label || (d.id && c.detectionId === d.id)
-    );
+    const matchingCorrections = params.corrections?.filter((c) => !!d.id && c.detectionId === d.id) ?? [];
+    const relabel = matchingCorrections.find((c) => c.correctedAppClass);
 
     return {
       score: d.score,
-      confidence: (d.score >= 0.8 ? 'confident' : 'uncertain') as 'confident' | 'uncertain',
+      confidence: (d.confident === false ? 'uncertain' : 'confident') as 'confident' | 'uncertain',
       originalLabel: d.model_label,
-      currentLabel: matchingCorrection?.correctedAppClass ?? d.app_class,
-      removed: matchingCorrection?.feedbackType === 'remove',
+      currentLabel: relabel?.correctedAppClass ?? d.app_class,
+      removed: matchingCorrections.some((c) => c.feedbackType === 'remove'),
       source: d.source,
     };
   });
@@ -153,7 +154,7 @@ export async function persistScanSession(
     throw new Error(`Failed to persist scan: ${scanError.message}`);
   }
 
-  // 5. Upsert detections via RPC
+  // 5b. Upsert detections via RPC
   if (params.detections.length > 0) {
     const { error: detError } = await supabase.rpc('upsert_detections', {
       p_scan_id: params.scanId,

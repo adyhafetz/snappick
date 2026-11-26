@@ -1,4 +1,4 @@
-import type { InputLayout, ModelManifest, NormalizedBox } from './types';
+import type { ModelManifest, NormalizedBox } from './types';
 
 export type RgbaImage = { width: number; height: number; data: Uint8Array };
 export type Transform = {
@@ -78,12 +78,5 @@ export function createInputTensor(image: RgbaImage, manifest: ModelManifest): { 
     }
   }
   return { buffer: output.buffer, transform };
-}
-
-export function inputLayoutFromShape(shape: number[]): InputLayout {
-  if (shape.length !== 4 || shape[0] !== 1) throw new Error(`Cannot infer input layout from tensor shape [${shape.join(', ')}].`);
-  if (shape[1] === 3) return 'NCHW';
-  if (shape[3] === 3) return 'NHWC';
-  throw new Error(`Unsupported input channel layout for tensor shape [${shape.join(', ')}]. Expected 3 channels in position 1 or 3.`);
 }
 

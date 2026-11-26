@@ -12,7 +12,6 @@ import {
 import { CameraView, useCameraPermissions, type CameraCapturedPicture } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { manipulateAsync } from 'expo-image-manipulator';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
 import { Image as ExpoImage } from 'expo-image';
@@ -50,14 +49,12 @@ import { Text } from '@/components/ui/text';
 import { scanPhoto, type ScanResult } from '@/lib/detector/scanner';
 import {
   BUNDLED_RULE_SET,
-  parseRuleSet,
   type DetectorLabel,
   type RuleSet,
 } from '@/lib/detector/rules';
 import { displayLabel, materialPresentation, pickupDecision } from '@/lib/detector/presentation';
 import type { Condition, Detection } from '@/lib/detector/types';
 import modelManifest from '@/assets/models/model_manifest.json';
-import { getActiveModelVersion } from '@/lib/detector/manager';
 import { PickupRequestSection } from '@/components/pickup/PickupRequestSection';
 import { RecyclingAnimation } from '@/components/guidance/RecyclingAnimation';
 import { getRecyclingGuide } from '@/lib/guidance/recyclingGuides';
@@ -87,6 +84,8 @@ function generateUUID(): string {
 type Photo = { uri: string; width: number; height: number };
 type ReviewItem = {
   id: string;
+  /** Id of this detection in the database, so a correction applies to this box and not to every box with its label. */
+  recordId: string;
   detection?: Detection;
   label: string;
   condition: Condition;
@@ -94,7 +93,6 @@ type ReviewItem = {
   userAdded: boolean;
   confirmed: boolean;
 };
-const RULE_SET_STORAGE_KEY = 'snappick:last-confirmed-rule-set';
 const BUNDLED_ACTIVE_RULE_SET = BUNDLED_RULE_SET as RuleSet;
 
 const LABELS = modelManifest.labels;
@@ -129,7 +127,7 @@ export default function ScanScreen() {
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [activeRuleSet, setActiveRuleSet] = useState<RuleSet>(BUNDLED_ACTIVE_RULE_SET);
+  const activeRuleSet = BUNDLED_ACTIVE_RULE_SET;
   const [safetyConfirmed, setSafetyConfirmed] = useState(false);
   const [torch, setTorch] = useState(false);
   const [step, setStep] = useState<'review' | 'guidance' | 'schedule'>('review');
@@ -153,29 +151,6 @@ export default function ScanScreen() {
   const sheetTop = useRef(0);
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-
-  useEffect(() => {
-    let unmounted = false;
-    (async () => {
-      try {
-        const stored = await AsyncStorage.getItem(RULE_SET_STORAGE_KEY);
-        if (!unmounted && stored) {
-          const parsed = parseRuleSet(JSON.parse(stored));
-          if (parsed && parsed.classes.plastic?.conditionRules.clean_dry.eligibility === 'eligible') {
-            setActiveRuleSet(parsed);
-          } else {
-            await AsyncStorage.setItem(RULE_SET_STORAGE_KEY, JSON.stringify(BUNDLED_ACTIVE_RULE_SET));
-            setActiveRuleSet(BUNDLED_ACTIVE_RULE_SET);
-          }
-        }
-      } catch {
-        // Fall back to bundled
-      }
-    })();
-    return () => {
-      unmounted = true;
-    };
-  }, []);
 
   const selectItem = (id: string) => {
     setSelectedId(id);
@@ -205,6 +180,7 @@ export default function ScanScreen() {
         const initialItems: ReviewItem[] = scan.detections.map((detection, index) => {
           return {
             id: `det-${index}-${detection.label}`,
+            recordId: generateUUID(),
             detection,
             label: detection.label,
             condition: 'clean_dry',
@@ -285,6 +261,8 @@ export default function ScanScreen() {
       const detections: DetectionRecord[] = currentItems.map((item) => {
         if (item.detection) {
           return {
+            id: item.recordId,
+            confident: item.detection.confidence === 'confident',
             model_label: item.detection.label,
             app_class: item.label,
             score: item.detection.score,
@@ -299,6 +277,7 @@ export default function ScanScreen() {
           };
         }
         return {
+          id: item.recordId,
           model_label: item.label,
           app_class: item.label,
           score: 1.0,
@@ -318,17 +297,20 @@ export default function ScanScreen() {
         if (item.detection) {
           if (item.removed) {
             corrections.push({
+              detectionId: item.recordId,
               originalModelLabel: item.detection.label,
               feedbackType: 'remove',
             });
           } else if (item.label !== item.detection.label) {
             corrections.push({
+              detectionId: item.recordId,
               originalModelLabel: item.detection.label,
               correctedAppClass: item.label,
               feedbackType: 'change_label',
             });
           } else if (item.detection.confidence === 'uncertain' && item.confirmed) {
             corrections.push({
+              detectionId: item.recordId,
               originalModelLabel: item.detection.label,
               feedbackType: 'confirm',
             });
@@ -336,6 +318,7 @@ export default function ScanScreen() {
           // Only a condition the person actually changed is feedback (every item starts as clean and dry).
           if (!item.removed && item.condition !== 'clean_dry') {
             corrections.push({
+              detectionId: item.recordId,
               originalModelLabel: item.detection.label,
               originalCondition: 'clean_dry',
               correctedCondition: item.condition,
@@ -345,9 +328,8 @@ export default function ScanScreen() {
         }
       });
 
-      // Read before claiming the scan, and never let a failure here lose it.
-      const modelVersion = (await getActiveModelVersion().catch(() => '')) || modelManifest.version;
-      if (persistedRef.current) return;
+      // The version that actually scanned this photo (an update may have been activated since).
+      const modelVersion = targetResult.manifest.version;
       persistedRef.current = true;
 
       const sessionParams: PersistScanParams = {
@@ -445,6 +427,7 @@ export default function ScanScreen() {
         ...current,
         {
           id,
+          recordId: generateUUID(),
           label,
           condition: 'clean_dry',
           removed: false,
@@ -972,7 +955,7 @@ export default function ScanScreen() {
                         Not Recyclable
                       </Text>
                       <Text className="text-xs text-muted-foreground mt-0.5 leading-snug">
-                        These items can't be collected. See how to throw them away safely.
+                        These items can&apos;t be collected. See how to throw them away safely.
                       </Text>
                     </View>
                   </View>

@@ -3,9 +3,7 @@ import {
   BUNDLED_RULE_SET,
   CONDITIONS,
   DETECTOR_LABELS,
-  MANUAL_SAFETY_LABELS,
   evaluateEligibility,
-  isEligible,
   parseRuleSet,
 } from './rules';
 
@@ -20,19 +18,7 @@ describe('Detector rules and eligibility', () => {
     expect(evaluateEligibility('paper', 'clean_dry').eligibility).toBe('eligible');
     expect(evaluateEligibility('paper', 'contaminated_wet').eligibility).toBe('not_eligible');
     expect(evaluateEligibility('glass', 'broken_unsafe').eligibility).toBe('restricted');
-    expect(isEligible('paper', 'clean_dry')).toBe(true);
-    expect(isEligible('general_waste', 'clean_dry')).toBe(false);
-  });
-
-  it('defines manual safety labels', () => {
-    expect(Object.keys(MANUAL_SAFETY_LABELS)).toEqual([
-      'batteries',
-      'bulbs',
-      'e_waste',
-      'chemicals',
-      'sharp_objects',
-      'other_hazards',
-    ]);
+    expect(evaluateEligibility('general_waste', 'clean_dry').eligibility).not.toBe('eligible');
   });
 
   it('parses valid RuleSet and rejects invalid objects', () => {

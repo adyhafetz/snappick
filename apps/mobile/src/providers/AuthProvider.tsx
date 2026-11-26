@@ -2,8 +2,9 @@ import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { isErrorWithCode, isSuccessResponse, GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 
+import { cacheProfile, cachedProfile, clearCachedProfile } from '@/lib/profile-cache';
 import { supabase } from '@/lib/supabase';
-import { registerForPushNotifications } from '@/lib/notifications';
+import { registerForPushNotifications, removePushToken } from '@/lib/notifications';
 
 type AuthContextValue = {
   session: Session | null;
@@ -63,19 +64,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
     let profileRequest = 0;
+    // The account whose profile is on screen. Auth events repeat for it (a token refresh, returning to the app); those
+    // reload quietly, because showing the loading screen would throw away whatever the person is doing in the tabs.
+    let loadedUserId: string | null = null;
     async function loadProfile(userId: string) {
       const requestId = ++profileRequest;
-      setProfileLoading(true);
-      setProfileError(null);
+      const refresh = loadedUserId === userId;
+      if (!refresh) {
+        setProfileLoading(true);
+        setProfileError(null);
+      }
       const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).single();
       if (!mounted || requestId !== profileRequest) return;
       setProfileLoading(false);
       if (error) {
+        if (refresh) return; // keep the profile we already have
+        const stored = await cachedProfile<Profile>(userId);
+        if (!mounted || requestId !== profileRequest) return;
+        if (stored) {
+          loadedUserId = userId;
+          setProfile(stored);
+          return;
+        }
         setProfile(null);
         setProfileError(`We could not load your profile. ${error.message}`);
         return;
       }
+      loadedUserId = userId;
+      setProfileError(null);
       setProfile(data as Profile);
+      void cacheProfile(userId, data as Profile);
     }
 
     void supabase.auth.getSession().then(({ data, error }) => {
@@ -93,6 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (nextSession) setTimeout(() => void loadProfile(nextSession.user.id), 0);
       else {
         profileRequest += 1;
+        loadedUserId = null;
         setProfile(null);
         setProfileError(null);
         setProfileLoading(false);
@@ -144,6 +163,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { needsEmailConfirmation: !data.session };
     },
     async signOut() {
+      // While still signed in: stop this phone receiving the account's pickup notifications.
+      await removePushToken(session?.user.id);
+      if (session) await clearCachedProfile(session.user.id);
       const { error } = await supabase.auth.signOut();
       if (error) throw new Error(toAuthMessage(error.message));
     },
@@ -164,6 +186,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (error) throw new Error(`We could not save your profile. ${error.message}`);
       const nextProfile = data as Profile;
       setProfile(nextProfile);
+      void cacheProfile(session.user.id, nextProfile);
       return nextProfile;
     },
   }), [loading, profile, profileError, profileLoading, session]);

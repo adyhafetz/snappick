@@ -23,6 +23,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
+import { clearSavedAddress } from '@/lib/pickup/saved-address';
 import { useAuth } from '@/providers/AuthProvider';
 import {
   checkForModelUpdate,
@@ -202,6 +203,7 @@ export default function ProfileScreen() {
       if (userId) await deleteOwnStoredFiles(userId);
       const { error: rpcError } = await supabase.rpc('delete_user_account');
       if (rpcError) throw rpcError;
+      if (userId) await clearSavedAddress(userId);
       await signOut();
     } catch (delError) {
       setError(

@@ -30,6 +30,12 @@ vi.mock('@react-native-async-storage/async-storage', () => {
   };
 });
 
+/** What the profile read returns during a flush. */
+const consent = vi.hoisted(() => ({
+  value: { image_storage_consent: true, training_opt_in: true } as { image_storage_consent: boolean; training_opt_in: boolean } | null,
+  error: null as Error | null,
+}));
+
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     auth: { getSession: vi.fn(async () => ({ data: { session: { user: { id: 'user-abc' } } } })) },
@@ -38,6 +44,7 @@ vi.mock('@/lib/supabase', () => ({
         eq: vi.fn(async () => ({ error: null })),
       })),
       upsert: vi.fn(async () => ({ error: null })),
+      select: vi.fn(() => ({ eq: vi.fn(() => ({ single: vi.fn(async () => ({ data: consent.value, error: consent.error })) })) })),
     })),
   },
 }));
@@ -46,6 +53,8 @@ describe('Offline Upload Queue', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await AsyncStorage.clear();
+    consent.value = { image_storage_consent: true, training_opt_in: true };
+    consent.error = null;
   });
 
   it('enqueues a scan upload item', async () => {
@@ -135,12 +144,12 @@ describe('Offline Upload Queue', () => {
     expect(result.succeeded).toBe(0);
     expect(result.failed).toBe(1);
 
-    // Item should still be in queue with updated attempts and error
+    // The item stays queued with the error, and a missing connection does not use up one of its attempts.
     const queue = await loadUploadQueue();
     expect(queue.length).toBe(1);
     expect(queue[0]?.scanId).toBe('scan-offline');
-    expect(queue[0]?.attempts).toBe(1);
-    expect(queue[0]?.status).toBe('failed');
+    expect(queue[0]?.attempts).toBe(0);
+    expect(queue[0]?.status).toBe('pending');
     expect(queue[0]?.lastError).toContain('device offline');
   });
 
@@ -205,5 +214,24 @@ describe('Offline Upload Queue', () => {
     const queue = await loadUploadQueue();
     expect(queue.filter((i) => i.status === 'skipped')).toHaveLength(20);
     expect(queue.some((i) => i.scanId === 'new')).toBe(true);
+  });
+
+  const queued = { scanId: 'scan-c', userId: 'user-abc', imageUri: 'file:///c.jpg', imageWidth: 10, imageHeight: 10 };
+
+  it('drops queued photos once sharing is switched off', async () => {
+    await enqueueScanUpload(queued);
+    consent.value = { image_storage_consent: true, training_opt_in: false };
+    const result = await flushOfflineUploadQueue('user-abc');
+    expect(result.processed).toBe(0);
+    expect(await loadUploadQueue()).toEqual([]);
+  });
+
+  it('keeps queued photos, without counting an attempt, while the profile cannot be read', async () => {
+    await enqueueScanUpload(queued);
+    consent.value = null;
+    consent.error = new Error('offline');
+    const result = await flushOfflineUploadQueue('user-abc');
+    expect(result.processed).toBe(0);
+    expect((await loadUploadQueue())[0]?.attempts).toBe(0);
   });
 });

@@ -35,6 +35,7 @@ import { PickupRatingModal } from '@/components/pickup/PickupRatingModal';
 import { formatRating } from '@/lib/pickup/rating';
 import { isProofFresh, proofCapturedAt , stripJpegMetadata } from '@/lib/pickup/proof-metadata';
 import { PickupDisputeModal } from '@/components/pickup/PickupDisputeModal';
+import { UnableToCollectModal } from '@/components/pickup/UnableToCollectModal';
 import { PickupStatusPill } from '@/components/pickup/PickupStatusPill';
 import { collectorPlaceholder } from '@/lib/pickup/status';
 import { RequestAgain } from '@/components/pickup/RequestAgain';
@@ -52,6 +53,7 @@ type PrivateDetails = {
   street: string;
   landmark: string | null;
   access_instructions: string | null;
+  pickup_note?: string | null;
 };
 
 type RequesterAddress = {
@@ -101,6 +103,7 @@ export default function PickupDetailsScreen() {
   const [proofModalUrl, setProofModalUrl] = useState<string | null>(null);
   const [ratingModalVisible, setRatingModalVisible] = useState(false);
   const [disputeModalVisible, setDisputeModalVisible] = useState(false);
+  const [unableModalVisible, setUnableModalVisible] = useState(false);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -383,18 +386,7 @@ export default function PickupDetailsScreen() {
     }
   };
 
-  const handleUnableToCollect = () => {
-    Alert.alert(
-      "Couldn't collect this pickup?",
-      'Add a proof photo first. Then tell us why, and the requester can ask for another collector.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Items Missing', onPress: () => void submitCollection('missing') },
-        { text: 'Dirty or Unsafe', onPress: () => void submitCollection('unsafe') },
-        { text: "Couldn't Reach the Place", onPress: () => void submitCollection('access_issue') },
-      ]
-    );
-  };
+  const handleUnableToCollect = () => setUnableModalVisible(true);
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
@@ -492,14 +484,17 @@ export default function PickupDetailsScreen() {
             {/* 4. Location & Navigation / Address Card */}
             {role === 'collector' ? (
               details && pickup.status !== 'accepted' ? (
-                <RoutePreviewMap
-                  destination={{
-                    latitude: details.latitude,
-                    longitude: details.longitude,
-                    street: [details.unit_number, details.street].filter(Boolean).join(', '),
-                  }}
-                  onNavigateNative={() => void navigate()}
-                />
+                <>
+                  <CollectorAddressCard details={details} />
+                  <RoutePreviewMap
+                    destination={{
+                      latitude: details.latitude,
+                      longitude: details.longitude,
+                      street: [details.unit_number, details.street].filter(Boolean).join(', '),
+                    }}
+                    onNavigateNative={() => void navigate()}
+                  />
+                </>
               ) : pickup.status === 'accepted' ? (
                 <View className="p-4 rounded-3xl border border-border/80 bg-card shadow-xs mb-4">
                   <View className="flex-row items-center justify-between mb-3">
@@ -524,7 +519,7 @@ export default function PickupDetailsScreen() {
                   <View className="p-3.5 rounded-2xl bg-secondary/40 border border-border/60 flex-row items-start gap-2.5">
                     <Navigation size={15} color="#19806d" style={{ marginTop: 2 }} />
                     <Text className="text-xs text-muted-foreground flex-1 leading-5">
-                      You'll see the full address when you start the pickup.
+                      You&apos;ll see the full address when you start the pickup.
                     </Text>
                   </View>
                 </View>
@@ -778,7 +773,7 @@ export default function PickupDetailsScreen() {
                   className="w-full h-12 rounded-2xl border-amber-600/30 bg-card flex-row items-center justify-center gap-2"
                 >
                   <AlertTriangle size={15} color="#b45309" />
-                  <Text className="text-sm font-bold text-amber-800">Couldn't Collect</Text>
+                  <Text className="text-sm font-bold text-amber-800">Couldn&apos;t Collect</Text>
                 </Button>
               </View>
             )}
@@ -828,7 +823,7 @@ export default function PickupDetailsScreen() {
                     Disputed
                   </Text>
                   <Text className="text-xs font-semibold text-foreground mt-0.5 leading-snug">
-                    An admin is checking the proof photo. You'll be told the outcome.
+                    An admin is checking the proof photo. You&apos;ll be told the outcome.
                   </Text>
                 </View>
               </View>
@@ -870,6 +865,15 @@ export default function PickupDetailsScreen() {
         />
       )}
 
+      <UnableToCollectModal
+        visible={unableModalVisible}
+        onClose={() => setUnableModalVisible(false)}
+        onChoose={(reason) => {
+          setUnableModalVisible(false);
+          void submitCollection(reason);
+        }}
+      />
+
       {/* Requester Dispute Modal */}
       {pickup && (
         <PickupDisputeModal
@@ -880,6 +884,36 @@ export default function PickupDetailsScreen() {
         />
       )}
     </SafeAreaView>
+  );
+}
+
+/** The written address, so the collector can find the door: the map pin alone is not enough. */
+function CollectorAddressCard({ details }: { details: PrivateDetails }) {
+  const notes = [
+    ['Landmark', details.landmark],
+    ['Access instructions', details.access_instructions],
+    ['Note from the resident', details.pickup_note],
+  ].filter((entry): entry is [string, string] => !!entry[1]);
+  return (
+    <View className="p-4 rounded-3xl border border-border/80 bg-card shadow-xs mb-4">
+      <View className="flex-row items-center gap-3">
+        <View className="h-10 w-10 rounded-2xl bg-primary/10 border border-primary/20 items-center justify-center">
+          <MapPin size={18} color="#19806d" strokeWidth={2.2} />
+        </View>
+        <View className="flex-1">
+          <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Pickup Address</Text>
+          <Text selectable className="text-sm font-bold text-foreground mt-0.5">
+            {[details.unit_number, details.street].filter(Boolean).join(', ')}
+          </Text>
+        </View>
+      </View>
+      {notes.map(([label, value]) => (
+        <View key={label} className="mt-3">
+          <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{label}</Text>
+          <Text selectable className="text-xs text-foreground mt-0.5 leading-5">{value}</Text>
+        </View>
+      ))}
+    </View>
   );
 }
 

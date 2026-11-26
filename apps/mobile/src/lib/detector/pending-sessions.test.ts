@@ -76,13 +76,32 @@ describe('pending scan sessions', () => {
     expect(await loadUploadQueue()).toHaveLength(0);
   });
 
-  it('keeps a scan that still cannot be saved and counts the attempt', async () => {
+  it('keeps a scan the server refused and counts the attempt', async () => {
     await queuePendingScanSession(params('s3'), 'file:///c.jpg');
-    const result = await flushPendingScanSessions('user-a', vi.fn(async () => { throw new Error('offline'); }));
+    const result = await flushPendingScanSessions('user-a', vi.fn(async () => { throw new Error('rejected'); }));
     expect(result.failed).toBe(1);
     const [item] = await loadPendingSessions();
     expect(item.attempts).toBe(1);
-    expect(item.lastError).toBe('offline');
+    expect(item.lastError).toBe('rejected');
+  });
+
+  it('does not count an attempt made without a connection', async () => {
+    await queuePendingScanSession(params('s7'), 'file:///g.jpg');
+    const fail = vi.fn(async () => { throw new Error('Network request failed'); });
+    for (let i = 0; i < MAX_SESSION_ATTEMPTS + 2; i++) await flushPendingScanSessions('user-a', fail);
+    const [item] = await loadPendingSessions();
+    expect(item.attempts).toBe(0);
+  });
+
+  it('keeps a scan queued while a slow flush is running', async () => {
+    await queuePendingScanSession(params('first'), 'file:///h.jpg');
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const running = flushPendingScanSessions('user-a', vi.fn(async () => { await gate; return saved(false); }));
+    await queuePendingScanSession(params('second'), 'file:///i.jpg');
+    release();
+    await running;
+    expect((await loadPendingSessions()).map((i) => i.params.scanId)).toEqual(['second']);
   });
 
   it('drops a scan after too many failed attempts', async () => {

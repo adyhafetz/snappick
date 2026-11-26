@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { isNetworkError } from '@/lib/network-error';
 import { supabase } from '@/lib/supabase';
 import { enqueueScanUpload, flushOfflineUploadQueue } from './upload-queue';
 import { persistScanSession, type PersistScanParams, type PersistScanResult } from './persistence';
@@ -38,35 +39,68 @@ async function savePendingSessions(items: PendingScanSession[]): Promise<void> {
   }
 }
 
+// Every read-modify-write of the stored list goes through this chain, so a scan queued while a slow flush is running
+// is not overwritten by the flush's result.
+let storageLock: Promise<unknown> = Promise.resolve();
+
+function withStorageLock<T>(job: () => Promise<T>): Promise<T> {
+  const run = storageLock.then(job, job);
+  storageLock = run.catch(() => undefined);
+  return run;
+}
+
 /** Keeps a scan for later. One entry per scan id, so repeated failures do not duplicate it. */
-export async function queuePendingScanSession(
+export function queuePendingScanSession(
   params: PersistScanParams,
   imageUri: string,
   lastError?: string | null
 ): Promise<void> {
-  const items = await loadPendingSessions();
-  if (items.some((item) => item.params.scanId === params.scanId)) return;
-  items.push({ params, imageUri, attempts: 0, queuedAt: new Date().toISOString(), lastError: lastError ?? null });
-  await savePendingSessions(items);
+  return withStorageLock(async () => {
+    const items = await loadPendingSessions();
+    if (items.some((item) => item.params.scanId === params.scanId)) return;
+    items.push({ params, imageUri, attempts: 0, queuedAt: new Date().toISOString(), lastError: lastError ?? null });
+    await savePendingSessions(items);
+  });
 }
 
-export async function flushPendingScanSessions(
+type SessionFlush = { saved: number; failed: number; dropped: number; skipped: number };
+
+// Only one flush runs at a time; a caller that arrives meanwhile gets the same result instead of saving everything twice.
+let flushing: Promise<SessionFlush> | null = null;
+
+export function flushPendingScanSessions(
   currentUserId: string | null | undefined,
   persist: (params: PersistScanParams) => Promise<PersistScanResult> = persistScanSession,
   now: number = Date.now()
-): Promise<{ saved: number; failed: number; dropped: number; skipped: number }> {
-  const items = await loadPendingSessions();
-  const keep: PendingScanSession[] = [];
+): Promise<SessionFlush> {
+  flushing ??= runSessionFlush(currentUserId, persist, now).finally(() => { flushing = null; });
+  return flushing;
+}
+
+/** Takes a scan off the list (or replaces it), keeping whatever else was queued meanwhile. */
+function settle(scanId: string, replacement: PendingScanSession | null): Promise<void> {
+  return withStorageLock(async () => {
+    const items = await loadPendingSessions();
+    await savePendingSessions(items.flatMap((item) => (item.params.scanId !== scanId ? [item] : replacement ? [replacement] : [])));
+  });
+}
+
+async function runSessionFlush(
+  currentUserId: string | null | undefined,
+  persist: (params: PersistScanParams) => Promise<PersistScanResult>,
+  now: number
+): Promise<SessionFlush> {
+  const items = await withStorageLock(loadPendingSessions);
   const result = { saved: 0, failed: 0, dropped: 0, skipped: 0 };
 
   for (const item of items) {
+    const expired = now - Date.parse(item.queuedAt) > MAX_SESSION_AGE_MS;
     // Never save a scan under another account that signed in on this phone since.
     if (!currentUserId || item.params.userId !== currentUserId) {
-      if (now - Date.parse(item.queuedAt) > MAX_SESSION_AGE_MS) result.dropped++;
-      else {
-        keep.push(item);
-        result.skipped++;
-      }
+      if (expired) {
+        result.dropped++;
+        await settle(item.params.scanId, null);
+      } else result.skipped++;
       continue;
     }
 
@@ -82,18 +116,19 @@ export async function flushPendingScanSessions(
         });
       }
       result.saved++;
+      await settle(item.params.scanId, null);
     } catch (error) {
-      const attempts = item.attempts + 1;
-      if (attempts >= MAX_SESSION_ATTEMPTS || now - Date.parse(item.queuedAt) > MAX_SESSION_AGE_MS) {
+      const attempts = isNetworkError(error) ? item.attempts : item.attempts + 1;
+      if (attempts >= MAX_SESSION_ATTEMPTS || expired) {
         result.dropped++;
+        await settle(item.params.scanId, null);
       } else {
-        keep.push({ ...item, attempts, lastError: error instanceof Error ? error.message : String(error) });
         result.failed++;
+        await settle(item.params.scanId, { ...item, attempts, lastError: error instanceof Error ? error.message : String(error) });
       }
     }
   }
 
-  await savePendingSessions(keep);
   return result;
 }
 

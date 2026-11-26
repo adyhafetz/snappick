@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/lib/supabase';
+import { isNetworkError } from '@/lib/network-error';
 import { prepareScanImage, uploadScanImage } from './upload';
 
 export interface QueueItem {
@@ -126,6 +127,22 @@ async function runFlush(userId: string | undefined): Promise<FlushResult> {
   if (!activeUserId) return { processed, succeeded, failed };
 
   const queue = await withStorageLock(loadUploadQueue);
+  if (!queue.some((item) => item.userId === activeUserId && item.status !== 'skipped')) return { processed, succeeded, failed };
+
+  // Sharing may have been switched off since the photo was queued. If the profile cannot be read, try again later.
+  const { data: consent, error: consentError } = await supabase
+    .from('profiles')
+    .select('image_storage_consent,training_opt_in')
+    .eq('id', activeUserId)
+    .single();
+  if (consentError || !consent) return { processed, succeeded, failed };
+  if (!consent.image_storage_consent || !consent.training_opt_in) {
+    await withStorageLock(async () => {
+      await saveUploadQueue((await loadUploadQueue()).filter((item) => item.userId !== activeUserId));
+    });
+    return { processed, succeeded, failed };
+  }
+
   const pendingItems = queue.filter(
     (item) =>
       item.userId === activeUserId &&
@@ -171,6 +188,15 @@ async function runFlush(userId: string | undefined): Promise<FlushResult> {
     } catch (err) {
       failed++;
       const errorMessage = err instanceof Error ? err.message : String(err);
+      // No connection says nothing about this photo: give the attempt back and try the whole queue again later.
+      if (isNetworkError(err)) {
+        await updateStoredItem(item.id, (stored) => {
+          stored.status = 'pending';
+          stored.attempts = item.attempts;
+          stored.lastError = errorMessage;
+        });
+        break;
+      }
       const status = attempts >= MAX_ATTEMPTS ? 'skipped' : 'failed';
       await updateStoredItem(item.id, (stored) => {
         stored.status = status;

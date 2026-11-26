@@ -2,15 +2,11 @@ import * as React from 'react';
 import { useMemo } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import {
-  ArrowRight,
   Ban,
-  Camera,
-  Check,
   Layers,
   Package,
   Play,
   RotateCcw,
-  ShieldAlert,
   Star,
   Truck,
   User,
@@ -51,10 +47,6 @@ type MyRequestDetailsModalProps = {
   starting?: boolean;
   onReleasePickup?: (requestId: string) => void;
   releasing?: boolean;
-  onContinuePickup?: (requestId: string) => void;
-  onViewProof?: (requestId: string) => void;
-  onConfirm?: (requestId: string) => void;
-  onReportDispute?: (requestId: string) => void;
 };
 
 const RECEIPT_CLASSES = [
@@ -77,10 +69,6 @@ export function MyRequestDetailsModal({
   starting = false,
   onReleasePickup,
   releasing = false,
-  onContinuePickup,
-  onViewProof,
-  onConfirm,
-  onReportDispute,
 }: MyRequestDetailsModalProps) {
   const isPending = request?.status === 'pending';
   const isClaimed = mode === 'claimed';
@@ -221,7 +209,7 @@ export function MyRequestDetailsModal({
                 </Text>
               </View>
 
-              {/* 7 Uniform Hardcoded Class Rows */}
+              {/* One row per material */}
               {RECEIPT_CLASSES.map((item, idx) => {
                 const qty = quantityByClass[item.id] ?? 0;
                 const hasItem = qty > 0;
@@ -265,119 +253,36 @@ export function MyRequestDetailsModal({
               </View>
             </View>
 
-            {/* Awaiting Confirmation Actions (For Requester Mode) */}
-            {!isClaimed && request.status === 'awaiting_confirmation' && (
-              <View className="mb-3 gap-2.5">
-                {onViewProof && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onPress={() => onViewProof(request.id)}
-                    className="w-full rounded-2xl border-border/80 bg-secondary/30 flex-row items-center justify-center gap-2 h-10"
-                  >
-                    <Camera size={15} color="#19806d" />
-                    <Text className="text-xs font-bold text-primary">View Proof</Text>
-                  </Button>
-                )}
+          </ScrollView>
+
+          {/* This dialog opens for a pending request (cancel) and an accepted claim (release or start). */}
+          {((isClaimed && request.status === 'accepted') || (!isClaimed && isPending && onCancelRequest)) && (
+            <View className="pt-3 border-t border-border/40 mt-1">
+              {isClaimed ? (
                 <View className="flex-row gap-2.5">
-                  {onConfirm && (
+                  {onReleasePickup && (
                     <Button
-                      size="sm"
-                      onPress={() => {
-                        onClose();
-                        onConfirm(request.id);
-                      }}
-                      className="flex-1 h-11 rounded-2xl bg-primary flex-row items-center justify-center gap-2 shadow-xs"
+                      onPress={() => onReleasePickup(request.id)}
+                      disabled={releasing || starting}
+                      variant="outline"
+                      className="flex-1 h-11 rounded-2xl border-border/80 bg-secondary/30 flex-row items-center justify-center gap-1.5"
                     >
-                      <Check size={16} color="#ffffff" strokeWidth={2.5} />
-                      <Text className="text-xs font-bold text-white">Confirm</Text>
+                      <RotateCcw size={15} color="#5b7072" />
+                      <Text className="text-xs font-bold text-foreground">Release Pickup</Text>
                     </Button>
                   )}
-                  {onReportDispute && (
+                  {onStartPickup && (
                     <Button
-                      size="sm"
-                      variant="outline"
-                      onPress={() => {
-                        onClose();
-                        onReportDispute(request.id);
-                      }}
-                      className="flex-1 h-11 rounded-2xl border-destructive/25 bg-destructive/5 flex-row items-center justify-center gap-1.5"
+                      onPress={() => onStartPickup(request.id)}
+                      disabled={starting || releasing}
+                      className="flex-1 h-11 rounded-2xl bg-primary flex-row items-center justify-center gap-1.5 shadow-xs"
                     >
-                      <ShieldAlert size={15} color="#b42318" />
-                      <Text className="text-xs font-bold text-destructive">Dispute</Text>
+                      <Play size={14} color="#ffffff" fill="#ffffff" />
+                      <Text className="text-xs font-bold text-white">Start Pickup</Text>
                     </Button>
                   )}
                 </View>
-              </View>
-            )}
-
-            {/* Disputed Notice */}
-            {!isClaimed && request.status === 'disputed' && (
-              <View className="mb-3 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20">
-                <Text className="text-xs font-semibold text-amber-800 leading-tight">
-                  An admin is checking the proof photo. You'll be told the outcome.
-                </Text>
-              </View>
-            )}
-          </ScrollView>
-
-          {/* Action Buttons Section */}
-          {(isClaimed || (isPending && onCancelRequest)) && (
-            <View className="pt-3 border-t border-border/40 mt-1">
-              {isClaimed ? (
-                request.status === 'accepted' ? (
-                  <View className="flex-row gap-2.5">
-                    {onReleasePickup && (
-                      <Button
-                        onPress={() => onReleasePickup(request.id)}
-                        disabled={releasing || starting}
-                        variant="outline"
-                        className="flex-1 h-11 rounded-2xl border-border/80 bg-secondary/30 flex-row items-center justify-center gap-1.5"
-                      >
-                        <RotateCcw size={15} color="#5b7072" />
-                        <Text className="text-xs font-bold text-foreground">Release Pickup</Text>
-                      </Button>
-                    )}
-                    {onStartPickup && (
-                      <Button
-                        onPress={() => onStartPickup(request.id)}
-                        disabled={starting || releasing}
-                        className="flex-1 h-11 rounded-2xl bg-primary flex-row items-center justify-center gap-1.5 shadow-xs"
-                      >
-                        <Play size={14} color="#ffffff" fill="#ffffff" />
-                        <Text className="text-xs font-bold text-white">Start Pickup</Text>
-                      </Button>
-                    )}
-                  </View>
-                ) : request.status === 'in_progress' ? (
-                  onContinuePickup && (
-                    <Button
-                      onPress={() => {
-                        onClose();
-                        onContinuePickup(request.id);
-                      }}
-                      className="w-full h-11 rounded-2xl bg-primary flex-row items-center justify-center gap-2 shadow-xs"
-                    >
-                      <Text className="text-xs font-bold text-white">Open Details</Text>
-                      <ArrowRight size={15} color="#ffffff" />
-                    </Button>
-                  )
-                ) : (
-                  onContinuePickup && (
-                    <Button
-                      onPress={() => {
-                        onClose();
-                        onContinuePickup(request.id);
-                      }}
-                      variant="outline"
-                      className="w-full h-11 rounded-2xl border-border/80 bg-secondary/30 flex-row items-center justify-center gap-2"
-                    >
-                      <Text className="text-xs font-bold text-foreground">View Details</Text>
-                      <ArrowRight size={15} color="#5b7072" />
-                    </Button>
-                  )
-                )
-              ) : isPending && onCancelRequest ? (
+              ) : onCancelRequest ? (
                 <Button
                   onPress={() => {
                     onClose();
