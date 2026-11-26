@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Seeds consented scans with REAL photos, boxes and user corrections, for the admin Dataset and Feedback pages.
+// Seeds consented scans with REAL photos, boxes and user corrections, for the admin Photos and Review steps.
 //
 // It does what the phone does after a scan, signed in as the two test accounts, through the app's own functions:
 //   upsert_scan -> upsert_detections -> label_feedback -> upsert_feedback_sample -> upload the photo -> set_scan_image_path.
@@ -11,8 +11,9 @@
 //   node scripts/seed-training-data.mjs            (after scripts/seed/accounts.sql, which creates the test accounts)
 //   node scripts/seed-training-data.mjs --count 28
 //
-// Needs apps/mobile/.env (public URL and anon key) and the test accounts' password (default 12345678, the one
-// accounts.sql sets; override with TEST_USER_PASSWORD). scripts/seed/training_status.sql then marks the samples as uploaded. Re-running adds new scans each time; scripts/clean_all_data.sql removes them.
+// Needs apps/mobile/.env (public URL and anon key) and TEST_USER_PASSWORD, the password accounts.sql sets (see
+// scripts/lib/test-password.mjs). scripts/seed/training_status.sql then marks the samples as uploaded. Re-running adds new scans each time; scripts/clean_all_data.sql removes them.
+import { testPassword } from './lib/test-password.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -38,7 +39,7 @@ const mobileEnv = readEnv(path.join(root, 'apps/mobile/.env'));
 const URL_ = process.env.SUPABASE_URL ?? mobileEnv.EXPO_PUBLIC_SUPABASE_URL;
 const ANON = process.env.SUPABASE_ANON_KEY ?? mobileEnv.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 if (!URL_ || !ANON) throw new Error('Set SUPABASE_URL and SUPABASE_ANON_KEY, or fill apps/mobile/.env.');
-const PASSWORD = process.env.TEST_USER_PASSWORD ?? '12345678';
+const PASSWORD = testPassword();
 const countArg = process.argv.indexOf('--count');
 const TOTAL = countArg > 0 ? Number(process.argv[countArg + 1]) : 28;
 
@@ -86,7 +87,7 @@ const pools = {
 const plan = [['piles', 0.22], ['mrs', 0.34], ['food', 0.18], ['bower', 0.26]];
 const chosen = [];
 for (const [name, share] of plan) chosen.push(...shuffle(pools[name]).slice(0, Math.max(1, Math.round(TOTAL * share))));
-if (!chosen.length) throw new Error('No source photos found under ml/data/public. Download the datasets first (docs/BASELINE_GUIDE.md).');
+if (!chosen.length) throw new Error('No source photos found under ml/data/public. Download the datasets first (docs/ml/EXPORT_AND_DEPLOYMENT.md).');
 
 // ---- What the "model" gets wrong ------------------------------------------------------------------------------
 const CONFUSE = { plastic: 'glass', glass: 'plastic', paper: 'general_waste', general_waste: 'paper', food_waste: 'general_waste', metal: 'plastic' };

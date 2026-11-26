@@ -1,4 +1,4 @@
-// Builds the curated training sources for the 6-label model (docs/DATASETS.md), from raw downloads in
+// Builds the curated training sources for the 6-label model (docs/ml/DATASETS.md), from raw downloads in
 // ml/data/_incoming (real-world-5class, household-waste, mrs). The Garbage Classification subset is NOT built here any
 // more: ml/datasets.json takes it ready-made from the Kaggle dataset adyhafetz/snappick-garbage-subset.
 //

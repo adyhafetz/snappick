@@ -5,7 +5,7 @@
 //   2. scripts/seed/community.sql          ~120 residents and 16 collectors, six months of pickups: the public dashboard
 //   3. scripts/seed/accounts.sql           test_a and test_b in every pickup state, open pins on the Collect map
 //   4. scripts/seed/demo_account.sql       adyhafetz@gmail.com looks lived-in (scans, completed pickups, a pending one)
-//   5. scripts/seed-training-data.mjs      consented scans with real photos, boxes and corrections: admin Dataset and Feedback pages
+//   5. scripts/seed-training-data.mjs      consented scans with real photos, boxes and corrections: photos for the admin Photos and Review steps
 //   6. refresh of the public dashboard figures and a printed summary
 //
 //   node scripts/db-demo.mjs --yes        (or: cd apps/mobile && npm run db:demo -- --yes)
@@ -16,6 +16,7 @@
 import { execFileSync, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { testPassword, withPasswordSql } from './lib/test-password.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -24,11 +25,15 @@ if (!process.argv.includes('--yes')) {
   process.exit(1);
 }
 
+testPassword(); // fail now, not after the data has been deleted
+
 const fromArg = process.argv.indexOf('--from');
 const FROM = fromArg > 0 ? Number(process.argv[fromArg + 1]) : 1; // resume at step N after a failure
 const sql = (file, label) => {
   console.log(`\n== ${label}`);
-  const out = execSync(`npx supabase db query --linked --yes -f "${path.resolve(root, file)}"`, { cwd: root, encoding: 'utf-8', stdio: 'pipe' });
+  const out = withPasswordSql(path.resolve(root, file), (ready) =>
+    execSync(`npx supabase db query --linked --yes -f "${ready}"`, { cwd: root, encoding: 'utf-8', stdio: 'pipe' }),
+  );
   const lines = out.trim().split('\n').slice(-6).join('\n');
   if (lines) console.log(lines);
 };
@@ -51,7 +56,7 @@ try {
   const out = execSync(`npx supabase db query --linked --read-only "${q}"`, { cwd: root, encoding: 'utf-8', stdio: 'pipe' });
   console.log(out.trim());
   execSync('npx supabase db query --linked --yes "select public.refresh_public_stats()"', { cwd: root, stdio: 'pipe' });
-  console.log('\nDone. Sign in as test_a@gmail.com / test_b@gmail.com (password 12345678) or adyhafetz@gmail.com, and test_admin@gmail.com for the admin app.');
+  console.log('\nDone. Sign in as test_a@gmail.com / test_b@gmail.com (password: TEST_USER_PASSWORD) or adyhafetz@gmail.com, and test_admin@gmail.com for the admin app.');
 } catch (e) {
   console.error('\nFailed:', e.message);
   if (e.stdout) console.error(String(e.stdout));

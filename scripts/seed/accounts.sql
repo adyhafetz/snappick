@@ -1,5 +1,5 @@
 -- Account states: test data for every mobile screen (test_a and test_b) for all SnapPick UI/UX flows.
--- Ensures test_a@gmail.com and test_b@gmail.com exist with password '12345678'.
+-- Ensures test_a@gmail.com and test_b@gmail.com exist with the password in TEST_USER_PASSWORD.
 -- Populates:
 --   1. User profiles and consents
 --   2. Scans and detections (for Home screen stats & recent scans)
@@ -65,7 +65,7 @@ DECLARE
   s_b_3 uuid := 'd0000000-0000-4000-8000-000000000013'::uuid;
 
 BEGIN
-  -- 1. Ensure user accounts exist and passwords are set to '12345678'
+  -- 1. Ensure user accounts exist and passwords are set from TEST_USER_PASSWORD
   SELECT id INTO user_a FROM auth.users WHERE email = 'test_a@gmail.com';
   IF user_a IS NULL THEN
     user_a := gen_random_uuid();
@@ -74,13 +74,13 @@ BEGIN
       raw_app_meta_data, raw_user_meta_data, created_at, updated_at, role, aud
     ) VALUES (
       user_a, '00000000-0000-0000-0000-000000000000', 'test_a@gmail.com',
-      extensions.crypt('12345678', extensions.gen_salt('bf')), now(),
+      extensions.crypt('__TEST_USER_PASSWORD__', extensions.gen_salt('bf')), now(),
       '{"provider":"email","providers":["email"]}', '{"name":"Test Requester A"}',
       now(), now(), 'authenticated', 'authenticated'
     );
   ELSE
     UPDATE auth.users
-    SET encrypted_password = extensions.crypt('12345678', extensions.gen_salt('bf')),
+    SET encrypted_password = extensions.crypt('__TEST_USER_PASSWORD__', extensions.gen_salt('bf')),
         email_confirmed_at = coalesce(email_confirmed_at, now())
     WHERE id = user_a;
   END IF;
@@ -93,13 +93,13 @@ BEGIN
       raw_app_meta_data, raw_user_meta_data, created_at, updated_at, role, aud
     ) VALUES (
       user_b, '00000000-0000-0000-0000-000000000000', 'test_b@gmail.com',
-      extensions.crypt('12345678', extensions.gen_salt('bf')), now(),
+      extensions.crypt('__TEST_USER_PASSWORD__', extensions.gen_salt('bf')), now(),
       '{"provider":"email","providers":["email"]}', '{"name":"Test Collector B"}',
       now(), now(), 'authenticated', 'authenticated'
     );
   ELSE
     UPDATE auth.users
-    SET encrypted_password = extensions.crypt('12345678', extensions.gen_salt('bf')),
+    SET encrypted_password = extensions.crypt('__TEST_USER_PASSWORD__', extensions.gen_salt('bf')),
         email_confirmed_at = coalesce(email_confirmed_at, now())
     WHERE id = user_b;
   END IF;

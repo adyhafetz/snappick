@@ -1,11 +1,11 @@
 -- Resets the linked Supabase project to "accounts only".
 --
--- Keeps: the four real accounts (their auth users and profiles, with consents), the 14 districts, the PBT rule sets,
+-- Keeps: the four real accounts (their auth users and profiles, with consents), the districts, the PBT rule sets,
 --        model v0, push tokens, storage buckets and the whole schema.
 -- Deletes: every sample user (email ending @demo.snappick.test or the older @pilot.snappick.test) and everything linked to them, all scans,
 --        detections, pickups, items, ratings, disputes, proofs, label edits and training samples (also those of the
 --        kept accounts), the AI caches and usage log, and the dashboard figures (regenerated empty at the end).
--- Does NOT delete files in storage (proof photos): remove them with the Storage API, see docs/DEVELOPMENT_GUIDE.md.
+-- Does NOT delete files in storage (proof photos): remove them with the Storage API, see docs/dev/SETUP_AND_ENVIRONMENT.md.
 --
 -- Run:  npx supabase db query --linked -f scripts/clean_all_data.sql
 -- It runs in one transaction and stops without deleting anything if one of the four accounts is missing.
