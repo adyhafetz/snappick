@@ -2,4 +2,4 @@
 
 One results file per run of `../baseline_training.ipynb` (`<EXPERIMENT>.json`, from a Kaggle run's Output tab). The admin Detector section's **Compare** page reads every `.json` file here. Commit them, so the choice of the new built-in model can be traced. Model files (`.tflite`, `.pt`) do not belong here; keep them in `ml/data/models/` (ignored by Git).
 
-Older results live under `archive/` (the 2026-11-24 cleaned-data runs in `archive/2026-11-24-cleaned-data/`, and the earlier runs, including `yolo11s-100ep-mixed-scenes-1.json`, the run that became the bundled `v0`). Compare reads only the top level of this folder, so archived runs are not listed and can no longer be sent to Release. They are records: do not delete them.
+The four files here are the model study retrained after the wrapper label fix (YOLO11 Nano and Small, YOLO26 Nano and Small; finished 2026-11-26). The new `yolo26s-100ep-1` is the model bundled in the app; the result files of the earlier round are in `archive/2026-11-25-before-wrapper-fix/`. Older runs were deleted on 2026-11-25; their result files remain in the Git history.

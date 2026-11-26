@@ -2,9 +2,9 @@
 
 Detector training for SnapPick. The admin app's Detector section drives it:
 
-- **Training and comparison** (`baseline/baseline_training.ipynb`): the admin app's Detector section (Train, Compare models) pushes it to Kaggle with your chosen model (YOLOv8n, YOLOv8s, YOLO11n, YOLO11s, YOLO26n or YOLO26s), length, datasets (from `datasets.json`) and labelling decisions, then takes in the results. Finished runs are sent to Release from the Compare page. See [../docs/MODEL_LIFECYCLE.md](../docs/MODEL_LIFECYCLE.md) and [../docs/BASELINE_GUIDE.md](../docs/BASELINE_GUIDE.md).
+- **Training** (`baseline/baseline_training.ipynb`): the admin app's Train page pushes it to Kaggle with the locked setup and the chosen recipe (default `standard`; saved recipes live in `pipelines/`) (YOLO26 Small, 100 epochs, 384 px, seed 42, the six public datasets from `datasets.json`, the labelling decisions in `relabels/`, plus approved SnapPick photos), then takes in the results. Finished runs are sent to Release from the Compare page. The four-model study that chose YOLO26 Small is in [../docs/ml/MODEL_SELECTION_STUDY.md](../docs/ml/MODEL_SELECTION_STUDY.md); the flow is in [../docs/admin/DETECTOR_WORKFLOW.md](../docs/admin/DETECTOR_WORKFLOW.md); bundling a model is in [../docs/ml/EXPORT_AND_DEPLOYMENT.md](../docs/ml/EXPORT_AND_DEPLOYMENT.md).
 
-- One-time Kaggle setup (credentials): [../docs/KAGGLE_SETUP.md](../docs/KAGGLE_SETUP.md)
+- One-time Kaggle setup (credentials): [../docs/ml/RUNNING_TRAINING.md](../docs/ml/RUNNING_TRAINING.md)
 
 ## Folder layout
 
@@ -15,22 +15,20 @@ ml/
   baseline/
     baseline_training.ipynb                  tracked; started by the admin Detector section with your choices
     experiments/                             tracked; one results .json per run
-  relabels/                                  tracked; your labelling decisions, <dataset id>.json, and the balance-2026-11-24*.log.json records
+  pipelines/                                 tracked once you save a recipe of your own
+  relabels/                                  tracked; your labelling decisions, <dataset id>.json
   data/                                      local only, ignored by Git
     public/<dataset id>/                     every downloaded public dataset, one folder each (e.g. public/malaysian-trash/)
-    my-photos/                               our own dataset: drop new photos in add-here/, then press Add on the Data page
-    label_check/label_check.csv              the latest run's "check after training" list
-    models/<run name>/                       each run's model files
+    my-photos/                               our own dataset: drop new photos in add-here/, then press Add on the Photos page
+    models/<run name>/                       each run's model files and its label-check list
     lab-runs.json                            the lab's record of runs it started
 ```
-
-`baseline/v0/` no longer exists: it held the original 7-label "milestone 0" model (its `.tflite`, `labels.json`, `tensor_inspection.json` and training notebook), and it was deleted on purpose on 2026-11-23 when `v0` became run `yolo11s-100ep-mixed-scenes-1` (see `docs/BASELINE_GUIDE.md`). The original `.tflite` is in Git history (it was the bundled file until 2026-11-16); its training notebook was never in Git and is gone. The other lab runs' model folders in `data/models/` were deleted at the same time; their result files, and that of the run that became `v0` (`yolo11s-100ep-mixed-scenes-1`), were moved to `baseline/experiments/archive/` (Compare reads only the top level of `baseline/experiments/`, so it no longer lists them) and they can no longer be sent to Release. (Migration `20261113000100` still names the old path, `ml/baseline-v0/`; applied migrations are never edited.)
 
 Keep anything under `data/` free of user IDs, addresses and exact coordinates.
 
 ## Training data
 
-Every dataset in `datasets.json` (the file is the source of truth; the mapping to the 6 labels is in [../docs/DATASETS.md](../docs/DATASETS.md)):
+Every dataset in `datasets.json` (the file is the source of truth; the mapping to the 6 labels is in [../docs/ml/DATASETS.md](../docs/ml/DATASETS.md)):
 
 | Dataset id | What it is and where it comes from | Credit and licence |
 |---|---|---|
@@ -42,8 +40,8 @@ Every dataset in `datasets.json` (the file is the source of truth; the mapping t
 | `bower-waste` | Bower Waste (Single): Close-up phone photos of household packaging, mostly one or two items: plastic, cardboard, metal, glass. Photos with hazardous, electronic or mixed-material items are left out. Source: Kaggle `adyhafetz/snappick-bower-waste`. | Hugging Face BowerApp/bower-waste-annotations (Bower, Sugi Group AB). MIT |
 | `snappick-photos` | SnapPick Photos: Photos we add ourselves (single items, several shots of each) and photos people share from the app. Each one is labelled and approved in Review before it is used. All shots of one item stay together, either for training or for testing. Source: Photos added in the admin app and shared by app users. | SnapPick: our own photos and photos shared by app users who agreed to it |
 
-The Malaysian Trash class mapping and the photos left out are explained in [../docs/DATASETS.md](../docs/DATASETS.md) and [../docs/MODEL_LIFECYCLE.md](../docs/MODEL_LIFECYCLE.md) (step 3). The training notebook turns the 62 sideways Malaysian Trash photos 90 degrees clockwise (`sidewaysPhotos` in `datasets.json`, checked by eye). SnapPick photos are used only once approved in Review and only with the users' consent (`image_storage_consent` and `training_opt_in`).
+The Malaysian Trash class mapping and the photos left out are explained in [../docs/ml/DATASETS.md](../docs/ml/DATASETS.md). The training notebook turns the 62 sideways Malaysian Trash photos 90 degrees clockwise (`sidewaysPhotos` in `datasets.json`, checked by eye). SnapPick photos are used only once approved in Review and only with the users' consent (`image_storage_consent` and `training_opt_in`).
 
 ## Model contract
 
-YOLO (Ultralytics) exported to float32 TFLite; the bundled model is YOLO11s (the lab can train other architectures, see above). Same tensors for every model: 384 × 384 centre-crop input (`[1, 3, 384, 384]`), raw output `[1, 10, 3024]`. Labels in fixed order (the bundled v0 and the app since 2026-11-19): `plastic, glass, metal, paper, food_waste, general_waste` (mapping and reasons: [../docs/DATASETS.md](../docs/DATASETS.md)). The phone reads all of this from `apps/mobile/assets/models/model_manifest.json` and checks it against the loaded model, so a new model must keep the same contract (the baseline notebook checks it after export).
+YOLO (Ultralytics) exported to float32 TFLite; the bundled model is YOLO26 Small (run `yolo26s-100ep-1`, retrained after the wrapper label fix). Same tensors for every model: 384 × 384 centre-crop input (`[1, 3, 384, 384]`), raw output `[1, 10, 3024]`. Labels in fixed order (the bundled v0 and the app since 2026-11-19): `plastic, glass, metal, paper, food_waste, general_waste` (mapping and reasons: [../docs/ml/DATASETS.md](../docs/ml/DATASETS.md)). The phone reads all of this from `apps/mobile/assets/models/model_manifest.json` and checks it against the loaded model, so a new model must keep the same contract (the baseline notebook checks it after export).

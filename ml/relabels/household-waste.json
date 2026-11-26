@@ -6,6 +6,8 @@
   },
   "boxes": {
     "images/hw_Image_88_png.jpg#+1": "glass@0.1426,0.3311,0.2684,0.5259",
-    "images/hw_Image_140_png.jpg#+1": "food_waste@0.2674,0.3102,0.3325,0.3806"
+    "images/hw_Image_119_png.jpg#1": "general_waste",
+    "images/hw_Image_140_png.jpg#+1": "food_waste@0.2674,0.3102,0.3325,0.3806",
+    "images/hw_Image_244_png.jpg#2": "paper"
   }
 }

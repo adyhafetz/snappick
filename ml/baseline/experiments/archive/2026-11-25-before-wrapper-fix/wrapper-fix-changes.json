@@ -1,0 +1,4888 @@
+[
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_106.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "white plastic spoon"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_141.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clean clear film bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_148.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic cup"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_198.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "black plastic bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_202.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_21.jpg#2",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_239.jpg#4",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "white cup lid"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_240.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic film"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_255.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic film"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_262.jpg#2",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "white plastic fork"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_267.jpg#6",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic film"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_279.jpg#3",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic lid or cup"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_302.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clean clear plastic bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_303.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic container"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_306.jpg#3",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "white cup lid"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_306.jpg#4",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic ring"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_308.jpg#5",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clean clear plastic bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_308.jpg#6",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clean clear plastic bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_310.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "black plastic bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_320.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clean clear film"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_321.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear zip bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_341.jpg#2",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic film"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_377.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic film"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_394.jpg#3",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "white cup lid"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_394.jpg#5",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic ring"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_395.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic lid"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_408.jpg#2",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic lid"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_43.jpg#1",
+  "from": "general_waste",
+  "to": "paper",
+  "why": "clean crumpled kraft paper"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_434.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear zip bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_49.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic film bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_50.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clean clear film"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_67.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "white plastic fork"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_68.jpg#1",
+  "from": "general_waste",
+  "to": "paper",
+  "why": "printed paper flyer"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_78.jpg#1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_78.jpg#4",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "clear plastic bag"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "trash/images/trash_91.jpg#2",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "white plastic spoon"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "metal/images/metal_275.jpg#1",
+  "from": "metal",
+  "to": "general_waste",
+  "why": "foil-faced bubble insulation, mixed material"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "metal/images/metal_763.jpg#3",
+  "from": "metal",
+  "to": "plastic",
+  "why": "clear plastic tumbler lid"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "metal/images/metal_99.jpg#1",
+  "from": "metal",
+  "to": "general_waste",
+  "why": "foil-faced fabric, mixed material"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "plastic/images/plastic_1373.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed oats food pouch"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "plastic/images/plastic_175.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "mixed-material makeup brush"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "plastic/images/plastic_632.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed shiny cereal packet"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "plastic/images/plastic_693.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed shiny cereal packet"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "plastic/images/plastic_696.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "toothpaste tube"
+ },
+ {
+  "dataset": "garbage-classification-subset",
+  "box": "plastic/images/plastic_981.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/215",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/217",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/220",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/1",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/2",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/59",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/60",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/174",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/175",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/483",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/484",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1873",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1874",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1689",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1690",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2638",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2641",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2412",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2415",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1508",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1509",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1510",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/518",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/544",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic drink cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/549",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic drink cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/390",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/391",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/185",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/186",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/190",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/324",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/325",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/353",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/651",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/231",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "dirty discarded tissue or paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/257",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "sauce-soiled fast food paper box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/258",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "sauce-soiled fast food paper box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/260",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "sauce-soiled fast food paper box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1053",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "weathered, soiled flattened drink carton"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2663",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "weathered, soiled flattened drink carton"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/278",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "weathered, soiled flattened drink carton"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/172",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "weathered, soiled flattened drink carton"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/886",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "weathered, soiled flattened drink carton"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/432",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy food-soiled pizza box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1798",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy food-soiled pizza box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1810",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy food-soiled pizza box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/20",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2594",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/292",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "dirty discarded tissue or paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2379",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2507",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "weathered, soiled flattened drink carton"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1064",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1065",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1066",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/118",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/119",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/912",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2602",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2566",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "weathered, soiled flattened drink carton"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2403",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy paper bag or wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1121",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy paper bag or wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1228",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy paper bag or wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2350",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy paper bag or wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1085",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy paper bag or wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/32",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1125",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/321",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "heavily soiled paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/322",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "dirty tobacco pouch"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2213",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "printed wrapper or snack packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2596",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2210",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/121",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "printed wrapper or snack packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2695",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2435",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "sauce-soiled fast food paper box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2436",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "sauce-soiled fast food paper box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2437",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2438",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "sauce-soiled fast food paper box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1911",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "sauce-soiled fast food paper box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1914",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "sauce-soiled fast food paper box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1915",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "sauce-soiled fast food paper box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2140",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2141",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2540",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2541",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1882",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1883",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2002",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/116",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2666",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/45",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1331",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/127",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy paper bag or wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/490",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy food-soiled pizza box"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/12",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/487",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/198",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "food-soiled crumpled paper wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/272",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "greasy paper bag or wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/559",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "dirty discarded tissue or paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/396",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/206",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "printed wrapper or snack packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/225",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed wrapper or snack packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/226",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed wrapper or snack packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/36",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed wrapper or snack packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/92",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/294",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "food-soiled bag or film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/295",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "food-soiled bag or film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/296",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "food-soiled bag or film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/259",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "barbecue sauce portion packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/11",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/408",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed multipack food wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1188",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed multipack food wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1613",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed multipack food wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1608",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "food-soiled bag or film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1611",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "food-soiled bag or film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2754",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed multipack food wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1160",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed shiny stick sachet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1621",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed shiny stick sachet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/610",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "multi-layer printed refill pouch"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/905",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed wrapper or snack packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/838",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "tissue or napkin"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/535",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "multi-layer printed refill pouch"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/739",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "multi-layer printed refill pouch"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/323",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirty tobacco pouch"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/807",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirty paper bag and film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1632",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed wrapper or snack packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/634",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed shiny stick sachet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/281",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed shiny stick sachet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2053",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "food-soiled bag or film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/142",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "food-soiled bag or film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1421",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "food-soiled bag or film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2694",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "food-soiled bag or film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2440",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "barbecue sauce portion packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1343",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/806",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/334",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2001",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "greasy printed food wrapper paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/115",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "greasy printed food wrapper paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2664",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "greasy printed food wrapper paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/44",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "greasy printed food wrapper paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1330",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "greasy printed food wrapper paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/137",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic tube, mixed material"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/617",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed multipack food wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/658",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed multipack food wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/191",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed multipack food wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/316",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed multipack food wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/549",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed wrapper or snack packet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/340",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "food-soiled bag or film"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/479",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/286",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/239",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/554",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2326",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1055",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1056",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1057",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/693",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/815",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/816",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2410",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2411",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2635",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2636",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2303",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1029",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/697",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/698",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1888",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1889",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1643",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1644",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1918",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1919",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/174",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/175",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/551",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1910",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/772",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2560",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2561",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2474",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2475",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1551",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/555",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/104",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/105",
+  "from": "general_waste",
+  "to": "plastic",
+  "why": "rigid plastic cutlery"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/384",
+  "from": "metal",
+  "to": "plastic",
+  "why": "plastic drink bottle, not can"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1199",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "dirty tissue or crumpled paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1198",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "dirty tissue or crumpled paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/938",
+  "from": "paper",
+  "to": "general_waste",
+  "why": "dirty tissue or crumpled paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/147",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirt-soiled wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/148",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirt-soiled wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/232",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "test/77",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirty soiled soft sheet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2021",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube, mixed material"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2692",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2587",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1312",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2446",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2307",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirty tissue or crumpled paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1089",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2218",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2060",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1253",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1360",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/233",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1180",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2273",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1213",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1529",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/140",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/689",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/15",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "visibly dirty film or bag"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1276",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirt-soiled wrapper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/2716",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirty soiled soft sheet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1823",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirty soiled soft sheet"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/57",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1637",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "train/1277",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "lined paper cup"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/97",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube, mixed material"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/599",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirty tissue or crumpled paper"
+ },
+ {
+  "dataset": "malaysian-trash",
+  "box": "valid/452",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirt-soiled wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000091-PHOTO-2025-12-02-20-20-43_jpg.jpg#1",
+  "from": "metal",
+  "to": "general_waste",
+  "why": "food-soiled crumpled foil"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000096-PHOTO-2025-12-07-17-32-50_jpg.jpg#1",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000097-PHOTO-2025-12-07-17-32-50_jpg.jpg#2",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000111-PHOTO-2025-12-07-17-32-53_jpg.jpg#2",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000112-PHOTO-2025-12-07-17-32-53_jpg.jpg#2",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000113-PHOTO-2025-12-07-17-32-53_jpg.jpg#2",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000257-PHOTO-2025-12-09-22-42-40_jpg.jpg#2",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000258-PHOTO-2025-12-09-22-42-46_jpg.jpg#1",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000261-PHOTO-2025-12-09-22-43-26_jpg.jpg#1",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000262-PHOTO-2025-12-09-22-43-34_jpg.jpg#2",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000266-PHOTO-2025-12-09-22-44-25_jpg.jpg#2",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000270-PHOTO-2025-12-09-22-45-17_jpg.jpg#2",
+  "from": "metal",
+  "to": "plastic",
+  "why": "black plastic pump collar or cap"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000007-PHOTO-2025-10-28-12-25-58_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000008-PHOTO-2025-10-28-12-25-58_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed tissue or wipes pouch"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000021-PHOTO-2025-10-29-12-18-13_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000022-PHOTO-2025-10-29-12-19-30_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000023-PHOTO-2025-10-29-12-20-28_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000029-PHOTO-2025-10-30-12-12-14_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed tissue or wipes pouch"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000031-PHOTO-2025-11-04-12-07-45_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000033-PHOTO-2025-11-04-12-07-46_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000035-PHOTO-2025-10-30-14-49-40_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "sauce sachet"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000036-PHOTO-2025-10-30-14-49-42_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "sauce sachet"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000049-PHOTO-2025-10-30-20-20-22_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed foil sachet"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000050-PHOTO-2025-10-30-21-50-11_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000051-PHOTO-2025-10-30-21-50-15_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000052-PHOTO-2025-10-30-21-51-05_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000054-PHOTO-2025-10-31-22-40-46_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000055-PHOTO-2025-10-31-22-41-00_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000056-PHOTO-2025-11-01-10-13-35_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirty foam food tray"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000059-PHOTO-2025-11-03-03-13-08_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000060-PHOTO-2025-11-03-03-13-08_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000061-PHOTO-2025-11-03-03-13-08_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000063-PHOTO-2025-11-04-14-02-47_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000064-PHOTO-2025-11-04-14-02-48_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000066-PHOTO-2025-11-04-15-39-09_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000069-PHOTO-2025-11-05-12-28-03_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000070-PHOTO-2025-11-05-12-28-03_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000072-PHOTO-2025-11-05-22-52-54_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000073-PHOTO-2025-11-05-22-53-09_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000081-PHOTO-2025-11-06-12-14-06_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000082-PHOTO-2025-11-06-12-14-06_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000083-PHOTO-2025-11-06-12-14-07_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000084-PHOTO-2025-11-06-12-14-07_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000085-PHOTO-2025-11-06-12-14-07_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000086-PHOTO-2025-11-06-14-19-06_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000087-PHOTO-2025-11-06-14-19-19_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000089-PHOTO-2025-11-06-15-17-11_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000090-PHOTO-2025-11-06-15-17-11_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000091-PHOTO-2025-11-06-15-29-35_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000092-PHOTO-2025-11-06-22-52-56_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000093-PHOTO-2025-11-06-22-52-57_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000094-PHOTO-2025-11-08-17-08-39_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000095-PHOTO-2025-11-08-17-08-39_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000096-PHOTO-2025-11-08-17-08-40_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000097-PHOTO-2025-11-08-17-08-40_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000100-PHOTO-2025-11-09-19-34-25_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000111-PHOTO-2025-11-10-18-08-03_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000112-PHOTO-2025-11-10-18-08-20_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000114-PHOTO-2025-11-11-16-31-02_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000115-PHOTO-2025-11-11-16-31-02_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000116-PHOTO-2025-11-11-16-31-02_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000117-PHOTO-2025-11-11-16-31-02_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000119-PHOTO-2025-11-12-11-27-08_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000120-PHOTO-2025-11-12-11-27-08_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000121-PHOTO-2025-11-12-11-27-08_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000123-PHOTO-2025-11-13-20-25-14_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000124-PHOTO-2025-11-13-20-25-14_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000125-PHOTO-2025-11-13-20-25-15_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000126-PHOTO-2025-11-13-20-25-15_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000127-PHOTO-2025-11-13-20-25-15_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000128-PHOTO-2025-11-13-20-25-15_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000140-PHOTO-2025-11-17-17-27-25_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000142-PHOTO-2025-11-17-17-27-26_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000166-PHOTO-2025-11-19-10-46-20_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000167-PHOTO-2025-11-19-10-46-21_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000168-PHOTO-2025-11-26-12-44-42_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000169-PHOTO-2025-11-26-12-44-49_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000174-PHOTO-2025-11-27-05-14-16_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000175-PHOTO-2025-11-27-05-14-23_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000176-PHOTO-2025-11-27-06-16-21_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000177-PHOTO-2025-11-27-06-55-24_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000178-PHOTO-2025-11-27-16-38-48_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000180-PHOTO-2025-11-27-23-53-34_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000181-PHOTO-2025-11-27-23-53-34_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000182-PHOTO-2025-11-27-23-53-34_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000183-PHOTO-2025-11-27-23-53-35_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000184-PHOTO-2025-11-27-23-53-35_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000185-PHOTO-2025-11-27-23-53-35_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000186-PHOTO-2025-11-27-23-53-35_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000193-PHOTO-2025-11-30-00-46-49_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000194-PHOTO-2025-11-30-00-46-49_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000199-PHOTO-2025-12-01-12-42-44_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000200-PHOTO-2025-12-01-12-43-01_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000201-PHOTO-2025-12-01-13-27-45_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000202-PHOTO-2025-12-02-21-55-42_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000203-PHOTO-2025-12-02-21-55-42_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000204-PHOTO-2025-12-02-21-55-51_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000205-PHOTO-2025-12-02-21-55-51_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000206-PHOTO-2025-12-02-21-55-51_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000207-PHOTO-2025-12-02-21-55-52_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000210-PHOTO-2025-12-02-21-55-52_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000211-PHOTO-2025-12-02-21-55-53_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000212-PHOTO-2025-12-02-21-55-53_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000213-PHOTO-2025-12-02-21-55-53_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000214-PHOTO-2025-12-02-21-55-54_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000215-PHOTO-2025-12-02-21-55-54_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000217-PHOTO-2025-12-02-21-56-00_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000218-PHOTO-2025-12-02-21-56-00_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000221-PHOTO-2025-12-02-14-47-10_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000222-PHOTO-2025-12-02-14-47-10_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000223-PHOTO-2025-12-02-21-56-01_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000224-PHOTO-2025-12-02-21-56-32_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000244-PHOTO-2025-12-02-16-16-52_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000245-PHOTO-2025-12-02-16-16-52_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000246-PHOTO-2025-12-02-16-16-53_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000247-PHOTO-2025-12-02-21-56-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000248-PHOTO-2025-12-02-21-56-48_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000249-PHOTO-2025-12-02-21-56-48_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000250-PHOTO-2025-12-02-21-56-49_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000251-PHOTO-2025-12-02-21-56-49_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000252-PHOTO-2025-12-02-21-57-29_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000253-PHOTO-2025-12-02-21-57-29_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000256-PHOTO-2025-12-02-21-57-30_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000258-PHOTO-2025-12-02-21-57-30_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000263-PHOTO-2025-12-02-17-23-31_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000264-PHOTO-2025-12-02-17-23-31_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000265-PHOTO-2025-12-02-17-23-31_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000266-PHOTO-2025-12-02-17-23-32_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000267-PHOTO-2025-12-02-17-23-33_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000268-PHOTO-2025-12-02-17-23-33_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000270-PHOTO-2025-12-02-17-23-34_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000271-PHOTO-2025-12-02-17-23-36_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000272-PHOTO-2025-12-02-17-23-36_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000273-PHOTO-2025-12-02-17-23-36_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000275-PHOTO-2025-12-02-17-23-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000276-PHOTO-2025-12-02-17-23-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000277-PHOTO-2025-12-02-17-23-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000278-PHOTO-2025-12-02-17-23-38_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000280-PHOTO-2025-12-02-17-37-18_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000281-PHOTO-2025-12-02-17-37-29_jpg.jpg#1",
+  "from": "plastic",
+  "to": "paper",
+  "why": "cardboard bar box"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000282-PHOTO-2025-12-02-17-37-32_jpg.jpg#1",
+  "from": "plastic",
+  "to": "paper",
+  "why": "cardboard bar box"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000290-PHOTO-2025-12-02-21-57-36_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000291-PHOTO-2025-12-02-21-57-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000292-PHOTO-2025-12-02-21-57-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000293-PHOTO-2025-12-02-21-57-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000294-PHOTO-2025-12-02-21-57-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000295-PHOTO-2025-12-02-21-57-38_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000304-PHOTO-2025-12-02-18-10-39_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000305-PHOTO-2025-12-02-18-11-01_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000306-PHOTO-2025-12-02-18-11-05_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000307-PHOTO-2025-12-02-18-11-09_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000308-PHOTO-2025-12-02-18-11-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000309-PHOTO-2025-12-02-18-11-40_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000314-PHOTO-2025-12-02-18-13-23_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000315-PHOTO-2025-12-02-18-13-34_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000316-PHOTO-2025-12-02-18-13-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000317-PHOTO-2025-12-02-18-13-49_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000318-PHOTO-2025-12-02-18-13-55_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed tissue or wipes pouch"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000319-PHOTO-2025-12-02-18-14-00_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed tissue or wipes pouch"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000320-PHOTO-2025-12-02-18-14-48_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000321-PHOTO-2025-12-02-18-14-51_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000323-PHOTO-2025-12-02-18-15-00_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000324-PHOTO-2025-12-02-18-15-04_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000326-PHOTO-2025-12-02-18-15-24_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000327-PHOTO-2025-12-02-18-15-29_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000329-PHOTO-2025-12-02-18-15-37_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000331-PHOTO-2025-12-02-18-15-47_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000333-PHOTO-2025-12-02-18-15-54_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000335-PHOTO-2025-12-02-18-16-06_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000336-PHOTO-2025-12-02-18-16-13_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000339-PHOTO-2025-12-02-18-16-25_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000340-PHOTO-2025-12-02-18-16-29_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000341-PHOTO-2025-12-02-18-16-32_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000342-PHOTO-2025-12-02-18-16-49_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000343-PHOTO-2025-12-02-18-16-52_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000344-PHOTO-2025-12-02-18-16-55_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000345-PHOTO-2025-12-02-18-17-02_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000346-PHOTO-2025-12-02-18-17-05_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000346-PHOTO-2025-12-02-18-17-05_jpg.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000347-PHOTO-2025-12-02-18-17-08_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000348-PHOTO-2025-12-02-18-17-16_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000349-PHOTO-2025-12-02-18-17-20_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000350-PHOTO-2025-12-02-18-17-23_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000351-PHOTO-2025-12-02-18-17-28_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000352-PHOTO-2025-12-02-18-17-31_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000358-PHOTO-2025-12-02-18-37-50_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "blister pack"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000359-PHOTO-2025-12-02-18-37-51_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "blister pack"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000360-PHOTO-2025-12-02-21-57-46_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000362-PHOTO-2025-12-03-18-00-59_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000363-PHOTO-2025-12-03-18-01-08_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000365-PHOTO-2025-12-04-12-14-20_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000366-PHOTO-2025-12-04-12-14-34_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000368-PHOTO-2025-12-04-12-15-00_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000369-PHOTO-2025-12-04-12-18-00_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "real-world-waste",
+  "box": "images/rw_00000370-PHOTO-2025-12-04-12-18-08_jpg.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed or foil-lined food wrapper"
+ },
+ {
+  "dataset": "household-waste",
+  "box": "images/hw_Image_119_png.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "dirty bag full of litter"
+ },
+ {
+  "dataset": "household-waste",
+  "box": "images/hw_Image_244_png.jpg#2",
+  "from": "plastic",
+  "to": "paper",
+  "why": "kraft paper carrier bag"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002791.jpg#1",
+  "from": "general_waste",
+  "to": "metal",
+  "why": "metal picks"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002791.jpg#2",
+  "from": "general_waste",
+  "to": "metal",
+  "why": "metal picks"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210008498.jpg#1",
+  "from": "general_waste",
+  "to": "metal",
+  "why": "stainless steel chopsticks"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210008498.jpg#2",
+  "from": "general_waste",
+  "to": "metal",
+  "why": "stainless steel chopsticks"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210008498.jpg#3",
+  "from": "general_waste",
+  "to": "metal",
+  "why": "stainless steel chopsticks"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210008498.jpg#4",
+  "from": "general_waste",
+  "to": "metal",
+  "why": "stainless steel chopsticks"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210008498.jpg#5",
+  "from": "general_waste",
+  "to": "metal",
+  "why": "stainless steel chopsticks"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210008564.jpg#1",
+  "from": "general_waste",
+  "to": "metal",
+  "why": "metal chopsticks"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000188.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food pouch"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000318.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000318.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000342.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "toothpaste tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000342.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "toothpaste tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000343.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "toothpaste tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000343.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "toothpaste tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000355.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "toothpaste tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000355.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "toothpaste tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000356.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "toothpaste tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000356.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "toothpaste tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210000356.jpg#3",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "toothpaste tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002764.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "conditioner sachets"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002765.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil-lined sachets"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002805.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002848.jpg#1",
+  "from": "plastic",
+  "to": "paper",
+  "why": "cardboard product box"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002856.jpg#3",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "shampoo sachets"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002877.jpg#3",
+  "from": "plastic",
+  "to": "paper",
+  "why": "cardboard gift box"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002877.jpg#4",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "shampoo sachets"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002989.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002993.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002995.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002997.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210002997.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210003000.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210003000.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210003089.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210003090.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210003090.jpg#3",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic squeeze tube"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210003220.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foam takeaway box"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210003220.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foam takeaway box"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210004934.jpg#1",
+  "from": "plastic",
+  "to": "metal",
+  "why": "metal spice shaker"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210004934.jpg#2",
+  "from": "plastic",
+  "to": "metal",
+  "why": "metal spice shaker"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210004953.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "ceramic bowl"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210004953.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "ceramic salt pot"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210004953.jpg#3",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "ceramic sugar pot"
+ },
+ {
+  "dataset": "mrs-waste",
+  "box": "images/mrs_20210005035.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "ceramic bottle"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_111497056353984319.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_115223816520966540.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_119979150855336390.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_127340038934221004.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "blister pack"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_134065421989138625.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_135156972581808309.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_137004518280145992.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_144725431572331347.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_145829103978698669.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_150513927998708008.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_151390718457035941.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_153604197872541860.jpg#4",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_154348195204208752.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_155537176023975757.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_156261962385967732.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_160816434937641786.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_162546496525236231.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_16311741420875275.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_165057324461664006.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_165541133242429876.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_168253344772048271.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_168594680031043846.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "blister pack"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_170841690906153017.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_172623616851055673.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_182883573301088665.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_187788959944024880.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_188223416630048547.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic compact"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_1894507324986549467.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_193271068130547105.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_196432597854757264.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_197093216270937617.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic compact"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_197718223487233429.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_200641104718678934.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_201360963109020436.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_21062198449708477.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_212791772531741803.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_212791772531741803.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_2179530693265365615.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_2204901035390127461.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_22334540995206393.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_228600963844914213.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_230798354498656954.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_2326290485340029320.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_235649973917313147.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_239471437278241381.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_249011503928172076.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_250677807889641011.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_255736163823365268.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_25694472126808322.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_261550443514400836.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_270988590901611201.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_271245139196496084.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_27792166540235780.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_279350873682972935.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_279525527057233533.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_280789027600088781.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_286950489506696826.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_291780543730251061.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_291830890540607734.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_294900867848584472.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_295247354694311942.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_296428353632837799.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_2988336170063600032.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_306414418626834000.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_307333348172992571.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_311148705272706203.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_312203930815575074.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_3127075443683734922.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_3136485806807569833.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_316496977565977440.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_317318638066871487.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_320998765691038400.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foam egg carton"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_328204877049193749.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_328325079742791550.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_328859418178763798.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_329334685213562490.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_333681602050927712.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_3345589074268980405.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_3372788694677.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_341800329620985203.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_342249681161715838.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_3480891432065569762.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_351114868624763947.jpg#5",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_352857290554808977.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_356527022996459292.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_356653232341290839.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_358831711338981789.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_359402892000084261.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_359789562651655553.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_360258189591833107.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_361161132841638687.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_362340827428469428.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_363336536682072374.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_364428993083813702.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_365763623669541751.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_368428880358767743.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_369924455809341375.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_37050828585447926.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_374316233611709378.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_3746167282444060506.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_374768179921339487.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_378012721160479610.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_384797045557103380.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_394215846955650528.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_396802650956622245.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_397122723604984470.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_398553110430581939.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_403505859706391488.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_412284942980725176.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_412284942980725176.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_420124320756041963.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_424368512390837451.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_424669746054475068.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_424672365368228537.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_426917299155543299.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic compact"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_441471283812874832.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_442753570624634771.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_443680659820207541.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_4493002465608814724.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_459359129145667494.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_460835806492423408.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_46091451791140759.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_467464394045934241.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_469965733788325407.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_473182249840611362.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_4758538423691111.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_489363747755166355.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_495176281329415981.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_4971485225354683771.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_498275822385791313.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_4987771988392819.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_506925661312915322.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_506925661312915322.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_507156077157101851.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_510476063184394367.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_51108685033251940.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_511137894135442578.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_512149267614828452.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_5169289365829676235.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_517810314888923678.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_5217932992210076357.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_528715667189762674.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_530373279323919538.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_539461615746297271.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "cosmetic compact"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_543601531830531509.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_543868123358735884.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_5451238783148695249.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_5503653102165317641.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_551524863320826104.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_5525225742231965.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_5711340581804960143.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_57549530917436805.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_57773034213380185.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_58846657334434680.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_5999046728706708539.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_62376129351218203.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_629686107695829313.jpg#1",
+  "from": "plastic",
+  "to": "metal",
+  "why": "foil food tray"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_6424614919813570638.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_64698164343255201.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_6536432692731548005.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_65738056813162112.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_65768858001526338.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_6622518651646300823.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_6639930932243921958.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_69020472005561211.jpg#1",
+  "from": "plastic",
+  "to": "paper",
+  "why": "paper yarn band"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_7163492031727148.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_71786236819061677.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_71927130840303745.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_725542912981781934.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_725542912981781934.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_72607985098018879.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_7270349884134453380.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_7642281988261472950.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_7711620928356380272.jpg#2",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_77419188624646304.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_79344029020406716.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_80352291137578071.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_8176907428181186061.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_82549386458128541.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_8373183432121549513.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_85423141556075264.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_873447633591113361.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_875083431341853527.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_88806385503165309.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "squeeze tube"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_9071667851919523502.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "foil or multi-layer pouch/sachet"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_9218218723035784878.jpg#2",
+  "from": "plastic",
+  "to": "metal",
+  "why": "metal jar lid"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_93268859544692002.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "blister pack"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_954182916277576049.jpg#2",
+  "from": "plastic",
+  "to": "metal",
+  "why": "metal jar lid"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_975303822441832278.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "blister pack"
+ },
+ {
+  "dataset": "bower-waste",
+  "box": "images/bw_97548743532292761.jpg#1",
+  "from": "plastic",
+  "to": "general_waste",
+  "why": "printed food wrapper or packet"
+ }
+]

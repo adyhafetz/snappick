@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "photos": {},
+  "boxes": {
+    "images/bw_71696607787507221.jpg#2": "plastic",
+    "images/bw_140122915331849779.jpg#1": "plastic",
+    "images/bw_158253332304200063.jpg#1": "general_waste",
+    "images/bw_183218021874143183.jpg#+1": "plastic@0.0001,0.2493,0.2014,0.9315",
+    "images/bw_192857578756810150.jpg#1": "plastic",
+    "images/bw_384724254113599941.jpg#1": "general_waste",
+    "images/bw_403153639649225537.jpg#1": "general_waste",
+    "images/bw_444595037337258601.jpg#1": "general_waste",
+    "images/bw_472337662828449266.jpg#2": "plastic",
+    "images/bw_508811809589526952.jpg#1": "paper",
+    "images/bw_948775108561782251.jpg#+1": "plastic@0.6243,0.0035,0.9997,0.2704",
+    "images/bw_994182884765887670.jpg#2": "metal",
+    "images/bw_4349358874325663336.jpg#+1": "general_waste@0.4126,0,0.607,0.1663",
+    "images/bw_5398965377134120969.jpg#1": "glass",
+    "images/bw_7200448133233709336.jpg#+1": "glass@0.1576,0.442,0.2749,0.8259",
+    "images/bw_8084013165853233774.jpg#1": "general_waste"
+  }
+}

@@ -1,9 +1,9 @@
 {
   "format": 2,
-  "experiment": "yolo11s-100ep-mixed-scenes-2",
-  "architecture": "yolo11s",
+  "experiment": "yolo26s-100ep-1",
+  "architecture": "yolo26s",
   "imgsz": 384,
-  "recipe": "mixed-scenes",
+  "recipe": "standard",
   "augment": {
     "fliplr": 0.5,
     "flipud": 0,
@@ -19,17 +19,14 @@
     "close_mosaic": 10,
     "mixup": 0
   },
-  "repeat": {
-    "malaysian-trash": 2,
-    "household-waste": 3
-  },
+  "repeat": {},
   "batch": 16,
   "epochs_max": 100,
   "patience": 20,
   "epochs_run": 100,
   "stopped_early": false,
-  "training_hours": 1.56,
-  "trained_at": "2026-11-24T05:28:01+00:00",
+  "training_hours": 2.01,
+  "trained_at": "2026-11-24T10:41:15+00:00",
   "ultralytics": "8.4.212",
   "datasets": [
     {
@@ -57,90 +54,90 @@
       "name": "Bower Waste (Single)"
     }
   ],
-  "map50": 0.7553027486335675,
-  "map50_95": 0.5856330497312622,
+  "map50": 0.7850496128454162,
+  "map50_95": 0.619134864586999,
   "map50_by_dataset": {
-    "garbage-classification-subset": 0.6833002265173677,
-    "malaysian-trash": 0.7524652043525651,
-    "real-world-waste": 0.6558312318475098,
-    "household-waste": 0.663635523458671,
-    "mrs-waste": 0.7040134319364114,
-    "bower-waste": 0.6437166861741127
+    "garbage-classification-subset": 0.7622032256787695,
+    "malaysian-trash": 0.7602134004497919,
+    "real-world-waste": 0.6934277832980862,
+    "household-waste": 0.7608741723086876,
+    "mrs-waste": 0.8259572936851086,
+    "bower-waste": 0.6541610396334413
   },
   "per_class_map50": {
-    "plastic": 0.577842411388847,
-    "glass": 0.8508313952741458,
-    "metal": 0.8982749107970447,
-    "paper": 0.854675750353837,
-    "food_waste": 0.7008044350694005,
-    "general_waste": 0.6493875889181302
+    "plastic": 0.7092865196868745,
+    "glass": 0.8799443589599515,
+    "metal": 0.8878081895245727,
+    "paper": 0.8641220563335263,
+    "food_waste": 0.7108280901539819,
+    "general_waste": 0.6583084624135908
   },
   "per_class_map50_by_dataset": {
     "garbage-classification-subset": {
-      "plastic": 0.02160526519251585,
-      "glass": 0.860348729538491,
-      "metal": 0.957732238013246,
-      "paper": 0.8367498884214116,
-      "food_waste": 0.6857720589201293,
-      "general_waste": 0.7375931790184121
+      "plastic": 0.4442223338429967,
+      "glass": 0.8877220154978962,
+      "metal": 0.9426741931724103,
+      "paper": 0.857045050027095,
+      "food_waste": 0.7014952799426777,
+      "general_waste": 0.7400604815895424
     },
     "malaysian-trash": {
-      "plastic": 0.8270481313628866,
-      "glass": 0.9750000000000002,
-      "metal": 0.8904545454545454,
-      "paper": 0.7214723851662682,
-      "food_waste": 0.5059038412860075,
-      "general_waste": 0.5949123228456832
+      "plastic": 0.8200536046035566,
+      "glass": 0.9694047619047619,
+      "metal": 0.916805645335057,
+      "paper": 0.7760351370419905,
+      "food_waste": 0.46531137369549336,
+      "general_waste": 0.6136698801178925
     },
     "real-world-waste": {
-      "plastic": 0.5428610499598914,
-      "glass": 0.9465347690138923,
-      "metal": 0.8235920681400362,
-      "paper": 0.8480902178151305,
-      "food_waste": 0.649313326560149,
-      "general_waste": 0.1245959595959596
+      "plastic": 0.8605335177564262,
+      "glass": 0.9555338553354202,
+      "metal": 0.8594156929837395,
+      "paper": 0.792314952363147,
+      "food_waste": 0.6370857067900976,
+      "general_waste": 0.055682974559686876
     },
     "household-waste": {
-      "plastic": 0.5265990568984649,
-      "glass": 0.7270509977827051,
-      "food_waste": 0.7372565156948432
+      "plastic": 0.6547576910620256,
+      "glass": 0.8632352941176469,
+      "food_waste": 0.76462953174639
     },
     "mrs-waste": {
-      "plastic": 0.14058415480102227,
-      "glass": 0.7797150733255335,
-      "paper": 0.92937594444118,
-      "food_waste": 0.9588411387804772,
-      "general_waste": 0.7115508483338437
+      "plastic": 0.7647145068974243,
+      "glass": 0.7786866744628959,
+      "paper": 0.9355183955409819,
+      "food_waste": 0.9494871740141019,
+      "general_waste": 0.7013797175101391
     },
     "bower-waste": {
-      "plastic": 0.440867499104934,
-      "glass": 0.9425180472680472,
-      "metal": 0.7333586544574464,
-      "paper": 0.9023947855956912,
-      "general_waste": 0.19944444444444442
+      "plastic": 0.7751099369758343,
+      "glass": 0.9115772066845584,
+      "metal": 0.658282036475722,
+      "paper": 0.9154412811889863,
+      "general_waste": 0.010394736842105262
     }
   },
   "test_photos": {
-    "all": 1366,
-    "garbage-classification-subset": 407,
+    "all": 1627,
+    "garbage-classification-subset": 466,
     "malaysian-trash": 240,
-    "real-world-waste": 260,
+    "real-world-waste": 309,
     "household-waste": 44,
-    "mrs-waste": 239,
-    "bower-waste": 176
+    "mrs-waste": 289,
+    "bower-waste": 279
   },
-  "test_set_fingerprint": "837a3fcfe3915828",
+  "test_set_fingerprint": "135106ab241a52ad",
   "seed": 42,
   "train_photos": {
-    "garbage-classification-subset": 1621,
+    "garbage-classification-subset": 1864,
     "malaysian-trash": 964,
-    "real-world-waste": 1020,
+    "real-world-waste": 1249,
     "household-waste": 175,
-    "mrs-waste": 932,
-    "bower-waste": 672
+    "mrs-waste": 1153,
+    "bower-waste": 1118
   },
   "train_boxes": {
-    "plastic": 1958,
+    "plastic": 3617,
     "glass": 1351,
     "metal": 1518,
     "paper": 1695,
@@ -148,7 +145,7 @@
     "general_waste": 1650
   },
   "test_boxes": {
-    "plastic": 594,
+    "plastic": 969,
     "glass": 307,
     "metal": 396,
     "paper": 397,
@@ -157,7 +154,7 @@
   },
   "decisions": {
     "garbage-classification-subset": {
-      "photos": 421,
+      "photos": 119,
       "boxes": 436,
       "added": 8
     },
@@ -167,7 +164,7 @@
       "added": 0
     },
     "real-world-waste": {
-      "photos": 319,
+      "photos": 41,
       "boxes": 21,
       "added": 10
     },
@@ -177,20 +174,19 @@
       "added": 2
     },
     "mrs-waste": {
-      "photos": 289,
+      "photos": 18,
       "boxes": 9,
       "added": 3
     },
     "bower-waste": {
-      "photos": 549,
+      "photos": 0,
       "boxes": 16,
       "added": 4
     }
   },
   "outcomes": {
     "garbage-classification-subset": {
-      "used": 2028,
-      "skipped by you": 302
+      "used": 2330
     },
     "malaysian-trash": {
       "used": 1142,
@@ -204,30 +200,29 @@
       "contains s-hazardous": 8
     },
     "real-world-waste": {
-      "skipped by you": 319,
-      "used": 1280
+      "used": 1558,
+      "skipped by you": 41
     },
     "household-waste": {
       "used": 219,
       "skipped by you": 2
     },
     "mrs-waste": {
-      "used": 1171,
-      "skipped by you": 289
+      "used": 1442,
+      "skipped by you": 18
     },
     "bower-waste": {
-      "used": 848,
-      "skipped by you": 549
+      "used": 1397
     }
   },
   "label_check_flags": {
-    "wrong class?": 138,
-    "missing box?": 327,
-    "box not found": 670
+    "wrong class?": 150,
+    "missing box?": 331,
+    "box not found": 738
   },
   "tflite": {
-    "size_bytes": 37894296,
-    "sha256": "3c5fe0f49ddaffb70640b6c504834139aebd552531b81630d0c2a50d9456621d",
+    "size_bytes": 38139844,
+    "sha256": "4bc755018ef63dc3dd7f4e2739ca03ba9b4f23201e32de139489bc1793e5cf8a",
     "input": [
       1,
       3,
@@ -240,5 +235,15 @@
       3024
     ],
     "matches_app_contract": true
+  },
+  "phone": {
+    "device": "M2101K7AG",
+    "delegate": "CPU (XNNPACK)",
+    "threads": 4,
+    "input": "384x384",
+    "method": "TFLite benchmark_model, 10 warm-up + 100 timed runs, 3 rounds",
+    "ms_best": 182.1,
+    "ms_worst": 182.2,
+    "measured_at": "2026-11-25"
   }
 }
