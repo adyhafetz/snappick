@@ -1,63 +1,125 @@
 /**
- * Where people in Perak can take recyclables, shown with "Requests not collected" on the dashboard and in the report.
+ * Where people in each of Perak's 12 districts can turn when a pickup is not collected, shown with "Requests not
+ * collected" on the dashboard and in the report.
  *
- * Only organisations whose contact details were read on the linked page are listed (checked on the date below). Business
- * contacts only: no personal names or staff mobile numbers. SnapPick has no arrangement with any of them, and the pages do
- * not all say that households are served, so readers are told to call first. Check the links again before relying on them.
+ * One entry per district. It is a recycling business where one could be read on a public page; otherwise it is the local
+ * council or district office, clearly marked, to ask. Only details read on the linked page are listed (checked on the
+ * date below): business and office contacts only, no personal names. SnapPick has no arrangement with any of them and has
+ * not contacted them. Check the links again before relying on them.
  */
 export const RECYCLERS_CHECKED = '26 November 2026';
 
-export interface Recycler {
+export interface DistrictContact {
+  /** perak_districts.slug */
+  district: string;
+  districtName: string;
+  kind: 'recycler' | 'office';
   name: string;
-  area: string;
-  accepts: string;
-  /** As people read it. */
-  phone: string;
+  address?: string;
+  /** What it takes, for a recycler, when the page says. */
+  accepts?: string;
+  /** As people read it; absent when the page shows no complete number. */
+  phone?: string;
   /** For the tel: link, digits with country code. */
-  tel: string;
+  tel?: string;
   /** The page the details were read on. */
   url: string;
-  source: string;
+  /** What kind of page that is. */
+  source: 'Business website' | 'Official website' | 'Drop-off list' | 'Directory listing' | 'Community list';
 }
 
-export const RECYCLERS: Recycler[] = [
+export const DISTRICT_CONTACTS: DistrictContact[] = [
   {
+    district: 'bagan-datuk', districtName: 'Bagan Datuk', kind: 'office',
+    name: 'Pejabat Daerah dan Tanah Bagan Datuk (district office)',
+    address: 'Batu 23 1/2, Jalan Simpang Tiga Rungkup, 36200 Selekoh',
+    phone: '05-646 6405', tel: '+6056466405',
+    url: 'https://ptg.perak.gov.my/portal/web/bagan-datuk', source: 'Official website',
+  },
+  {
+    district: 'batang-padang', districtName: 'Batang Padang', kind: 'office',
+    name: 'Majlis Daerah Tapah (district council)',
+    phone: '05-401 1326', tel: '+6054011326',
+    url: 'http://www.mdtapah.gov.my/', source: 'Official website',
+  },
+  {
+    district: 'hilir-perak', districtName: 'Hilir Perak', kind: 'recycler',
+    name: 'EverLantern Trading Sdn. Bhd., Teluk Intan branch',
+    address: 'Lot 2883, Jalan Raja Chulan, 36000 Teluk Intan',
+    phone: '05-623 2325', tel: '+6056232325',
+    url: 'https://docs.google.com/spreadsheets/d/13j7KzEubZrCwamMD9nY-sjXQZaOxwL3WSIxDp2MrTEc/edit', source: 'Community list',
+  },
+  {
+    district: 'hulu-perak', districtName: 'Hulu Perak', kind: 'office',
+    name: 'Majlis Daerah Gerik (district council)',
+    address: '33300 Gerik',
+    phone: '05-791 1686', tel: '+6057911686',
+    url: 'http://www.gerik.gov.my/', source: 'Official website',
+  },
+  {
+    district: 'kampar', districtName: 'Kampar', kind: 'recycler',
+    name: 'RKH Oris Metal Trading',
+    address: '61, Station Road, 31900 Kampar', accepts: 'Scrap metal',
+    url: 'https://my170811-rkh-oris-metal-trading.contact.page/contact-details', source: 'Directory listing',
+  },
+  {
+    district: 'kerian', districtName: 'Kerian', kind: 'office',
+    name: 'Majlis Daerah Kerian (district council)',
+    address: 'No 1, Wisma MDK, Jalan Padang, 34200 Parit Buntar',
+    phone: '05-716 1228', tel: '+6057161228',
+    url: 'https://www.mdkerian.gov.my/', source: 'Official website',
+  },
+  {
+    district: 'kinta', districtName: 'Kinta', kind: 'recycler',
     name: 'Liang Metal Enterprise',
-    area: 'Lahat, Ipoh',
-    accepts: 'Scrap metal, such as aluminium, steel, copper and iron',
-    phone: '016-517 2090 or 010-372 2090',
-    tel: '+60165172090',
-    url: 'https://liangmetal.com/contact-us/',
-    source: 'liangmetal.com',
+    address: '39, Persiaran Industri Lahat 7, Kawasan Perindustrian Rima, 31500 Lahat, Ipoh', accepts: 'Scrap metal, such as aluminium, steel, copper and iron',
+    phone: '016-517 2090', tel: '+60165172090',
+    url: 'https://liangmetal.com/contact-us/', source: 'Business website',
   },
   {
-    name: 'Ipoh S.Y. Recycle Plastic Sdn. Bhd.',
-    area: 'Pusing, Kinta',
-    accepts: 'Plastic scrap (HDPE, LDPE, PP)',
-    phone: '05-363 3668',
-    tel: '+6053633668',
-    url: 'https://ipohsy.com/contact-us/',
-    source: 'ipohsy.com',
+    district: 'kuala-kangsar', districtName: 'Kuala Kangsar', kind: 'office',
+    name: 'Majlis Perbandaran Kuala Kangsar (municipal council)',
+    address: 'Wisma MPKK, Jalan Sultan Nazrin Shah, 33000 Kuala Kangsar',
+    phone: '05-776 3199', tel: '+6057763199',
+    url: 'https://www.kualakangsar.gov.my/', source: 'Official website',
   },
   {
-    name: 'K.S. Secondary Fibre Supplier Sdn. Bhd.',
-    area: 'Menglembu, Ipoh',
-    accepts: 'Used drink cartons (a listed Tetra Pak drop-off point)',
-    phone: '05-282 2923',
-    tel: '+6052822923',
-    url: 'https://www.recycle-easy.com.my/drop-of-point/',
-    source: 'recycle-easy.com.my',
+    district: 'larut-matang-dan-selama', districtName: 'Larut, Matang dan Selama', kind: 'recycler',
+    name: 'Syarikat K. Pitchai',
+    address: '49, Jalan Barrack, 34000 Taiping', accepts: 'Glass bottles, plastic, paper, drums and scrap metal (listing from 2022)',
+    url: 'https://www.taiping.my/places/taiping/recycling/syarikat-k-pitchai/', source: 'Directory listing',
   },
   {
-    name: 'Majlis Bandaraya Ipoh (city council)',
-    area: 'Ipoh',
-    accepts: 'General enquiries, for example about council recycling centres',
-    phone: '05-208 3333',
-    tel: '+6052083333',
-    url: 'https://www.mbi.gov.my/hubungi/alamat-dan-peta',
-    source: 'mbi.gov.my',
+    district: 'manjung', districtName: 'Manjung', kind: 'office',
+    name: 'Majlis Perbandaran Manjung (municipal council)',
+    address: 'Jalan Pinang Raja, 32040 Seri Manjung',
+    phone: '05-689 8800', tel: '+6056898800',
+    url: 'https://www.mpm.gov.my/', source: 'Official website',
+  },
+  {
+    district: 'muallim', districtName: 'Muallim', kind: 'office',
+    name: 'Majlis Daerah Tanjong Malim (district council)',
+    address: 'Bandar Behrang 2020, 35900 Tanjong Malim',
+    phone: '05-456 3410', tel: '+6054563410',
+    url: 'https://www.mdtm.gov.my/', source: 'Official website',
+  },
+  {
+    district: 'perak-tengah', districtName: 'Perak Tengah', kind: 'office',
+    name: 'Majlis Daerah Perak Tengah (district council)',
+    address: 'Kompleks MDPT, 32610 Bandar Seri Iskandar',
+    phone: '05-371 2088', tel: '+6053712088',
+    url: 'https://www.mdpt.gov.my/', source: 'Official website',
   },
 ];
+
+/** The entry of one district, or every district for the whole state. */
+export function contactsFor(districtKey: string): DistrictContact[] {
+  const one = DISTRICT_CONTACTS.filter((c) => c.district === districtKey);
+  return one.length ? one : DISTRICT_CONTACTS;
+}
+
+/** Shown with an office entry, so it is not mistaken for a recycling centre. */
+export const OFFICE_NOTE = 'No recycling centre could be verified in this district. Ask this office where to take recyclables.';
 
 /** What can be done about requests that were not collected. */
 export const NOT_COLLECTED_ACTIONS = [
@@ -66,4 +128,4 @@ export const NOT_COLLECTED_ACTIONS = [
   'Councils and recyclers: arrange regular collection days or drop-off points in those districts.',
 ];
 
-export const RECYCLERS_NOTE = `Contact details read on ${RECYCLERS_CHECKED} from each linked page. Call first to confirm what is accepted and whether households are served. SnapPick is not affiliated with these organisations. No verified glass collector was found.`;
+export const RECYCLERS_NOTE = `Details read on ${RECYCLERS_CHECKED} from each linked page; directory and community lists may be out of date. Visit or call only after confirming that the place still operates, what it accepts and whether it serves households. SnapPick is not affiliated with these organisations.`;

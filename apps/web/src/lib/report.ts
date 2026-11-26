@@ -1,5 +1,5 @@
 import PDFDocument from 'pdfkit';
-import { NOT_COLLECTED_ACTIONS, RECYCLERS, RECYCLERS_NOTE } from '@/content/recyclers';
+import { contactsFor, NOT_COLLECTED_ACTIONS, OFFICE_NOTE, RECYCLERS_NOTE } from '@/content/recyclers';
 import { buildInsights, type Insight, type InsightGroup } from './insights';
 import { districtName, districtSummaries, formatPct, keyNumbers, materialsFor, monthlySeries, titleCase } from './selectors';
 import { type Period, periodText, type Snapshot } from './snapshot';
@@ -138,14 +138,21 @@ export function buildReport(s: Snapshot, period: Period, key: string, aiInsights
   // What can be done
   h1('What can be done about requests not collected');
   NOT_COLLECTED_ACTIONS.forEach((a) => p(`• ${a}`));
+  const contacts = contactsFor(key);
   ensure(90);
-  p('Recyclers and contacts in Perak', 12);
-  for (const r of RECYCLERS) {
-    ensure(62);
-    doc.font('Helvetica-Bold').fontSize(10).fillColor(INK).text(r.name, { width: W });
-    doc.font('Helvetica').fontSize(9.5).fillColor(INK).text(`${r.area}. ${r.accepts}.`, { width: W });
-    doc.fillColor(PRIMARY).text(`Phone: ${r.phone}`, { width: W, link: `tel:${r.tel}` });
-    doc.text(r.url, { width: W, link: r.url, underline: true }).moveDown(0.6);
+  p(contacts.length === 1 ? `Where to turn in ${contacts[0].districtName}` : 'Where to turn in each district', 12);
+  for (const c of contacts) {
+    ensure(86);
+    doc.font('Helvetica-Bold').fontSize(8.5).fillColor(MUTED).text(`${c.districtName.toUpperCase()}  ·  ${c.kind === 'recycler' ? 'Recycler' : 'Council or district office'}`, { width: W });
+    doc.fontSize(10).fillColor(INK).text(c.name, { width: W });
+    doc.font('Helvetica').fontSize(9.5);
+    if (c.address) doc.text(c.address, { width: W });
+    if (c.accepts) doc.text(`Accepts: ${c.accepts}`, { width: W });
+    if (c.phone) doc.fillColor(PRIMARY).text(`Phone: ${c.phone}`, { width: W, link: `tel:${c.tel}` });
+    // A short label, because some addresses are far too long to print.
+    doc.fillColor(PRIMARY).text(`Open the ${c.source.toLowerCase()}`, { width: W, link: c.url, underline: true });
+    if (c.kind === 'office') doc.fontSize(8.5).fillColor(MUTED).text(OFFICE_NOTE, { width: W });
+    doc.moveDown(0.6);
   }
   small(RECYCLERS_NOTE);
 

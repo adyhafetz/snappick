@@ -58,7 +58,7 @@ export function explainCard(id: HelpId, c: HelpContext): string {
       return `Same ranking as the map, as bars: completed pickups for every district (${span}). Rows saying "Not enough data" have fewer than 5 households, so their numbers are hidden. Click a bar to focus the page on that district.`;
     case 'unclaimed': {
       const worst = [...c.summaries].filter((s) => !s.suppressed && s.unclaimedShare !== null).sort((a, b) => (b.unclaimedShare ?? 0) - (a.unclaimedShare ?? 0))[0];
-      return `This is the share of requests that were not collected: they expired, or the collector could not collect them. Requests the resident cancelled are not counted here. A high share suggests the area needs more collectors. Below are things that can be done and recyclers in Perak you can contact.${worst && worst.unclaimedShare ? ` Highest now: ${worst.name} at ${formatPct(worst.unclaimedShare)} (${worst.unclaimed} of ${worst.requested}).` : ''}`;
+      return `This is the share of requests that were not collected: they expired, or the collector could not collect them. Requests the resident cancelled are not counted here. A high share suggests the area needs more collectors. Below are things that can be done and where to turn in the district.${worst && worst.unclaimedShare ? ` Highest now: ${worst.name} at ${formatPct(worst.unclaimedShare)} (${worst.unclaimed} of ${worst.requested}).` : ''}`;
     }
   }
 }

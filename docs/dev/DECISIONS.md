@@ -6,6 +6,10 @@
 
 ## 2026
 
+### 2026-11-26 – Twelve districts
+
+Selama is a sub-district of the district of Larut, Matang and Selama, but the boundary source lists it separately. The two outlines are merged (small gaps along their shared border are filled) in migration `20261126000600`, and the seed script does the same. The slug of the merged district is `larut-matang-dan-selama`.
+
 ### 2026-11-26 – Data quality fixes and legacy removal
 
 Corrections now name their detection; sessions and uploads made offline are not counted as failures; photos past their retention date are deleted by a daily job (admin copies already pulled for training are not); "not collected" in public figures means expired or failed collections, no longer resident cancellations; AI report text with numbers that are not in the figures is dropped; runs with different test labels are shown as not comparable; a model version is never overwritten. Per-item results from collectors were **not** built: the simplified collection flow stays, and the unused helper code was removed. Unused database functions, columns and the hotspot table are removed by migration `20261126000500`.

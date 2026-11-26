@@ -12,7 +12,7 @@ const snap: Snapshot = {
   period: [
     row('state', { requested: 40, completed: 30, unclaimed: 10, households: 20, items_recycled: 200 }),
     row('kinta'),
-    row('selama', { requested: null, completed: null, unclaimed: null, items_recycled: null, median_claim_hours: null, households: 0, suppressed: true }),
+    row('muallim', { requested: null, completed: null, unclaimed: null, items_recycled: null, median_claim_hours: null, households: 0, suppressed: true }),
   ],
   monthly: [
     { district_key: 'state', month: '2026-09-01', requested: 10, completed: 8, unclaimed: 2, households: 6, suppressed: false },
@@ -24,14 +24,14 @@ const snap: Snapshot = {
   ],
   districts: [
     { district_key: 'kinta', name: 'Kinta', geojson: { type: 'Point', coordinates: [0, 0] } },
-    { district_key: 'selama', name: 'Selama', geojson: { type: 'Point', coordinates: [0, 0] } },
+    { district_key: 'muallim', name: 'Muallim', geojson: { type: 'Point', coordinates: [0, 0] } },
   ],
 };
 
 describe('selectors', () => {
   it('computes key numbers and hides suppressed districts', () => {
     expect(keyNumbers(snap, 'all', 'state').rate).toBeCloseTo(0.75);
-    const hidden = keyNumbers(snap, 'all', 'selama');
+    const hidden = keyNumbers(snap, 'all', 'muallim');
     expect(hidden.suppressed).toBe(true);
     expect(hidden.completed).toBe(0);
   });
@@ -41,7 +41,7 @@ describe('selectors', () => {
     expect(m[0].share).toBeCloseTo(0.75);
   });
   it('puts suppressed districts last', () => {
-    expect(districtSummaries(snap, 'all').map((d) => d.key)).toEqual(['kinta', 'selama']);
+    expect(districtSummaries(snap, 'all').map((d) => d.key)).toEqual(['kinta', 'muallim']);
   });
   it('keeps suppressed months as gaps', () => {
     const s = monthlySeries(snap, 'all', 'state');
@@ -59,9 +59,9 @@ describe('insights', () => {
     const text = buildInsights(snap, 'all', 'state').map((i) => i.text).join(' ');
     expect(text).toContain('20 households');
     expect(text).toContain('Plastic');
-    expect(text).toContain('Selama');
+    expect(text).toContain('Muallim');
   });
   it('says so when a district is hidden', () => {
-    expect(buildInsights(snap, 'all', 'selama')[0].text).toContain('fewer than 5');
+    expect(buildInsights(snap, 'all', 'muallim')[0].text).toContain('fewer than 5');
   });
 });

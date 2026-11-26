@@ -245,7 +245,7 @@ export function Dashboard({ snapshot: base, aiEnabled = false }: { snapshot: Sna
       </p>
 
       <SnapBot period={period} district={district} range={period === 'custom' ? range : null} hidden={guide !== null} />
-      {guide && <CardGuide target={guide} text={guideText} onClose={closeGuide} />}
+      {guide && <CardGuide target={guide} text={guideText} district={district} onClose={closeGuide} />}
     </>
   );
 }

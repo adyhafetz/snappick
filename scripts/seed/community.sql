@@ -4,7 +4,7 @@
 -- then about 6 months of scans, detections, pickups, items, ratings and a few disputes across the 13 Perak districts,
 -- counted back from today, so "30 days" and "90 days" always have data.
 -- Patterns are deliberate so charts look meaningful: activity grows month by month, Kinta and Manjung lead,
--- remote districts (Hulu Perak, Selama, Bagan Datuk, Muallim) have few collectors and many unclaimed requests.
+-- remote districts (Hulu Perak, Bagan Datuk, Muallim) have few collectors and many unclaimed requests.
 --
 -- Safe by design:
 --   * Re-running replaces the previous demo data (same fixed random seed, so the same shape every time).
@@ -25,10 +25,10 @@ delete from auth.users where email like '%@demo.snappick.test';
 -- District demand model: relative weight, share of requests nobody claims, and how slow claims are.
 create temp table pw (name text, w int, unclaimed numeric, slow numeric, lo numeric, hi numeric) on commit drop;
 insert into pw (name, w, unclaimed, slow) values
-  ('Kinta', 22, 0.08, 1.0), ('Manjung', 14, 0.12, 1.1), ('Larut Dan Matang', 11, 0.14, 1.2),
+  ('Kinta', 22, 0.08, 1.0), ('Manjung', 14, 0.12, 1.1), ('Larut, Matang dan Selama', 13, 0.18, 1.3),
   ('Kampar', 9, 0.15, 1.2), ('Kuala Kangsar', 7, 0.22, 1.5), ('Batang Padang', 6, 0.25, 1.5),
   ('Hilir Perak', 5, 0.28, 1.7), ('Kerian', 5, 0.30, 1.7), ('Perak Tengah', 4, 0.28, 1.6),
-  ('Bagan Datuk', 3, 0.38, 2.0), ('Selama', 2, 0.45, 2.2), ('Hulu Perak', 2, 0.50, 2.5),
+  ('Bagan Datuk', 3, 0.38, 2.0), ('Hulu Perak', 2, 0.50, 2.5),
   ('Muallim', 2, 0.42, 2.0);
 update pw set lo = s.lo, hi = s.hi
 from (select name, sum(w) over (order by name) - w as lo, sum(w) over (order by name) as hi from pw) s
@@ -64,7 +64,7 @@ select ('5eed0002-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid as id, i, 'c
        p.start_ts + random() * interval '3 days' as joined_at,
        d.id as district_id, d.name as district_name
 from (values (1,'Kinta'),(2,'Kinta'),(3,'Kinta'),(4,'Kinta'),(5,'Manjung'),(6,'Manjung'),(7,'Manjung'),
-             (8,'Larut Dan Matang'),(9,'Larut Dan Matang'),(10,'Kampar'),(11,'Kampar'),(12,'Kuala Kangsar'),
+             (8,'Larut, Matang dan Selama'),(9,'Larut, Matang dan Selama'),(10,'Kampar'),(11,'Kampar'),(12,'Kuala Kangsar'),
              (13,'Batang Padang'),(14,'Hilir Perak'),(15,'Kerian'),(16,'Perak Tengah')) as v(i, dn)
 cross join params p
 join public.perak_districts d on d.name = v.dn;

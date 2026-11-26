@@ -59,7 +59,7 @@ const POLICY: Section[] = [
     points: [
       'Give accurate item counts, clear access instructions and a safe, accessible meeting spot, with daytime hours.',
       'You can have up to 5 open requests at a time.',
-      'Requests are for addresses inside the 13 districts of Perak.',
+      'Requests are for addresses inside the 12 districts of Perak.',
     ],
   },
   {

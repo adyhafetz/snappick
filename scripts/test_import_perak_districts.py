@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from import_perak_districts import CRS_NAME, segments_intersect, validate_and_filter
+from import_perak_districts import CRS_NAME, district_rows, geometry_sql, segments_intersect, validate_and_filter
 
 
 def feature(name="Kinta", geometry=None, source_id="8_7"):
@@ -32,6 +32,20 @@ class DistrictImportTests(unittest.TestCase):
         self.assertEqual(result["features"][0]["properties"]["id"], "kinta")
         self.assertEqual(result["features"][0]["geometry"]["type"], "MultiPolygon")
         self.assertEqual(result["features"][0]["geometry"]["coordinates"][0][0][0], [100, 4])
+
+    def test_joins_selama_to_its_district(self):
+        result = validate_and_filter(collection([
+            feature("Kinta", source_id="8_3"), feature("Larut Dan Matang", source_id="8_6"), feature("Selama", source_id="8_13"),
+        ]))
+        rows = district_rows(result)
+        self.assertEqual([row[1] for row in rows], ["kinta", "larut-matang-dan-selama"])
+        self.assertEqual(rows[1][0], "Larut, Matang dan Selama")
+        self.assertIn("st_union", geometry_sql(rows[1][2]))
+        self.assertNotIn("st_union", geometry_sql(rows[0][2]))
+
+    def test_refuses_to_join_a_missing_part(self):
+        with self.assertRaisesRegex(ValueError, "parts are missing"):
+            district_rows(validate_and_filter(collection([feature("Selama", source_id="8_13")])))
 
     def test_rejects_wrong_crs(self):
         with self.assertRaisesRegex(ValueError, "expected source CRS"):

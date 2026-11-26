@@ -148,7 +148,7 @@ BEGIN
   SELECT id INTO dist_manjung FROM public.perak_districts WHERE name = 'Manjung';
   SELECT id INTO dist_batang FROM public.perak_districts WHERE name = 'Batang Padang';
   SELECT id INTO dist_kk FROM public.perak_districts WHERE name = 'Kuala Kangsar';
-  SELECT id INTO dist_larut FROM public.perak_districts WHERE name = 'Larut Dan Matang';
+  SELECT id INTO dist_larut FROM public.perak_districts WHERE name = 'Larut, Matang dan Selama';
   SELECT id INTO dist_hilir FROM public.perak_districts WHERE name = 'Hilir Perak';
   SELECT id INTO dist_kerian FROM public.perak_districts WHERE name = 'Kerian';
   SELECT id INTO dist_hulu FROM public.perak_districts WHERE name = 'Hulu Perak';

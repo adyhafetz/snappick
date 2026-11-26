@@ -2,7 +2,7 @@
 
 import { HelpCircle, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { NOT_COLLECTED_ACTIONS, RECYCLERS, RECYCLERS_NOTE } from '@/content/recyclers';
+import { contactsFor, NOT_COLLECTED_ACTIONS, OFFICE_NOTE, RECYCLERS_NOTE } from '@/content/recyclers';
 import { setupGsap } from '@/lib/motion';
 
 const BOT = 72;
@@ -40,7 +40,7 @@ type Phase = 'flying' | 'thinking' | 'talking';
  * SnapBot flies to the card, the rest of the page dims (still visible through the dark layer), a typing indicator
  * shows for a moment, then the explanation is typed into a square speech bubble.
  */
-export function CardGuide({ target, text, onClose }: { target: string; text: string; onClose: () => void }) {
+export function CardGuide({ target, text, district, onClose }: { target: string; text: string; district: string; onClose: () => void }) {
   const withContacts = target === 'unclaimed';
   const [rect, setRect] = useState<Rect | null>(null);
   const [armed, setArmed] = useState(false);
@@ -197,7 +197,7 @@ export function CardGuide({ target, text, onClose }: { target: string; text: str
           </div>
           <p className="sr-only" role="status">{phase === 'talking' ? text : ''}</p>
           {/* Laid out from the start (like the text) so the bubble keeps its size; shown once SnapBot has finished. */}
-          {withContacts && <Contacts visible={phase === 'talking' && shown >= text.length} />}
+          {withContacts && <Contacts district={district} visible={phase === 'talking' && shown >= text.length} />}
         </div>
       </div>
     </div>
@@ -205,7 +205,8 @@ export function CardGuide({ target, text, onClose }: { target: string; text: str
 }
 
 /** What can be done about requests that were not collected, with recyclers to call. */
-function Contacts({ visible }: { visible: boolean }) {
+function Contacts({ district, visible }: { district: string; visible: boolean }) {
+  const contacts = contactsFor(district);
   return (
     <div className={`mt-3 max-h-[38vh] overflow-y-auto border-t border-border pt-3 ${visible ? 'visible' : 'invisible'}`}>
       <p className="font-bold text-ink">What you can do</p>
@@ -214,17 +215,26 @@ function Contacts({ visible }: { visible: boolean }) {
           <li key={a}>{a}</li>
         ))}
       </ul>
-      <p className="mt-3 font-bold text-ink">Recyclers and contacts in Perak</p>
+      <p className="mt-3 font-bold text-ink">{contacts.length === 1 ? `Where to turn in ${contacts[0].districtName}` : 'Where to turn in each district'}</p>
       <ul className="mt-1 space-y-2">
-        {RECYCLERS.map((r) => (
-          <li key={r.name} className="rounded-md bg-secondary/60 p-2 text-xs">
-            <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline">
-              {r.name}
+        {contacts.map((c) => (
+          <li key={c.district} className="rounded-md bg-secondary/60 p-2 text-xs">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              {c.districtName} · {c.kind === 'recycler' ? 'Recycler' : 'Council or district office'}
+            </span>
+            <a href={c.url} target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline">
+              {c.name}
             </a>
-            <span className="block text-ink/80">{r.area}. {r.accepts}.</span>
-            <a href={`tel:${r.tel}`} className="font-medium text-primary hover:underline">
-              {r.phone}
-            </a>
+            {c.address && <span className="block text-ink/80">{c.address}</span>}
+            {c.accepts && <span className="block text-ink/80">Accepts: {c.accepts}</span>}
+            {c.phone && (
+              <a href={`tel:${c.tel}`} className="block font-medium text-primary hover:underline">
+                {c.phone}
+              </a>
+            )}
+            <span className="block text-[11px] text-muted-foreground">
+              Source: {c.source.toLowerCase()}.{c.kind === 'office' ? ` ${OFFICE_NOTE}` : ''}
+            </span>
           </li>
         ))}
       </ul>
