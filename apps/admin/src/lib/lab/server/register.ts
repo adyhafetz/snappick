@@ -47,7 +47,7 @@ export async function registerCandidate(supabase: SupabaseClient, run: string): 
   const file = `waste_detector_${version}.tflite`;
   const storagePath = `${version}/${file}`;
 
-  const up = await supabase.storage.from('models').upload(storagePath, bytes, { contentType: 'application/octet-stream', upsert: true });
+  const up = await supabase.storage.from('models').upload(storagePath, bytes, { contentType: 'application/octet-stream', upsert: false });
   if (up.error) throw new Error(`Could not upload the model: ${up.error.message}`);
 
   const manifest = {
@@ -74,9 +74,9 @@ export async function registerCandidate(supabase: SupabaseClient, run: string): 
     size_bytes: bytes.byteLength,
     trained_at: result.trained_at,
   };
-  const insert = await supabase.from('model_versions').upsert(
+  // insert, not upsert: if the version was taken meanwhile this fails instead of replacing it.
+  const insert = await supabase.from('model_versions').insert(
     { version, role: 'candidate', status: 'approved', sha256, size_bytes: bytes.byteLength, storage_path: storagePath, rollout_percent: 0, min_app_version: '1.0.0', manifest },
-    { onConflict: 'version' },
   );
   if (insert.error) {
     await supabase.storage.from('models').remove([storagePath]);

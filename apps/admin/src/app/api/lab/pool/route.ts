@@ -1,6 +1,6 @@
 import { CLASSES } from '@/lib/lab/classes';
 import { resolveEdits } from '@/lib/lab/server/community';
-import { approveWaiting, clearEdits, deletePhoto, dropInfo, importDropFolder, poolCounts, readPool, saveLabel, suggestOwnItems } from '@/lib/lab/server/pool';
+import { approveWaiting, clearEdits, deletePhoto, dropInfo, importDropFolder, poolCounts, readPool, saveLabel } from '@/lib/lab/server/pool';
 import { respond } from '@/lib/lab/server/respond';
 import { requireAdmin } from '@/lib/supabase-server';
 
@@ -41,11 +41,10 @@ export async function GET() {
   return respond(() => summary(readPool()));
 }
 
-/** JSON { addFromFolder: true } adds the photos in the drop folder to the inbox (and moves them to "added"), or JSON { suggestItems: true } groups the photos we added into items again from their colours. */
+/** JSON { addFromFolder: true } adds the photos in the drop folder to the inbox (and moves them to "added"). */
 export async function POST(request: Request) {
   return respond(async () => {
-    const body = (await request.json()) as { addFromFolder?: unknown; suggestItems?: unknown };
-    if (body.suggestItems === true) return summary(suggestOwnItems());
+    const body = (await request.json()) as { addFromFolder?: unknown };
     if (body.addFromFolder !== true) throw new Error('What should be done?');
     const done = await importDropFolder();
     return { added: done.added, failed: done.failed, ...summary(readPool()) };

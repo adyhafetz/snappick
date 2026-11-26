@@ -3,7 +3,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { CLASSES, isWasteClass, type WasteClass } from '../classes';
 import {
-  groupMembers, inOrder, isBox, looksLikeSameItem, setItemBreak, SIGNATURE_HEIGHT, SIGNATURE_WIDTH, signature, stemFor, suggestItems, takenAtFromName, yoloLine,
+  groupMembers, inOrder, isBox, looksLikeSameItem, setItemBreak, SIGNATURE_HEIGHT, SIGNATURE_WIDTH, signature, stemFor, takenAtFromName, yoloLine,
   type AiSuggestion, type Box, type LabelledBy, type OwnPhoto, type PhotoItem, type PhotoSource, type PhotoStatus, type UserEdit,
 } from '../own-photos';
 import { datasetDir, PATHS, writeAtomic } from './data';
@@ -206,6 +206,8 @@ export function approveWaiting(filter: { source?: PhotoSource; by?: LabelledBy }
   const changed: string[] = [];
   for (const p of photos) {
     if (p.status !== 'labelled' || !p.items.length) continue;
+    // Approving also confirms the changes a user made to a photo from the app, so those are never approved unseen.
+    if (p.edits?.length || p.removed?.length) continue;
     if (filter.source && p.source !== filter.source) continue;
     if (filter.by && p.by !== filter.by) continue;
     p.status = 'approved';
@@ -232,15 +234,6 @@ export function applyAi(stem: string, suggestion: AiSuggestion): OwnPhoto {
   }
   writePool(photos);
   return photo;
-}
-
-/** Groups the admin's own photos into items again from their colours (the person's own corrections are replaced). */
-export function suggestOwnItems(): OwnPhoto[] {
-  const photos = readPool();
-  const own = photos.filter((p) => p.source === 'own');
-  suggestItems(own);
-  writePool(photos);
-  return photos;
 }
 
 export function deletePhoto(stem: string): OwnPhoto[] {

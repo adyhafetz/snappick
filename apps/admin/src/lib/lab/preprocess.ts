@@ -1,6 +1,6 @@
 import type { WasteClass } from './classes';
 import { AUGMENTATIONS, DEFAULT_AUGMENT, isOn, type Augment } from './pipeline';
-import type { Box } from './review';
+import type { Box } from './relabels';
 
 /**
  * The Recipe page shows what happens to one photo on its way into the model. Everything here is plain geometry

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_IMAGE_SIZE, MODELS, runName, type ModelId } from '../models';
-import { DEFAULT_PIPELINE, withRepeat, type Pipeline } from '../pipeline';
+import { FINAL_SETUP, retrainName } from '../final-setup';
+import type { Pipeline } from '../pipeline';
 import { buildRunNotebook } from '../notebook';
 import { datasets, PATHS, readRelabels, writeAtomic } from './data';
 import { getPipeline } from './pipelines';
@@ -10,23 +10,21 @@ import { downloadOutput, kaggleConfig, listOutput, pushNotebook, runStatus, type
 /** One training run started from the admin app (kept in ml/data/lab-runs.json, on this computer only). */
 export interface Run {
   name: string;
-  model: ModelId;
+  /** Model id (older runs may be another model than the final YOLO26 Small). */
+  model: string;
   epochs: number;
   /** Picture size it trains at; missing on older runs (384). */
   imgsz?: number;
   /** Id of the preprocessing and augmentation recipe it used; missing on older runs (standard). */
   recipe?: string;
-  /** How many times each dataset's photos were shown per epoch, when the person changed it for this run (missing: the recipe's own). */
-  repeat?: Record<string, number>;
-  /** Runs started together to compare models on exactly the same data and settings share this id. */
-  group?: string;
   datasets: string[];
   startedAt: number;
-  /** A "waiting" run is next in line in its group. */
   state: RunState;
   detail: string | null;
   /** True once its results are in ml/baseline/experiments and its files in ml/data/models/<name>. */
   fetched: boolean;
+  /** How often downloading the results of a finished run has failed. */
+  fetchFailures?: number;
 }
 
 export function readRuns(): Run[] {
@@ -39,7 +37,7 @@ export function readRuns(): Run[] {
 }
 /**
  * Everything that talks to Kaggle and then writes lab-runs.json runs one at a time. The Train page (30 s) and the
- * run watcher (60 s) both call refreshRuns, and two overlapping calls could push the same waiting run twice.
+ * run watcher (60 s) both call refreshRuns, and two overlapping calls could start or download the same run twice.
  * Kept on globalThis so every route bundle shares one line.
  */
 const lock = globalThis as unknown as { __labRunsLock?: Promise<unknown> };
@@ -60,10 +58,8 @@ function updateRun(name: string, change: (r: Run) => void) {
 
 /** On a GPU or finishing up (results not downloaded yet). */
 export const isRunning = (r: Run) => r.state === 'queued' || r.state === 'running' || r.state === 'unknown' || (r.state === 'complete' && !r.fetched);
-/** Running, or still waiting for its turn. */
-export const isActive = (r: Run) => r.state === 'waiting' || isRunning(r);
 
-function settingsFor(model: ModelId, epochs: number, datasetIds: string[], experiment: string, imgsz: number, pipeline: Pipeline, urls: Record<string, string> = {}) {
+function settingsFor(model: string, epochs: number, datasetIds: string[], experiment: string, imgsz: number, pipeline: Pipeline, urls: Record<string, string> = {}) {
   const all = datasets();
   const chosen = datasetIds.map((id) => {
     const ds = all.find((d) => d.id === id);
@@ -83,104 +79,33 @@ function takenNames(): string[] {
   return [...files, ...readRuns().map((r) => r.name)];
 }
 
-interface Options { imgsz?: number; pipelineId?: string; repeat?: Record<string, number>; /** Download links for the datasets made on this computer, from uploadLinks(). */ urls?: Record<string, string> }
-
-function notebookFor(model: ModelId, epochs: number, datasetIds: string[], name: string, imgsz: number, pipeline: Pipeline, urls?: Record<string, string>) {
-  return buildRunNotebook(fs.readFileSync(PATHS.notebook, 'utf8'), settingsFor(model, epochs, datasetIds, name, imgsz, pipeline, urls));
-}
+interface Options { /** Recipe id (default: standard). */ recipeId?: string; /** Download links for the datasets made on this computer, from uploadLinks(). */ urls?: Record<string, string> }
 
 const kaggleSourcesOf = (datasetIds: string[]) =>
   datasets()
     .filter((d) => datasetIds.includes(d.id) && d.source.type === 'kaggle')
     .map((d) => (d.source as { dataset: string }).dataset);
 
-const queueFile = (name: string) => path.join(PATHS.queue, `${name}.ipynb`);
-
-/** Starts a run on Kaggle (one at a time: Kaggle runs one version of the notebook at once). */
-export function startRun(model: ModelId, epochs: number, datasetIds: string[], opts: Options = {}): Promise<Run> {
-  return exclusive(() => startRunNow(model, epochs, datasetIds, opts));
+/**
+ * Starts the retrain on Kaggle: the locked setup (FINAL_SETUP) with the chosen recipe on the given datasets (the six public
+ * ones, plus the approved SnapPick photos). One run at a time: Kaggle runs one version of the notebook at once.
+ */
+export function startRetrain(datasetIds: string[], opts: Options = {}): Promise<Run> {
+  return exclusive(() => startRetrainNow(datasetIds, opts));
 }
-async function startRunNow(model: ModelId, epochs: number, datasetIds: string[], opts: Options): Promise<Run> {
+async function startRetrainNow(datasetIds: string[], opts: Options): Promise<Run> {
   const cfg = kaggleConfig();
   if (!cfg) throw new Error('Kaggle is not set up for the admin app yet (see the Train page).');
-  const runs = readRuns();
-  if (runs.some((r) => isActive(r))) throw new Error('A Kaggle run is still going or waiting. Wait for it to finish first.');
-  const imgsz = opts.imgsz ?? DEFAULT_IMAGE_SIZE;
-  const pipelineId = opts.pipelineId ?? DEFAULT_PIPELINE;
-  const pipeline = withRepeat(getPipeline(pipelineId), opts.repeat);
-  const name = runName(model, epochs, takenNames(), imgsz, pipelineId);
-  const text = notebookFor(model, epochs, datasetIds, name, imgsz, pipeline, opts.urls);
+  if (readRuns().some((r) => isRunning(r))) throw new Error('A Kaggle run is still going. Wait for it to finish first.');
+  const { model, epochs, imgsz } = FINAL_SETUP;
+  const pipeline = getPipeline(opts.recipeId ?? FINAL_SETUP.recipe);
+  const recipe = pipeline.id;
+  const name = retrainName(takenNames(), recipe);
+  const text = buildRunNotebook(fs.readFileSync(PATHS.notebook, 'utf8'), settingsFor(model, epochs, datasetIds, name, imgsz, pipeline, opts.urls));
   await pushNotebook(cfg, text, kaggleSourcesOf(datasetIds));
-  const run: Run = { name, model, epochs, imgsz, recipe: pipelineId, ...(opts.repeat ? { repeat: opts.repeat } : {}), datasets: datasetIds, startedAt: Date.now(), state: 'queued', detail: null, fetched: false };
+  const run: Run = { name, model, epochs, imgsz, recipe, datasets: datasetIds, startedAt: Date.now(), state: 'queued', detail: null, fetched: false };
   saveRuns([run, ...readRuns()]);
   return run;
-}
-
-/**
- * Trains several models on exactly the same photos, labels, recipe and settings, one after another on Kaggle.
- * Every run's notebook is built now and saved, so a label change made while the group is running cannot make the
- * models differ. The first run starts at once; each next one starts when the one before has finished and its results are in.
- */
-export function startGroup(models: ModelId[], epochs: number, datasetIds: string[], opts: Options = {}): Promise<Run[]> {
-  return exclusive(() => startGroupNow(models, epochs, datasetIds, opts));
-}
-async function startGroupNow(models: ModelId[], epochs: number, datasetIds: string[], opts: Options): Promise<Run[]> {
-  const cfg = kaggleConfig();
-  if (!cfg) throw new Error('Kaggle is not set up for the admin app yet (see the Train page).');
-  const unique = [...new Set(models)];
-  if (unique.length < 2) throw new Error('Pick at least two models to compare.');
-  const known = new Set<string>(MODELS.map((m) => m.id));
-  if (!unique.every((m) => known.has(m))) throw new Error('Unknown model.');
-  const runs = readRuns();
-  if (runs.some((r) => isActive(r))) throw new Error('A Kaggle run is still going or waiting. Wait for it to finish first.');
-  const imgsz = opts.imgsz ?? DEFAULT_IMAGE_SIZE;
-  const pipelineId = opts.pipelineId ?? DEFAULT_PIPELINE;
-  const pipeline = withRepeat(getPipeline(pipelineId), opts.repeat);
-  const group = `group-${Date.now().toString(36)}`;
-  const taken = takenNames();
-  const created: { run: Run; text: string }[] = [];
-  const now = Date.now();
-  unique.forEach((model, i) => {
-    const name = runName(model, epochs, [...taken, ...created.map((c) => c.run.name)], imgsz, pipelineId);
-    const text = notebookFor(model, epochs, datasetIds, name, imgsz, pipeline, opts.urls);
-    created.push({
-      text,
-      run: { name, model, epochs, imgsz, recipe: pipelineId, ...(opts.repeat ? { repeat: opts.repeat } : {}), group, datasets: datasetIds, startedAt: now + i, state: 'waiting', detail: null, fetched: false },
-    });
-  });
-  // Start the first one; if Kaggle refuses, nothing was saved.
-  await pushNotebook(cfg, created[0].text, kaggleSourcesOf(datasetIds));
-  created[0].run.state = 'queued';
-  created[0].run.startedAt = Date.now();
-  for (const c of created.slice(1)) writeAtomic(queueFile(c.run.name), c.text);
-  saveRuns([...created.map((c) => c.run).reverse(), ...readRuns()]);
-  return created.map((c) => c.run);
-}
-
-/** Sends the next waiting run to Kaggle when nothing else is running there. */
-async function startNextWaiting(): Promise<void> {
-  const cfg = kaggleConfig();
-  const runs = readRuns();
-  if (!cfg || runs.some((r) => isRunning(r))) return;
-  const next = runs.filter((r) => r.state === 'waiting').sort((a, b) => a.startedAt - b.startedAt)[0];
-  if (!next) return;
-  try {
-    const file = queueFile(next.name);
-    if (!fs.existsSync(file)) throw new Error('The saved notebook for this run is missing.');
-    await pushNotebook(cfg, fs.readFileSync(file, 'utf8'), kaggleSourcesOf(next.datasets));
-    updateRun(next.name, (r) => { r.state = 'queued'; r.startedAt = Date.now(); r.detail = null; });
-    fs.rmSync(file, { force: true });
-  } catch (e) {
-    updateRun(next.name, (r) => { r.state = 'failed'; r.detail = e instanceof Error ? e.message : String(e); });
-  }
-}
-
-/** Takes a waiting run out of its group's line. A run already on Kaggle is stopped on Kaggle itself. */
-export function cancelWaitingRun(name: string) {
-  const run = readRuns().find((r) => r.name === name);
-  if (!run || run.state !== 'waiting') throw new Error('That run is not waiting.');
-  updateRun(name, (r) => { r.state = 'failed'; r.detail = 'Cancelled'; });
-  fs.rmSync(queueFile(name), { force: true });
 }
 
 const fetching = globalThis as unknown as { __labFetch?: Promise<void> | null };
@@ -190,26 +115,48 @@ export function outputTarget(runName: string, fileName: string): string[] {
   const base = path.posix.basename(fileName);
   const modelDir = path.join(PATHS.models, runName);
   if (fileName === `${runName}.json`) return [path.join(PATHS.experiments, `${runName}.json`), path.join(modelDir, base)];
-  if (fileName === 'label_check/label_check.csv') return [PATHS.labelCheck, path.join(modelDir, 'label_check.csv')];
+  if (fileName === 'label_check/label_check.csv') return [path.join(modelDir, 'label_check.csv')];
   if ([`${runName}.tflite`, `${runName}_best.pt`, `${runName}_test_set.txt`].includes(fileName)) return [path.join(modelDir, base)];
   return [];
+}
+
+/** The run finished without a results file: trying the download again cannot help. */
+class MissingResults extends Error {}
+
+/** A download is tried this many times (about once a minute) before the run counts as failed. */
+export const FETCH_ATTEMPTS = 30;
+
+/**
+ * What a failed download does to a finished run. A network problem leaves it "complete" so the next refresh tries again;
+ * it is marked failed (so that a new run can start) only when there is nothing to download or it keeps failing.
+ */
+export function afterFetchError(run: Run, error: unknown): void {
+  const message = error instanceof Error ? error.message : String(error);
+  run.fetchFailures = (run.fetchFailures ?? 0) + 1;
+  if (error instanceof MissingResults || run.fetchFailures >= FETCH_ATTEMPTS) {
+    run.state = 'failed';
+    run.detail = message;
+  } else {
+    run.detail = `Download failed, trying again (${run.fetchFailures} of ${FETCH_ATTEMPTS}): ${message}`;
+  }
 }
 
 async function fetchResults(run: Run) {
   const cfg = kaggleConfig()!;
   const files = await listOutput(cfg);
   if (!files.some((f) => f.fileName === `${run.name}.json`)) {
-    throw new Error('The run finished but its results file is missing. Open the run on Kaggle to see what happened.');
+    throw new MissingResults('The run finished but its results file is missing. Open the run on Kaggle to see what happened.');
   }
+  // Everything is downloaded before anything is written, so Compare never lists a run whose model file did not arrive.
+  const downloaded: { targets: string[]; data: Buffer }[] = [];
   for (const f of files) {
     const targets = outputTarget(run.name, f.fileName);
-    if (!targets.length) continue;
-    const data = await downloadOutput(f.url);
-    for (const t of targets) writeAtomic(t, data);
+    if (targets.length) downloaded.push({ targets, data: await downloadOutput(f.url) });
   }
+  for (const { targets, data } of downloaded) for (const t of targets) writeAtomic(t, data);
 }
 
-/** Asks Kaggle about the latest Kaggle run, downloads its results when it has finished, then starts the next waiting run. */
+/** Asks Kaggle about the latest Kaggle run, downloads its results when it has finished. */
 export function refreshRuns(): Promise<Run[]> {
   return exclusive(refreshNow);
 }
@@ -222,18 +169,17 @@ async function refreshNow(): Promise<Run[]> {
       const { state, detail } = await runStatus(cfg, current.startedAt);
       current.state = state;
       current.detail = detail;
-      // Re-read before writing: a run may have been cancelled or changed while Kaggle was answering.
+      // Re-read before writing: the run list may have changed while Kaggle was answering.
       updateRun(current.name, (r) => { r.state = state; r.detail = detail; });
     }
     if (current.state === 'complete' && !current.fetched) {
       fetching.__labFetch ??= fetchResults(current)
         .then(() => updateRun(current.name, (r) => { r.fetched = true; r.detail = null; }))
-        // Marked failed so a new run can start; the run's files stay on Kaggle.
-        .catch((e) => updateRun(current.name, (r) => { r.state = 'failed'; r.detail = e instanceof Error ? e.message : String(e); }))
+        // The run's files stay on Kaggle either way.
+        .catch((e) => updateRun(current.name, (r) => afterFetchError(r, e)))
         .finally(() => { fetching.__labFetch = null; });
       await fetching.__labFetch;
     }
   }
-  if (cfg) await startNextWaiting();
   return readRuns();
 }

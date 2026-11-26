@@ -1,5 +1,6 @@
 import { isWasteClass, type WasteClass } from './classes';
-import type { Box } from './review';
+/** A box normalised to the whole photo (0..1). */
+export interface Box { x1: number; y1: number; x2: number; y2: number }
 
 /**
  * A relabel file (ml/relabels/<dataset id>.json), read by ml/baseline/baseline_training.ipynb.
@@ -52,17 +53,6 @@ export function parseBoxDecision(value: string | undefined | null): BoxDecision 
   return { cls: (m[1] || null) as WasteClass | null, box: { x1, y1, x2, y2 }, delete: false };
 }
 
-/** The text form of a box decision (4 decimals). Class null leaves the class as it is. */
-export function formatBoxDecision(cls: WasteClass | null, box: Box): string {
-  const n = (v: number) => String(Math.round(Math.min(1, Math.max(0, v)) * 10000) / 10000);
-  return `${cls ?? ''}@${n(box.x1)},${n(box.y1)},${n(box.x2)},${n(box.y2)}`;
-}
-
-/** The class a box decision sets (null = none), for counting and display. */
-export function decisionClass(value: string | undefined | null): WasteClass | null {
-  return parseBoxDecision(value)?.cls ?? null;
-}
-
 export interface AddedBox { ref: string; cls: WasteClass; box: Box }
 
 /** The boxes a person added to one photo (refs "<photo ref>#+<k>"), in order of k. Invalid ones are skipped. */
@@ -112,21 +102,4 @@ export function parseRelabels(text: string, name: string): Relabels {
     }
   }
   return out;
-}
-
-/** Returns a new object with one decision set, or removed when value is null. */
-export function withDecision(rel: Relabels, scope: DecisionScope, ref: string, value: string | null): Relabels {
-  if (!ref) throw new Error('A decision needs a reference.');
-  if (value !== null && !isValidDecision(scope, value, ref)) throw new Error(`Not a valid ${scope} decision: ${value}`);
-  const next: Relabels = { format: 1, photos: { ...rel.photos }, boxes: { ...rel.boxes } };
-  if (value === null) delete next[scope][ref];
-  else next[scope][ref] = value;
-  return next;
-}
-
-/** Stable JSON (keys sorted) so the file's history in Git shows exactly which decisions changed. */
-export function serializeRelabels(rel: Relabels): string {
-  const sorted = (o: Record<string, string>) =>
-    Object.fromEntries(Object.keys(o).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map((k) => [k, o[k]]));
-  return JSON.stringify({ format: 1, photos: sorted(rel.photos), boxes: sorted(rel.boxes) }, null, 2) + '\n';
 }

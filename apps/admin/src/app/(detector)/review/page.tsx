@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, Loader2, RotateCcw, Trash2, X } from 'lucide-react';
 import { BoxEditor } from '@/components/lab/BoxEditor';
-import { CLASS_NAMES } from '@/lib/lab/classes';
+import { CLASS_COLORS, CLASS_NAMES } from '@/lib/lab/classes';
+import { mergeServerItems } from '@/lib/lab/merge-items';
 import type { LabelledBy, OwnPhoto, PhotoItem, PhotoStatus } from '@/lib/lab/own-photos';
 import type { PoolCounts } from '@/lib/lab/server/pool';
-import { CLASS_COLORS } from '@/lib/lab/preprocess';
 import { SnapBotMark } from '@/components/lab/SnapBotMark';
 import { cn } from '@/lib/utils';
 
@@ -102,13 +102,23 @@ export default function InboxPage() {
   }, [list, stem, photo]);
 
   // Opening another photo loads its boxes; a photo with none starts with the class of the previous shot of the same item.
+  // When the saved boxes of the open photo change (an item put back, a suggestion taken), the screen follows.
+  const saved = useRef<{ stem: string; items: PhotoItem[] } | null>(null);
+  const savedKey = photo ? JSON.stringify(photo.items) : '';
   useEffect(() => {
-    if (!photo) { setItems([]); setSel(null); return; }
+    if (!photo) { saved.current = null; setItems([]); setSel(null); return; }
+    const before = saved.current;
+    saved.current = { stem: photo.stem, items: photo.items };
+    if (before?.stem === photo.stem) {
+      setItems((cur) => mergeServerItems(cur, before.items, photo.items));
+      setSel(null);
+      return;
+    }
     const prev = photos.filter((p) => p.group === photo.group && p.stem !== photo.stem && p.items.length).slice(-1)[0];
     setItems(photo.items.map((i) => ({ ...i })));
     setSel(photo.items.length ? 0 : null);
     setCls(photo.items[0]?.cls ?? prev?.items[0]?.cls ?? 'plastic');
-  }, [photo?.stem]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [photo?.stem, savedKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dirty = !!photo && !same(items, photo.items);
 
@@ -157,6 +167,12 @@ export default function InboxPage() {
       if (whole && items.length === 1 && photo.items.length === 1 && items[0].cls !== photo.items[0].cls) { change.cls = items[0].cls; change.wholeGroup = true; }
     }
     if (await call('approve', '/api/lab/pool', 'PUT', change)) setStem(go);
+  }
+  /** Saves changed boxes of an approved photo. It goes back to Waiting, to be approved again. */
+  async function saveChanges() {
+    if (!photo) return;
+    const go = nextStem();
+    if (await call('save', '/api/lab/pool', 'PUT', { stem: photo.stem, items })) setStem(go);
   }
   async function reject() {
     if (!photo) return;
@@ -225,7 +241,8 @@ export default function InboxPage() {
 
   const c = data?.counts;
   const waiting = c ? c.byStatus.new + c.byStatus.labelled : 0;
-  const approvable = photos.filter((p) => p.status === 'labelled' && p.items.length).length;
+  const approvable = photos.filter((p) => p.status === 'labelled' && p.items.length && !p.edits?.length && !p.removed?.length).length;
+  const withChanges = photos.filter((p) => p.status === 'labelled' && (p.edits?.length || p.removed?.length)).length;
   const askable = photos.filter((p) => p.source === 'own' && p.status !== 'rejected' && !p.ai).length;
   const prev = index > 0 ? list[index - 1] : undefined;
   const sameAsPrevious = !!photo && !!prev && prev.group === photo.group && prev.source === photo.source;
@@ -248,7 +265,6 @@ export default function InboxPage() {
             {f.label} <span className="tabular-nums opacity-70">{f.n}</span>
           </button>
         ))}
-        <Link href="/review/labels" className="ml-1 text-xs font-bold text-muted-foreground hover:text-foreground">Dataset labels</Link>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => void askAi('all')} disabled={busy !== null || askable === 0}
             className="h-9 px-3 rounded-xl border border-border bg-white text-sm font-bold flex items-center gap-2 hover:border-primary/40 disabled:opacity-50">
@@ -262,6 +278,7 @@ export default function InboxPage() {
             </span>
           ) : (
             <button type="button" onClick={() => setConfirming('all')} disabled={busy !== null || approvable === 0}
+              title={withChanges ? `${withChanges} with a user's label changes are left out: check those one by one.` : undefined}
               className="h-9 px-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50">
               <Check size={14} /> Approve all {approvable || ''}
             </button>
@@ -276,7 +293,7 @@ export default function InboxPage() {
       {data && c && (c.total === 0 || list.length === 0) && (
         <div className="rounded-3xl bg-white border border-border p-8 text-center">
           <p className="font-black">{c.total === 0 ? 'No photos yet' : filter === 'waiting' ? 'All reviewed' : 'No photos here'}</p>
-          {c.total === 0 && <p className="text-sm text-muted-foreground mt-1">Add photos on the <Link href="/data" className="font-bold text-primary">Data page</Link>.</p>}
+          {c.total === 0 && <p className="text-sm text-muted-foreground mt-1">Add photos on the <Link href="/data" className="font-bold text-primary">Photos page</Link>.</p>}
         </div>
       )}
 
@@ -370,7 +387,13 @@ export default function InboxPage() {
                   <Check size={15} /> Approve and next
                 </button>
               )}
-              {photo.status === 'approved' && <p className="text-xs font-bold text-primary">In the training pool. Changing it sends it back here.</p>}
+              {photo.status === 'approved' && <p className="text-xs font-bold text-primary">In the training pool. Saving a change sends it back to Waiting.</p>}
+              {photo.status === 'approved' && dirty && (
+                <button type="button" onClick={() => void saveChanges()} disabled={busy !== null}
+                  className="w-full h-10 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50">
+                  <Check size={15} /> Save changes
+                </button>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 {photo.status === 'rejected'
                   ? <button type="button" onClick={() => void restore()} disabled={busy !== null} className="h-9 rounded-lg border border-border bg-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"><RotateCcw size={13} /> Put back</button>

@@ -8,7 +8,7 @@ import {
   perspectiveSource, relativeToFrame, rotateBox, shearBox, shearPoint, shiftBox, stepsFor, zoomBox, type LabelBox, type Step,
 } from '../preprocess';
 import { addedBoxes, parseBoxDecision } from '../relabels';
-import type { Box } from '../review';
+import type { Box } from '../relabels';
 import { cocoIndex, photoFile, readRelabels, yoloLabels, yoloRefs } from './data';
 import { turnedToLabels } from './photo';
 

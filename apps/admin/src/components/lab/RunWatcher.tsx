@@ -11,8 +11,7 @@ const isRunning = (r: RunLite) => ['queued', 'running', 'unknown'].includes(r.st
 
 /**
  * Keeps training moving while the person looks at other detector pages: asking for the runs makes the server check
- * Kaggle, download finished results and start the next waiting run of a comparison group. Shows a thin banner while
- * something trains. It stops asking when nothing is running or waiting.
+ * Kaggle and download finished results. Shows a thin banner while something trains. It stops asking when nothing is running.
  */
 export function RunWatcher() {
   const pathname = usePathname();
@@ -29,7 +28,7 @@ export function RunWatcher() {
         if (r.ok) {
           const body = (await r.json()) as { runs?: RunLite[] };
           if (!stop) setRuns(body.runs ?? []);
-          active = (body.runs ?? []).some((x) => x.state === 'waiting' || isRunning(x));
+          active = (body.runs ?? []).some(isRunning);
         }
       } catch {
         // keep the last known runs
@@ -45,16 +44,14 @@ export function RunWatcher() {
   }, [pathname]);
 
   const running = runs.find(isRunning);
-  const waiting = runs.filter((r) => r.state === 'waiting').length;
-  if (!running && !waiting) return null;
+  if (!running) return null;
   if (pathname === '/train') return null;
-  const minutes = running ? Math.max(0, Math.floor((now - running.startedAt) / 60000)) : 0;
+  const minutes = Math.max(0, Math.floor((now - running.startedAt) / 60000));
   return (
     <Link href="/train" className="mb-4 flex items-center gap-2 rounded-2xl border border-primary/20 bg-primary/10 px-4 py-2.5 text-xs font-bold text-primary">
       <Loader2 size={14} className="animate-spin shrink-0" />
       <span className="flex-1 truncate">
-        {running ? `Training ${running.name} · ${minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`}` : 'Next run starting'}
-        {waiting > 0 && ` · ${waiting} waiting`}
+        {`Training ${running.name} · ${minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`}`}
       </span>
       <span>Open</span>
     </Link>

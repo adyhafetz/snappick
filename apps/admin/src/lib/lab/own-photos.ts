@@ -152,18 +152,6 @@ export function yoloLine(cls: WasteClass, box: [number, number, number, number])
   return `${CLASSES.indexOf(cls)} ${f((x1 + x2) / 2)} ${f((y1 + y2) / 2)} ${f(x2 - x1)} ${f(y2 - y1)}`;
 }
 
-/** Groups the photos again from their colour signatures, oldest first: a new item starts wherever the next photo does not look like the one before. A person's corrections are replaced. */
-export function suggestItems<T extends Pick<OwnPhoto, 'takenAt' | 'stem' | 'group' | 'sig'>>(photos: T[]): T[] {
-  let group = 0;
-  let prev: T | undefined;
-  for (const p of inOrder(photos)) {
-    if (!prev || !looksLikeSameItem(prev, p)) group += 1;
-    p.group = group;
-    prev = p;
-  }
-  return photos;
-}
-
 /** The shots of the same item as a photo. */
 export function groupMembers(photos: OwnPhoto[], stem: string): OwnPhoto[] {
   const g = photos.find((p) => p.stem === stem)?.group;

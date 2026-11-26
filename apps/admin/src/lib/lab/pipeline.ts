@@ -75,7 +75,7 @@ export const BUILTIN_PIPELINES: Pipeline[] = [
     augment: { ...DEFAULT_AUGMENT, degrees: 15, perspective: 0.0005, shear: 3, scale: 0.6 }, repeat: { 'malaysian-trash': 3 }, builtin: true,
   },
   {
-    format: 1, id: 'mixed-scenes', name: 'Mixed scenes', about: 'Standard; Malaysian Trash 2x and Household Waste 3x (the recipe behind the bundled model)',
+    format: 1, id: 'mixed-scenes', name: 'Mixed scenes', about: 'Standard; Malaysian Trash 2x and Household Waste 3x',
     augment: { ...DEFAULT_AUGMENT }, repeat: { 'malaysian-trash': 2, 'household-waste': 3 }, builtin: true,
   },
   {
@@ -99,6 +99,9 @@ export const BUILTIN_PIPELINES: Pipeline[] = [
     augment: { ...DEFAULT_AUGMENT, degrees: 20, shear: 4, perspective: 0.0006, scale: 0.7, mixup: 0.1 }, repeat: {}, builtin: true,
   },
 ];
+
+/** The default recipe, the one the four-model study trained with. */
+export const STANDARD_PIPELINE: Pipeline = BUILTIN_PIPELINES.find((p) => p.id === DEFAULT_PIPELINE)!;
 
 /** Is this augmentation on (its first parameter above 0)? */
 export const isOn = (def: AugDef, augment: Augment): boolean => (augment[def.params[0].key] ?? def.params[0].default) > 0;
@@ -131,16 +134,6 @@ export function checkRepeat(input: unknown): Record<string, number> {
   return out;
 }
 
-/** The recipe with this run's own "shown N times per epoch" choices applied (1 means once, like most datasets). */
-export function withRepeat(pipeline: Pipeline, repeat: Record<string, number> | undefined): Pipeline {
-  if (!repeat) return pipeline;
-  const next = { ...pipeline.repeat };
-  for (const [id, n] of Object.entries(checkRepeat(repeat))) next[id] = n;
-  // checkRepeat drops 1s, so look at the raw input to let a 1 switch a recipe's repeat off.
-  for (const [id, n] of Object.entries(repeat)) if (n === 1) delete next[id];
-  return { ...pipeline, repeat: next };
-}
-
 /** A pipeline id made from its name: lowercase letters, digits and dashes (it goes into run names and file names). */
 export function slugify(name: string): string {
   return name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/, '');
@@ -167,16 +160,6 @@ export function serializePipeline(p: Pipeline): string {
   const { builtin: _builtin, ...rest } = p;
   void _builtin;
   return JSON.stringify(rest, null, 2) + '\n';
-}
-
-/** What a pipeline changes compared with Ultralytics' defaults, in words, for cards and captions. */
-export function describeChanges(p: Pick<Pipeline, 'augment' | 'repeat'>): string {
-  const parts: string[] = [];
-  for (const [key, value] of Object.entries(p.augment)) {
-    if (Math.abs(value - (DEFAULT_AUGMENT[key] ?? NaN)) > 1e-9) parts.push(`${key} ${value}`);
-  }
-  for (const [id, n] of Object.entries(p.repeat)) parts.push(`${id} photos x${n}`);
-  return parts.length ? parts.join(', ') : 'Ultralytics defaults';
 }
 
 /** The augmentation settings in a URL (?aug=<JSON>); Ultralytics' defaults when missing. Throws on bad values. */

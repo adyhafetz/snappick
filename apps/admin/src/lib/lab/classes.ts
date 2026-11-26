@@ -1,4 +1,4 @@
-/** The labels of the detector, in the fixed order the model and the app use (docs/DATASETS.md). */
+/** The labels of the detector, in the fixed order the model and the app use (docs/ml/DATASETS.md). */
 export const CLASSES = ['plastic', 'glass', 'metal', 'paper', 'food_waste', 'general_waste'] as const;
 export type WasteClass = (typeof CLASSES)[number];
 
@@ -14,4 +14,14 @@ export const CLASS_NAMES: Record<string, string> = {
   paper: 'Paper & cardboard',
   food_waste: 'Food waste',
   general_waste: 'General waste',
+};
+
+/** Colour of each class on every photo, so boxes read the same everywhere. */
+export const CLASS_COLORS: Record<WasteClass, string> = {
+  plastic: '#a855f7',
+  glass: '#06b6d4',
+  metal: '#94a3b8',
+  paper: '#eab308',
+  food_waste: '#22c55e',
+  general_waste: '#b45309',
 };

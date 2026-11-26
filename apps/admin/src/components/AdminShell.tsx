@@ -29,7 +29,7 @@ const NAV_GROUPS = [
   {
     heading: 'Detector',
     items: [
-      { title: 'Data', href: '/data', icon: Database },
+      { title: 'Photos', href: '/data', icon: Database },
       { title: 'Review', href: '/review', icon: ClipboardCheck },
       { title: 'Recipe', href: '/recipe', icon: SlidersHorizontal },
       { title: 'Train', href: '/train', icon: Play },

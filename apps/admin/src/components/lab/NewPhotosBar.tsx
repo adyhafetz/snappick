@@ -44,7 +44,7 @@ export function usePhotoCounts(): { counts: PhotoCounts | null; ok: boolean; rel
 
 /**
  * One bar for every photo that could go into the next detector: the ones waiting in the drop folder, the ones app users
- * shared and the ones already added. On Overview the whole bar opens the Data page; on the Data page it carries the buttons.
+ * shared and the ones already added. On Overview the whole bar opens the Photos page; on the Photos page it carries the buttons.
  */
 export function NewPhotosBar({ counts, href, actions }: { counts: PhotoCounts; href?: string; actions?: React.ReactNode }) {
   const total = counts.inFolder + counts.fromApp + counts.added;

@@ -1,7 +1,5 @@
-import { CLASSES, isWasteClass, type WasteClass } from './classes';
 import type { DatasetEntry } from './datasets';
-import { addedBoxes, decisionClass, parseBoxDecision, type Relabels } from './relabels';
-import { imageUrl, type Box, type ReviewItem } from './review';
+import type { Box } from './relabels';
 
 export interface CocoImage { id: number; file_name: string; width: number; height: number }
 export interface CocoAnnotation { id: number; image_id: number; category_id: number; bbox: [number, number, number, number] }
@@ -42,10 +40,6 @@ export function frameBox(f: Frame, w: number, h: number): Box {
 }
 
 /** A box normalised to the training frame -> normalised to the whole photo. */
-export function fromFrame(b: Box, f: Frame, w: number, h: number): Box {
-  return norm({ x1: f.left + b.x1 * f.width, y1: f.top + b.y1 * f.height, x2: f.left + b.x2 * f.width, y2: f.top + b.y2 * f.height }, w, h);
-}
-
 export interface CocoPhoto {
   dataset: string;
   /** The annotation file's folder (e.g. "train"); photo refs are "<split>/<image id>". */
@@ -85,69 +79,3 @@ export function cocoPhotos(ds: DatasetEntry, split: string, folder: string, coco
 export const photoRef = (p: CocoPhoto) => `${p.split}/${p.image.id}`;
 export const boxRef = (p: CocoPhoto, ann: CocoAnnotation) => `${p.split}/${ann.id}`;
 
-function labelFor(ds: DatasetEntry, name: string): string {
-  return ds.classMap?.[name] ?? (ds.ask?.[name] ? `${name.replace(/^[a-z]-/, '')}?` : name);
-}
-
-/** The boxes of one "ask" class, for the Label page. */
-export function askItems(ds: DatasetEntry, photos: CocoPhoto[], askClass: string, queue: string): ReviewItem[] {
-  const ask = ds.ask?.[askClass];
-  if (!ask) return [];
-  const items: ReviewItem[] = [];
-  for (const p of photos) {
-    if (p.alwaysSkipped) continue;
-    for (const b of p.boxes) {
-      if (b.name !== askClass) continue;
-      items.push({
-        id: `${ds.id}:${boxRef(p, b.ann)}`,
-        queue,
-        source: ds.id,
-        photoRef: photoRef(p),
-        boxRef: boxRef(p, b.ann),
-        imageUrl: imageUrl(ds.id, photoRef(p)),
-        target: b.box,
-        context: p.boxes.filter((o) => o !== b).map((o) => ({ box: o.box, label: labelFor(ds, o.name) })),
-        crop: ds.prepare === 'centre-crop' ? frameBox(p.frame, p.image.width, p.image.height) : null,
-        labelText: ask.question,
-        suggestion: null,
-        preselect: isWasteClass(ask.suggest) ? ask.suggest : null,
-      });
-    }
-  }
-  return items;
-}
-
-export interface Readiness {
-  /** Photos that will be used for training. */
-  ready: number;
-  /** Photos left out until every box that needs a decision has one. */
-  waitingPhotos: number;
-  /** Boxes still needing a decision (in photos not left out for another reason). */
-  waitingBoxes: number;
-  /** Boxes per SnapPick class in the ready photos. */
-  boxes: Record<WasteClass, number>;
-}
-
-/** What training would use right now: the notebook's coco_photo_rows applied to every photo. */
-export function cocoReadiness(ds: DatasetEntry, photos: CocoPhoto[], rel: Relabels): Readiness {
-  const out: Readiness = { ready: 0, waitingPhotos: 0, waitingBoxes: 0, boxes: Object.fromEntries(CLASSES.map((c) => [c, 0])) as Record<WasteClass, number> };
-  for (const p of photos) {
-    if (p.alwaysSkipped || rel.photos[photoRef(p)] === 'drop') continue;
-    const classes: WasteClass[] = [];
-    let waiting = 0;
-    for (const b of p.boxes) {
-      const d = rel.boxes[boxRef(p, b.ann)];
-      if (parseBoxDecision(d)?.delete) continue;
-      const set = decisionClass(d);
-      if (set) classes.push(set);
-      else if (ds.ask?.[b.name]) waiting++;
-      else classes.push(ds.classMap![b.name] as WasteClass);
-    }
-    if (waiting) { out.waitingPhotos++; out.waitingBoxes += waiting; continue; }
-    for (const a of addedBoxes(rel, photoRef(p))) classes.push(a.cls);
-    if (!classes.length) continue;
-    out.ready++;
-    for (const c of classes) out.boxes[c]++;
-  }
-  return out;
-}

@@ -225,13 +225,13 @@ export default function ModelsPage() {
 
       const { error: uploadErr } = await supabase.storage
         .from('models')
-        .upload(storagePath, selectedFile, { upsert: true });
+        .upload(storagePath, selectedFile, { upsert: false });
 
-      if (uploadErr) throw uploadErr;
+      if (uploadErr) throw new Error(`Could not upload the file (a version is never overwritten): ${uploadErr.message}`);
       const accTyped = parseFloat(newAccuracy);
       const accMap = Number.isFinite(accTyped) && accTyped > 0 && accTyped <= 100 ? accTyped / 100 : null;
 
-      const { error: insertErr } = await supabase.from('model_versions').upsert(
+      const { error: insertErr } = await supabase.from('model_versions').insert(
         {
           version: versionTag,
           role: 'candidate',
@@ -248,11 +248,13 @@ export default function ModelsPage() {
             input: { width: 384, height: 384, resize: 'centre_crop' },
             ...(accMap != null ? { accuracy_map50: accMap } : {}),
           },
-        },
-        { onConflict: 'version' }
+        }
       );
 
-      if (insertErr) throw insertErr;
+      if (insertErr) {
+        await supabase.storage.from('models').remove([storagePath]);
+        throw insertErr;
+      }
 
       setNotice(`Model ${versionTag.toUpperCase()} uploaded successfully! Press Use to make it live.`);
       setAddModal(false);

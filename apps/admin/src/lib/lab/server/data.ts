@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cocoPhotos, photoRef, type Coco, type CocoPhoto } from '../coco';
 import { parseRegistry, type DatasetEntry } from '../datasets';
-import { emptyRelabels, parseRelabels, serializeRelabels, withDecision, type DecisionScope, type Relabels } from '../relabels';
+import { emptyRelabels, parseRelabels, type Relabels } from '../relabels';
 import { parseYoloLines, type YoloRow } from '../yolo';
 
 /** Everything lives under the repository's ml/ folder. Datasets in ml/data are ignored by Git: public/<dataset> for each public dataset, my-photos for our own. */
@@ -20,11 +20,9 @@ export const PATHS = {
   pipelines: path.join(ML_DIR, 'pipelines'),
   experiments: path.join(ML_DIR, 'baseline', 'experiments'),
   notebook: path.join(ML_DIR, 'baseline', 'baseline_training.ipynb'),
-  labelCheck: path.join(ML_DIR, 'data', 'label_check', 'label_check.csv'),
   models: path.join(ML_DIR, 'data', 'models'),
   runs: path.join(ML_DIR, 'data', 'lab-runs.json'),
   /** Notebooks of the runs that wait for their turn, written when the group starts so every run gets the same data and settings. */
-  queue: path.join(ML_DIR, 'data', 'lab-queue'),
 };
 
 /** Resolves a path inside root, refusing anything that escapes it (../, absolute paths). */
@@ -100,19 +98,6 @@ async function download(url: string, target: string): Promise<void> {
   writeAtomic(target, Buffer.from(await res.arrayBuffer()));
 }
 
-/** Downloads a Hugging Face dataset's annotation files (a few MB). Photos come later, one by one. */
-export async function downloadLabels(ds: DatasetEntry): Promise<number> {
-  if (ds.source.type !== 'huggingface' || !ds.source.annotationFiles?.length) {
-    throw new Error(`${ds.name}: put its files in its folder under data/public (see docs/BASELINE_GUIDE.md).`);
-  }
-  for (const f of ds.source.annotationFiles) {
-    const target = insideRoot(datasetDir(ds), f);
-    if (!target) throw new Error(`${ds.name}: annotation file path ${f} leaves the dataset folder.`);
-    await download(hfUrl(ds, f)!, target);
-  }
-  return cocoIndex(ds)?.size ?? 0;
-}
-
 /** The photo file on this computer; COCO photos from Hugging Face are downloaded the first time. */
 export async function photoFile(ds: DatasetEntry, ref: string): Promise<string | null> {
   if (ds.source.type === 'upload') {
@@ -180,11 +165,6 @@ export function yoloLabels(ds: DatasetEntry, ref: string): YoloRow[] | null {
   return lbl ? parseYoloLines(fs.readFileSync(lbl, 'utf8')) : [];
 }
 
-export function resetCaches() {
-  cache.__labCoco = undefined;
-  yoloCache.__labYolo = undefined;
-}
-
 // --- Decisions (ml/relabels/<dataset id>.json, committed to Git) ---------------------------------------------
 function relabelPath(id: string): string {
   if (!datasetById(id)) throw new Error(`Unknown dataset: ${id}`);
@@ -196,27 +176,3 @@ export function readRelabels(id: string): Relabels {
   return fs.existsSync(p) ? parseRelabels(fs.readFileSync(p, 'utf8'), `ml/relabels/${id}.json`) : emptyRelabels();
 }
 
-let writing: Promise<unknown> = Promise.resolve();
-
-/** Records one decision (null removes it). Writes are queued and atomic. */
-export function saveDecision(id: string, scope: DecisionScope, ref: string, value: string | null): Promise<Relabels> {
-  const run = writing.then(() => {
-    const next = withDecision(readRelabels(id), scope, ref, value);
-    writeAtomic(relabelPath(id), serializeRelabels(next));
-    return next;
-  });
-  writing = run.catch(() => undefined);
-  return run;
-}
-
-/** Records several decisions in one write: all of them or, when one is not valid, none. */
-export function saveDecisions(id: string, changes: { scope: DecisionScope; ref: string; value: string | null }[]): Promise<Relabels> {
-  const run = writing.then(() => {
-    let next = readRelabels(id);
-    for (const c of changes) next = withDecision(next, c.scope, c.ref, c.value);
-    writeAtomic(relabelPath(id), serializeRelabels(next));
-    return next;
-  });
-  writing = run.catch(() => undefined);
-  return run;
-}

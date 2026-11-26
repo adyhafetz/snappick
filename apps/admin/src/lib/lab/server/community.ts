@@ -45,8 +45,8 @@ async function rowsForScans<T>(ids: string[], page: (chunk: string[], from: numb
 
 /**
  * The photos people chose to share for training (storage consent and training opt-in) with their boxes. A scan whose label
- * edit an admin has not checked yet is left out; checked edits change or remove the box. Shared by the JSON export and the
- * sync that fills the pool's inbox.
+ * edit an admin has not checked yet is left out; checked edits change or remove the box. Used by the sync that fills
+ * the pool's inbox.
  */
 export async function communitySamples(supabase: SupabaseClient, opts: { includePending?: boolean } = {}): Promise<CommunitySample[]> {
   const scans = await allRows((from, to) => supabase

@@ -10,7 +10,6 @@ interface AuthContextType {
   isAdmin: boolean;
   loading: boolean;
   signOut: () => Promise<void>;
-  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -19,7 +18,6 @@ const AuthContext = createContext<AuthContextType>({
   isAdmin: false,
   loading: true,
   signOut: async () => {},
-  refreshProfile: async () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -51,12 +49,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       console.warn('Admin status check exception:', err);
       setIsAdmin(false);
-    }
-  }
-
-  async function refreshProfile() {
-    if (user) {
-      await checkAdminStatus(user);
     }
   }
 
@@ -109,7 +101,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAdmin,
         loading,
         signOut,
-        refreshProfile,
       }}
     >
       {children}

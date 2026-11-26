@@ -11,7 +11,7 @@ import { POOL_ID, readPool } from './pool';
 export const BUCKET = 'training-data';
 /** Supabase's free plan accepts files up to 50 MB. */
 const MAX_BYTES = 48 * 1024 * 1024;
-/** Long enough for the last run of a comparison group to start hours later. */
+/** Long enough for a run that waits hours for a free Kaggle GPU. */
 const LINK_SECONDS = 24 * 3600;
 const KEEP = 2;
 

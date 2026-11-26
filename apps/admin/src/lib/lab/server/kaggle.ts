@@ -46,8 +46,7 @@ export async function pushNotebook(cfg: Config, notebookText: string, kaggleData
   if (error) throw new Error(`Kaggle did not start the run: ${error}`);
 }
 
-/** 'waiting' is not a Kaggle state: a run of a comparison group that has not been sent to Kaggle yet. */
-export type RunState = 'waiting' | 'queued' | 'running' | 'complete' | 'failed' | 'unknown';
+export type RunState = 'queued' | 'running' | 'complete' | 'failed' | 'unknown';
 
 export function normaliseStatus(raw: unknown): RunState {
   const s = String(raw ?? '').toLowerCase();

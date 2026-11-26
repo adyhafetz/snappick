@@ -1,4 +1,4 @@
-import type { Box } from './review';
+import type { Box } from './relabels';
 
 export interface YoloRow {
   line: number;

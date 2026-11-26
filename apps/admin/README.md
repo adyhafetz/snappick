@@ -7,11 +7,11 @@ Admin dashboard for SnapPick (Next.js 15, App Router). Sign-in requires an accou
 | Page | Purpose |
 |---|---|
 | Overview | Live model, items waiting for review, open disputes, dataset progress |
-| Detector: Data, Review, Recipe, Train, Compare, Release (`/data`, `/review`, `/recipe`, `/train`, `/results`, `/models`) | Build datasets (public datasets plus the SnapPick photo pool: photos we upload and photos from app users, each approved in Review first), review label edits, train and compare six YOLO models (YOLOv8n/s, YOLO11n/s, YOLO26n/s) on Kaggle, send one to Release and set it live. Needs the repo on this computer |
+| Detector: Photos, Review, Recipe, Train, Compare, Release (`/data`, `/review`, `/recipe`, `/train`, `/results`, `/models`) | The retraining flow. The detector is final (YOLO26 Small), so the only thing to pick is the recipe: add SnapPick photos (ours and app users'), approve them in Review, press **Retrain** (the locked setup of the four-model study plus the approved photos, on Kaggle), check the result on Compare (it shows accuracy, size and phone speed; a retrain also tests on SnapPick photos, so only its six public-dataset columns are compared one to one with earlier runs) and send it to Release as a candidate. Needs the repo on this computer |
 | Models | Compare model versions, make one live (**Use**), delete a rejected one, reset to the built-in model, upload a `.tflite` file |
 | Disputes | View the proof photo and uphold, reject or close a dispute |
 
-API routes (admin only): everything under `/api/lab/*` (datasets, runs, the photo pool and AI labelling, app photo sync, results, register candidate).
+API routes (admin only): everything under `/api/lab/*` (the locked setup, recipes and their previews, the retrain run, the photo pool and AI labelling, app photo sync, results, register candidate).
 
 ## Run
 
@@ -22,6 +22,6 @@ npm install
 npm run dev                    # http://localhost:3001
 ```
 
-Training needs a one-time Kaggle setup: [../../docs/KAGGLE_SETUP.md](../../docs/KAGGLE_SETUP.md). The flow itself: [../../docs/MODEL_LIFECYCLE.md](../../docs/MODEL_LIFECYCLE.md).
+Training needs a one-time Kaggle setup: [../../docs/ml/RUNNING_TRAINING.md](../../docs/ml/RUNNING_TRAINING.md). The flow itself: [../../docs/admin/DETECTOR_WORKFLOW.md](../../docs/admin/DETECTOR_WORKFLOW.md).
 
-No service-role key is used in this app, and none goes to Kaggle either: the notebook needs no Supabase secrets (photos made in the admin reach it through a 24 hour signed link to the private `training-data` bucket, and Send to Release is done by this app with your session). See [KAGGLE_SETUP.md](../../docs/KAGGLE_SETUP.md).
+No service-role key is used in this app, and none goes to Kaggle either: the notebook needs no Supabase secrets (photos made in the admin reach it through a 24 hour signed link to the private `training-data` bucket, and Send to Release is done by this app with your session). See [RUNNING_TRAINING.md](../../docs/ml/RUNNING_TRAINING.md).
