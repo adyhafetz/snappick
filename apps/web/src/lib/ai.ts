@@ -1,4 +1,5 @@
 import 'server-only';
+import { onlyUsesNumbersFrom } from './ai-check';
 import { buildFacts } from './facts';
 import type { Insight, InsightGroup } from './insights';
 import { askLlm, llmConfigured } from './llm';
@@ -22,9 +23,10 @@ export async function polishInsights(s: Snapshot, period: Period, key: string, b
   if (!llmConfigured() || base.length === 0) return null;
   const id = `${s.meta?.snapshot_hash ?? 'none'}|${period}|${s.range ? `${s.range.from}:${s.range.to}` : ''}|${key}`;
   if (cache.has(id)) return cache.get(id) ?? null;
+  const facts = JSON.stringify(buildFacts(s, period, key));
   const text = await askLlm({
     system: SYSTEM,
-    user: `Facts:\n${JSON.stringify(buildFacts(s, period, key))}\n\nDraft suggestions to improve:\n${base.map((b) => `- ${b.text}`).join('\n')}`,
+    user: `Facts:\n${facts}\n\nDraft suggestions to improve:\n${base.map((b) => `- ${b.text}`).join('\n')}`,
     maxTokens: 700,
     json: true,
   });
@@ -32,7 +34,8 @@ export async function polishInsights(s: Snapshot, period: Period, key: string, b
   try {
     const parsed = JSON.parse(text ?? '') as { items?: { group?: string; text?: string }[] };
     const items = (parsed.items ?? []).filter(
-      (i): i is Insight => typeof i.text === 'string' && i.text.length > 10 && i.text.length < 500 && GROUPS.includes(i.group as InsightGroup),
+      (i): i is Insight => typeof i.text === 'string' && i.text.length > 10 && i.text.length < 500 && GROUPS.includes(i.group as InsightGroup)
+        && onlyUsesNumbersFrom(i.text, facts),
     );
     result = items.length >= 3 ? items.slice(0, 6) : null;
   } catch {

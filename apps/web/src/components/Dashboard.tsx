@@ -212,7 +212,7 @@ export function Dashboard({ snapshot: base, aiEnabled = false }: { snapshot: Sna
       </div>
 
       <div id="charts" className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card title="Pickups per month" help={help('monthly')} delay={360}>
+        <Card title="Pickups per month (whole months)" help={help('monthly')} delay={360}>
           <MonthlyChart data={series} />
         </Card>
         <Card title="What is recycled" help={help('materials')} delay={400}>

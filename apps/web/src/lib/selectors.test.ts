@@ -22,7 +22,6 @@ const snap: Snapshot = {
     { period: 'all', district_key: 'state', app_class: 'paper', items: 50 },
     { period: 'all', district_key: 'state', app_class: 'plastic', items: 150 },
   ],
-  hotspots: [],
   districts: [
     { district_key: 'kinta', name: 'Kinta', geojson: { type: 'Point', coordinates: [0, 0] } },
     { district_key: 'selama', name: 'Selama', geojson: { type: 'Point', coordinates: [0, 0] } },

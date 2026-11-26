@@ -11,7 +11,7 @@ const MINT = '#e8efe9';
 const GROUPS: InsightGroup[] = ['Quick wins', 'Service coverage', 'Policy and enforcement context'];
 
 /** `aiInsights` are model-written recommendations; when absent the rule-based ones are used and labelled as automatic. */
-export function buildReport(s: Snapshot, period: Period, key: string, aiInsights?: Insight[] | null, logo?: Buffer): Promise<Buffer> {
+export function buildReport(s: Snapshot, period: Period, key: string, aiInsights?: Insight[] | null): Promise<Buffer> {
   const doc = new PDFDocument({ size: 'A4', margins: { top: 72, bottom: 64, left: 56, right: 56 }, bufferPages: true, info: { Title: 'SnapPick report', Author: 'SnapPick' } });
   const chunks: Buffer[] = [];
   doc.on('data', (c: Buffer) => chunks.push(c));
@@ -69,7 +69,6 @@ export function buildReport(s: Snapshot, period: Period, key: string, aiInsights
   }
 
   // Cover
-  if (logo) doc.image(logo, 56, 72, { width: 56 });
   doc.font('Helvetica-Bold').fontSize(30).fillColor(INK).text('Recycling Participation in Perak', 56, 190, { width: W });
   doc.font('Helvetica').fontSize(18).fillColor(PRIMARY).text('Community Report', 56, doc.y + 6);
   doc.moveDown(2).font('Helvetica').fontSize(11).fillColor(INK);
@@ -133,7 +132,7 @@ export function buildReport(s: Snapshot, period: Period, key: string, aiInsights
   h1('Service gaps');
   const gaps = rows.filter((r) => !r.suppressed && r.requested > 0).sort((a, b) => (b.unclaimedShare ?? 0) - (a.unclaimedShare ?? 0));
   bars(gaps.map((g) => ({ label: g.name, value: g.unclaimed, note: formatPct(g.unclaimedShare), color: AMBER })));
-  small('Requests that nobody collected (cancelled or expired), with their share of the district\'s requests.');
+  small('Requests that expired or that a collector could not collect, with their share of the district\'s requests.');
 
   // Recommendations
   h1(aiInsights ? 'Recommendations (AI-written)' : 'Recommendations');
@@ -154,7 +153,7 @@ export function buildReport(s: Snapshot, period: Period, key: string, aiInsights
 
   // Appendix
   h1('Appendix');
-  p('Definitions. Requested: pickup requests that reached a final outcome. Completed: items handed over and confirmed. Not collected: cancelled or expired requests that nobody collected. Median hours to claim: the middle waiting time between a request and a collector accepting it.');
+  p('Definitions. Requested: pickup requests that reached a final outcome. Completed: items handed over and confirmed. Not collected: requests that expired or that a collector could not collect (cancellations by residents are not included). Monthly figures cover whole months. Median hours to claim: the middle waiting time between a request and a collector accepting it.');
   p(`Source: SnapPick app activity, published as aggregate statistics on ${dataDate}.`);
 
   // Header and footer on every page after the cover

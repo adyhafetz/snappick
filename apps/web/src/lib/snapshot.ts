@@ -26,16 +26,6 @@ export interface MonthlyRow {
   suppressed: boolean;
 }
 export interface MaterialRow { period: Period; district_key: string; app_class: string; items: number }
-export interface HotspotRow {
-  period: Period;
-  cell_id: string;
-  district_key: string;
-  lon: number;
-  lat: number;
-  requests: number;
-  completed: number;
-  unclaimed: number;
-}
 export interface DistrictShape { district_key: string; name: string; geojson: GeoJSON.Geometry }
 export interface Meta { refreshed_at: string; snapshot_hash: string }
 
@@ -74,7 +64,6 @@ export interface Snapshot {
   period: PeriodRow[];
   monthly: MonthlyRow[];
   materials: MaterialRow[];
-  hotspots: HotspotRow[];
   districts: DistrictShape[];
 }
 

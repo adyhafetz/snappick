@@ -18,7 +18,7 @@ describe('date range', () => {
   });
   it('limits the monthly series to the chosen months', () => {
     const m = (month: string) => ({ district_key: 'state', month, requested: 5, completed: 4, unclaimed: 1, households: 5, suppressed: false });
-    const s: Snapshot = { range: { from: '2026-09-15', to: '2026-10-20' }, meta: null, period: [], monthly: [m('2026-08-01'), m('2026-09-01'), m('2026-10-01'), m('2026-11-01')], materials: [], hotspots: [], districts: [] };
+    const s: Snapshot = { range: { from: '2026-09-15', to: '2026-10-20' }, meta: null, period: [], monthly: [m('2026-08-01'), m('2026-09-01'), m('2026-10-01'), m('2026-11-01')], materials: [], districts: [] };
     expect(monthlySeries(s, 'custom', 'state').map((x) => x.month)).toEqual(['2026-09-01', '2026-10-01']);
   });
 });

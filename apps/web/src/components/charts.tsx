@@ -38,10 +38,10 @@ export interface BarItem {
   label: string;
   value: number | null;
   note?: string;
-  tone?: 'primary' | 'amber' | 'mint';
+  tone?: 'primary' | 'amber';
 }
 
-const TONE = { primary: 'bg-primary', amber: 'bg-brandAmber', mint: 'bg-[#b9d3c8]' } as const;
+const TONE = { primary: 'bg-primary', amber: 'bg-brandAmber' } as const;
 
 /** Horizontal bars with direct labels (no legend). A null value means the figure is hidden (fewer than 5 households). */
 export function BarList({ items, unit = '', onSelect, selected }: { items: BarItem[]; unit?: string; onSelect?: (key: string) => void; selected?: string }) {

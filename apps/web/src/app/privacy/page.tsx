@@ -4,7 +4,7 @@ import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 export const metadata: Metadata = { title: 'Privacy and policy' };
 
 // Every statement here matches what the app and database do (see apps/mobile: upload.ts, proof-metadata.ts,
-// delete-stored-files.ts, profile.tsx, the consent screens, and docs/ARCHITECTURE.md). Update it when those change.
+// delete-stored-files.ts, profile.tsx, the consent screens, and docs/architecture/SYSTEM_OVERVIEW.md). Update it when those change.
 interface Section {
   title: string;
   points: string[];
@@ -22,7 +22,7 @@ const PRIVACY: Section[] = [
   {
     title: 'Your location',
     points: [
-      'Your exact address and meeting spot are shared only with the collector who accepts your request.',
+      'Your exact address and meeting spot are shared only with the collector who accepts your request, once they start the pickup.',
       'Everyone else sees an approximate spot snapped to a grid roughly a kilometre wide, and the district.',
     ],
   },

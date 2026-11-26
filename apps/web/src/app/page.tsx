@@ -18,7 +18,7 @@ const STEPS = [
     text: 'Every material comes with a short animated guide, plus a quick safety check. Then choose: schedule a pickup, or recycle it yourself.',
     points: ['Step-by-step preparation', 'Safety checklist', 'Schedule or recycle yourself'] },
   { n: '03', id: 'request', icon: HandHeart, role: 'Resident', title: 'Schedule a pickup in a few taps', video: 'request', alt: 'Screen recording: choosing a day and time window and submitting a pickup request',
-    text: 'Confirm your address, choose a day and a morning or afternoon window, and send. Your exact address stays private until a collector accepts.',
+    text: 'Confirm your address, choose a day and a morning or afternoon window, and send. Your exact address stays private until a collector starts the pickup.',
     points: ['Pin inside Perak', 'Morning or afternoon', 'Address kept private'] },
   { n: '04', id: 'collect', icon: MapPin, role: 'Collector', title: 'A live map of pickups near you', video: 'collect', alt: 'Screen recording: tapping a pin on the Collect map and claiming a task',
     text: 'Open requests appear as pins that update in real time. Tap one to see what is on offer, and claim up to three jobs at a time.',
@@ -36,7 +36,7 @@ const PERSONAS = [
     who: 'For the ones who mean to recycle',
     quote: 'I want to recycle. I just don’t have the time.',
     text: 'You want to recycle, but life gets busy and bags pile up by the door. SnapPick does the heavy lifting. Snap a quick photo to check the material, pick a time, and let a neighbor come collect it.',
-    points: ['No lugging bags to a drop-off point', 'No guessing what is recyclable', 'Your address stays private until someone accepts'],
+    points: ['No lugging bags to a drop-off point', 'No guessing what is recyclable', 'Your address stays private until a pickup starts'],
   },
   {
     who: 'For the ones who love to collect',

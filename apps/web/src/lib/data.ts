@@ -1,6 +1,6 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
-import type { DateRange, DistrictShape, HotspotRow, MaterialRow, Meta, MonthlyRow, PeriodRow, Snapshot } from './snapshot';
+import type { DateRange, DistrictShape, MaterialRow, Meta, MonthlyRow, PeriodRow, Snapshot } from './snapshot';
 
 function client() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -23,7 +23,7 @@ let inflight: Promise<BaseSnapshot> | null = null;
 
 type BaseSnapshot = Omit<Snapshot, 'range'>;
 
-/** The six published-table queries, cached in this server's memory for at most 60 s (one shared in-flight load). */
+/** The five published-table queries, cached in this server's memory for at most 60 s (one shared in-flight load). */
 async function loadBase(): Promise<BaseSnapshot> {
   if (cached && Date.now() - cached.at < TTL_MS) return cached.base;
   inflight ??= queryBase()
@@ -39,15 +39,14 @@ async function loadBase(): Promise<BaseSnapshot> {
 
 async function queryBase(): Promise<BaseSnapshot> {
   const db = client();
-  const [meta, period, monthly, materials, hotspots, districts] = await Promise.all([
+  const [meta, period, monthly, materials, districts] = await Promise.all([
     db.from('public_meta').select('refreshed_at, snapshot_hash').maybeSingle(),
     db.from('public_stats_period').select('*'),
     db.from('public_stats_monthly').select('*'),
     db.from('public_stats_materials').select('*'),
-    db.from('public_stats_hotspots').select('*'),
     db.rpc('get_public_districts'),
   ]);
-  for (const r of [meta, period, monthly, materials, hotspots, districts]) {
+  for (const r of [meta, period, monthly, materials, districts]) {
     if (r.error) throw new Error(`Could not load the public statistics: ${r.error.message}`);
   }
   return {
@@ -55,7 +54,6 @@ async function queryBase(): Promise<BaseSnapshot> {
     period: (period.data ?? []) as PeriodRow[],
     monthly: (monthly.data ?? []) as MonthlyRow[],
     materials: (materials.data ?? []) as MaterialRow[],
-    hotspots: (hotspots.data ?? []) as HotspotRow[],
     districts: (districts.data ?? []) as DistrictShape[],
   };
 }
