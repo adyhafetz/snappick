@@ -64,7 +64,11 @@ export default function About() {
             <a href="https://huggingface.co/datasets/larmkaixian/malaysia-trash-annotation" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
               Malaysian Trash Annotation dataset
             </a>{' '}
-            by K. X. Larm and A. Lawi (CC BY 4.0); Real-World Garbage-Waste Classification (5 classes) and Household Waste from Roboflow Universe (CC BY 4.0); and the MRS-YOLO waste dataset by Ren, Li and Gao (Apache-2.0).
+            by K. X. Larm and A. Lawi (CC BY 4.0); Real-World Garbage-Waste Classification (5 classes) and Household Waste from Roboflow Universe (CC BY 4.0); the MRS-YOLO waste dataset by Ren, Li and Gao (Apache-2.0); and the{' '}
+            <a href="https://huggingface.co/datasets/BowerApp/bower-waste-annotations" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
+              Bower Waste annotations
+            </a>{' '}
+            by Bower, Sugi Group AB (MIT).
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-medium text-white hover:bg-primary-dark">

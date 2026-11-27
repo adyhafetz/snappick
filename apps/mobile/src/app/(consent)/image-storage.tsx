@@ -69,8 +69,8 @@ export default function ImageStorageConsentScreen() {
                 <Lock size={18} color="#19806d" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-foreground">Encrypted in your account</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">Visible only to you</Text>
+                <Text className="text-sm font-bold text-foreground">Kept private</Text>
+                <Text className="text-xs text-muted-foreground mt-0.5">Photos upload only if AI Model Training is also on. Only you and SnapPick admins can see them.</Text>
               </View>
             </Card>
 
@@ -79,8 +79,8 @@ export default function ImageStorageConsentScreen() {
                 <EyeOff size={18} color="#b45309" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-foreground">No faces or identities</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">Location and hidden photo details removed before upload</Text>
+                <Text className="text-sm font-bold text-foreground">Hidden details removed</Text>
+                <Text className="text-xs text-muted-foreground mt-0.5">Location and other hidden photo data are removed before upload</Text>
               </View>
             </Card>
 

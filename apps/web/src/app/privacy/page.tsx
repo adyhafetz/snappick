@@ -14,8 +14,10 @@ const PRIVACY: Section[] = [
   {
     title: 'Your photos',
     points: [
-      'Scanning runs on your phone. Photos are only uploaded if you have turned on Cloud Photo Sync in Profile, and you can turn it off at any time.',
+      'Scanning runs on your phone. A scan photo is uploaded only if Photo Backup and AI Model Training are both on in Profile, and you can turn either off at any time. You and SnapPick administrators can view uploaded scan photos.',
+      'The labels and results of your scans are saved to your account, even when the photo stays on your phone.',
       'Before upload, a photo is shrunk to at most 800 pixels, saved as a compressed JPEG, and stripped of its location and other hidden metadata. Proof photos are cleaned the same way.',
+      'A collector’s proof photo is always uploaded, whatever those switches say, because it is the record of the pickup. The requester, the collector and administrators can view it.',
       'AI Model Training is a separate, opt-in switch. Only scans from people who opt in can help train a better detector, and a person reviews the label edits before any new model goes live.',
     ],
   },
@@ -82,6 +84,7 @@ const POLICY: Section[] = [
     title: 'SnapBot and general guidance',
     points: [
       'SnapBot gives general recycling advice. It is not official guidance, and it can be wrong, so follow local rules when in doubt.',
+      'SnapBot, in the app and on this website, may send the question you type to OpenAI to write the answer, so do not type personal details. Your photos are not sent.',
     ],
   },
   {

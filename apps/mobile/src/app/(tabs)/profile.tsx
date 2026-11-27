@@ -126,7 +126,7 @@ export default function ProfileScreen() {
       setNotice(
         value
           ? 'Photo Backup turned on.'
-          : 'Photo Backup turned off. Your scans stay on this phone.'
+          : 'Photo Backup turned off. New photos stay on this phone.'
       );
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Could not save privacy choice.');
@@ -452,7 +452,7 @@ export default function ProfileScreen() {
                 <Text className="text-sm font-bold text-foreground">Photo Backup</Text>
               </View>
               <Text className="text-xs text-muted-foreground mt-0.5">
-                Keep scan photos safely online. Needed for pickups.
+                Needed for pickups. Scan photos upload only if AI Model Training is also on.
               </Text>
             </View>
             <Switch

@@ -221,7 +221,7 @@ export function PickupRequestSection({
     if (!profile?.image_storage_consent) {
       Alert.alert(
         'Photo Backup Needed',
-        'Collectors check your item photo before a pickup. Turn on Photo Backup in Profile to request pickups.',
+        'Pickup requests need Photo Backup. Turn it on in Profile to continue.',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Open Profile', onPress: () => router.push('/(tabs)/profile') },
@@ -298,7 +298,7 @@ export function PickupRequestSection({
           <View className="flex-1">
             <Text className="text-sm font-bold text-foreground">Photo Backup is off</Text>
             <Text className="text-xs text-muted-foreground mt-0.5 leading-snug">
-              Collectors check your item photo before a pickup. Turn on Photo Backup in Profile to request one.
+              Pickup requests need Photo Backup. Turn it on in Profile to request one.
             </Text>
             <AnimatedPressable onPress={() => router.push('/(tabs)/profile')} className="mt-2 self-start">
               <Text className="text-xs font-bold text-primary">Open Profile</Text>
