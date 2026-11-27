@@ -429,6 +429,17 @@ BEGIN
      SET approximate_location = extensions.st_snaptogrid(approximate_location, 0.01)
    WHERE requester_id = ANY (residents || user_a || user_b) AND id::text ~ '^[abc]0000000-';
 
+  -- Pickup times as the app offers them: three hours, Malaysian morning or afternoon. Open and active pickups get a day
+  -- one week ahead so the scheduled jobs leave them alone; finished ones took place yesterday afternoon.
+  UPDATE public.pickup_requests_public r
+     SET pickup_window_start = w.start_at, pickup_window_end = w.start_at + interval '3 hours'
+    FROM (SELECT id, (date_trunc('day', now() AT TIME ZONE 'Asia/Kuala_Lumpur')
+                      + CASE WHEN status IN ('pending', 'accepted', 'in_progress') THEN interval '7 days 9 hours'
+                             ELSE interval '-11 hours' END) AT TIME ZONE 'Asia/Kuala_Lumpur' AS start_at
+            FROM public.pickup_requests_public
+           WHERE requester_id = ANY (residents || user_a || user_b) AND id::text ~ '^[abc]0000000-') w
+   WHERE r.id = w.id;
+
   PERFORM public.refresh_collector_rating(user_a);
   PERFORM public.refresh_collector_rating(user_b);
 END $$;

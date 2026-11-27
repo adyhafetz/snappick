@@ -111,7 +111,7 @@ from (select * from demo_users union all select * from demo_collectors) u;
 update public.profiles p
 set display_name = u.name, created_at = u.joined_at,
     image_storage_consent = true, image_storage_consent_at = u.joined_at, image_storage_consent_version = 1,
-    community_pickup_safety_acknowledged = true, community_pickup_safety_acknowledged_at = u.joined_at,
+    community_pickup_safety_acknowledged = true, community_pickup_safety_acknowledged_at = u.joined_at, community_pickup_safety_acknowledged_version = 1,
     training_opt_in = true, training_opt_in_at = u.joined_at
 from (select id, name, joined_at from demo_users union all select id, name, joined_at from demo_collectors) u
 where p.id = u.id;
@@ -208,8 +208,9 @@ select r.id, r.requester_id, r.collector_id, r.status::public.pickup_request_sta
        coalesce((select jsonb_agg(jsonb_build_object('class', g.app_class, 'quantity', g.q) order by g.app_class)
                  from (select i.app_class, sum(i.qty)::int as q from demo_items i
                        where i.request_id = r.id and i.eligibility = 'eligible' group by i.app_class) g), '[]'::jsonb),
-       date_trunc('day', r.created_at + interval '1 day') + interval '9 hours',
-       date_trunc('day', r.created_at + interval '1 day') + interval '12 hours',
+       -- the next morning, 9am to 12pm Malaysian time
+       (date_trunc('day', r.created_at at time zone 'Asia/Kuala_Lumpur') + interval '1 day 9 hours') at time zone 'Asia/Kuala_Lumpur',
+       (date_trunc('day', r.created_at at time zone 'Asia/Kuala_Lumpur') + interval '1 day 12 hours') at time zone 'Asia/Kuala_Lumpur',
        coalesce(extensions.st_snaptogrid(extensions.st_geometryn(extensions.st_generatepoints(d.boundary, 1, (1000 + row_number() over ())::int), 1), 0.01),
                 extensions.st_snaptogrid(extensions.st_pointonsurface(d.boundary), 0.01)),
        r.claimed_at, r.submitted_at, r.submitted_at + interval '48 hours', r.completed_at, r.reason,
