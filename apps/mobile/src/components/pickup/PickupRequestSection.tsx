@@ -218,17 +218,6 @@ export function PickupRequestSection({
   const submit = async () => {
     setError('');
     if (!online) return setError('Connect to submit pickup.');
-    if (!profile?.image_storage_consent) {
-      Alert.alert(
-        'Photo Backup Needed',
-        'Pickup requests need Photo Backup. Turn it on in Profile to continue.',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Open Profile', onPress: () => router.push('/(tabs)/profile') },
-        ]
-      );
-      return;
-    }
     if (eligibleItems.length === 0) return setError('Add at least one clean, recyclable item to request a pickup.');
     const formError = validatePickupForm(form);
     if (formError) return setError(formError);
@@ -291,21 +280,6 @@ export function PickupRequestSection({
 
   return (
     <View className="px-6 pt-3 pb-12">
-      {/* Said before the form is filled in, not only when submitting */}
-      {profile && !profile.image_storage_consent && (
-        <View className="mb-4 p-4 rounded-3xl border border-amber-500/30 bg-amber-500/10 flex-row items-start gap-3">
-          <CircleAlert size={18} color="#b45309" />
-          <View className="flex-1">
-            <Text className="text-sm font-bold text-foreground">Photo Backup is off</Text>
-            <Text className="text-xs text-muted-foreground mt-0.5 leading-snug">
-              Pickup requests need Photo Backup. Turn it on in Profile to request one.
-            </Text>
-            <AnimatedPressable onPress={() => router.push('/(tabs)/profile')} className="mt-2 self-start">
-              <Text className="text-xs font-bold text-primary">Open Profile</Text>
-            </AnimatedPressable>
-          </View>
-        </View>
-      )}
       {/* Unified Map & Address Details Card */}
       <Card className="p-5 rounded-3xl border-border/80 bg-card shadow-xs mb-4">
         {/* Header with icon in box */}

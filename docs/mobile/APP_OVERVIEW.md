@@ -55,7 +55,7 @@ Consent is versioned (`CONSENT_VERSION = 1` in `lib/consent.ts`). There are two 
 
 | Choice | Where | Stored as | Effect |
 |---|---|---|---|
-| **Photo Backup** | First consent screen, later the Profile switch | `image_storage_consent` | Lets scan photos be stored online. A pickup request **needs** it (collectors do not see the photo; admins can); with it off the app shows "Photo Backup Needed" and offers to open Profile. A person may answer "Keep Photos on My Phone" and carry on. |
+| **Photo Backup** | First consent screen, later the Profile switch | `image_storage_consent` | Lets scan photos be stored online. Pickup requests do not need it. A person may answer "Keep Photos on My Phone" and carry on. |
 | **Safety declaration** | Second consent screen | `community_pickup_safety_acknowledged` | The only consent that is **required** to use the app (`hasRequiredConsents` checks only this one). |
 | **AI Model Training** | Profile switch (off by default) | `training_opt_in` | Together with Photo Backup, lets selected scan photos be used to train the detector. |
 

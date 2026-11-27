@@ -452,7 +452,7 @@ export default function ProfileScreen() {
                 <Text className="text-sm font-bold text-foreground">Photo Backup</Text>
               </View>
               <Text className="text-xs text-muted-foreground mt-0.5">
-                Needed for pickups. Scan photos upload only if AI Model Training is also on.
+                Scan photos upload only if AI Model Training is also on.
               </Text>
             </View>
             <Switch

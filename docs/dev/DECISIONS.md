@@ -6,6 +6,10 @@
 
 ## 2026
 
+### 2026-11-27 – Pickup requests no longer need Photo Backup
+
+The app refused a pickup request while Photo Backup was off, but collectors never see scan photos, so the switch had no part in a pickup. The gate and its messages were removed. Photo Backup now only decides, together with AI Model Training, whether scan photos are uploaded. The server never required it.
+
 ### 2026-11-26 – Twelve districts
 
 Selama is a sub-district of the district of Larut, Matang and Selama, but the boundary source lists it separately. The two outlines are merged (small gaps along their shared border are filled) in migration `20261126000600`, and the seed script does the same. The slug of the merged district is `larut-matang-dan-selama`.

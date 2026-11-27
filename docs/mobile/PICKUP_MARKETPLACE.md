@@ -60,8 +60,7 @@ The requester gets here from the guide's **Choose a Pickup Time** button (`compo
 2. **An address:** house or unit number and street are required; landmark, access instructions and a note are optional. The last address is remembered on the phone for next time.
 3. **A time:** tomorrow, in 2 days or in 3 days, in the **morning (9 am to 12 pm)** or **afternoon (1 pm to 4 pm)** in the phone's local time (`lib/pickup/window.ts`).
 4. **Confirmations:** at least one eligible item, and the "clean, dry & hazard-free" tick from the review screen.
-5. **Photo Backup on** in Profile: without it the app shows "Photo Backup Needed" and offers to open Profile. This is an app rule: collectors do not see scan photos.
-6. **A connection.** Pickup requests are **not** queued offline; the form says "Connect to submit pickup".
+5. **A connection.** Pickup requests are **not** queued offline; the form says "Connect to submit pickup".
 
 On success the request is `pending`, and the app opens **Activity → My Requests**. The exact address stays private: the public side sees only a grid cell and the district.
 
