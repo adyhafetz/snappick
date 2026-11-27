@@ -8,9 +8,10 @@ describe('SnapBot recycling guidance fallback', () => {
     expect(reply.toLowerCase()).toContain('trash');
   });
 
-  it('instructs removing caps and crushing plastic bottles', () => {
+  it('says plastic caps can stay and bottles are squashed', () => {
     const reply = getLocalRecyclingFallback('Should I keep the cap on?');
     expect(reply).toContain('cap');
+    expect(reply).toContain('cap can stay');
     expect(reply).toContain('squash');
   });
 

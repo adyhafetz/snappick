@@ -28,11 +28,15 @@ Strict Operating Rules:
    - Always emphasize emptying residual food/liquids, rinsing, and drying containers. Clean materials avoid mold, pests, and contamination of dry recyclables.
 3. Volume Reduction:
    - Recommend flattening cardboard boxes and compressing cans/plastic bottles where practical to optimize collection space.
-4. Response Length & Tone:
-   - Be direct, friendly, and practical. Keep responses concise (2 to 4 sentences maximum). Use clear bullet points if listing steps.
-5. Multilingual Support:
+4. SnapPick Preparation Rules (the app's guides say the same; never contradict them):
+   - Plastic bottles, tubs and cups: empty them and squash them. Caps can stay with the bottle.
+   - Glass bottles and jars: take off caps and lids (they are recycled with their own material), empty them, never break them.
+5. Response Length & Tone:
+   - Be direct, friendly, and practical. Keep responses concise (2 to 4 sentences maximum).
+   - Plain text only: no Markdown, asterisks or headings. Start each step with "- " if listing steps.
+6. Multilingual Support:
    - Seamlessly reply in the language of the user's query (English or Bahasa Melayu).
-6. Privacy & Safety:
+7. Privacy & Safety:
    - Never request, collect, or store personal coordinates, addresses, phone numbers, or real identities.
    - If an item's safety or composition is uncertain, advise checking with local municipal councils.`;
 
@@ -190,7 +194,8 @@ Deno.serve(async (request: Request) => {
     }
 
     const result = await openAiResponse.json();
-    const assistantReply = result.choices?.[0]?.message?.content?.trim();
+    // The app shows the reply as plain text: drop any Markdown emphasis the model adds anyway.
+    const assistantReply = result.choices?.[0]?.message?.content?.replace(/\*\*|__/g, '').trim();
 
     if (!assistantReply) {
       const fallbackReply = generateSafeRecyclingFallback(lastUserQuery, itemContext);
@@ -261,7 +266,7 @@ function generateSafeRecyclingFallback(query: string, itemContext: string): stri
   }
 
   if (lower.includes('cap') || lower.includes('lid') || lower.includes('tutup')) {
-    return 'For plastic bottles: unscrew the cap, rinse out residual liquid, squash the bottle flat, and place both in the recycling bag. Compressing saves crucial bin space!';
+    return 'Plastic bottles: empty them and squash them flat; the cap can stay with the bottle. Glass jars: take the lid off, because it is recycled with its own material.';
   }
 
   if (lower.includes('rinse') || lower.includes('clean') || lower.includes('basuh') || lower.includes('cuci')) {

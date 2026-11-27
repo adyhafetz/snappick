@@ -6,7 +6,7 @@ export function getLocalRecyclingFallback(query: string, itemContext?: string): 
   }
 
   if (lower.includes('cap') || lower.includes('lid') || lower.includes('tutup')) {
-    return 'For plastic bottles: unscrew the cap, rinse out residual liquid, squash the bottle flat, and place both in the recycling bag. Compressing saves crucial bin space!';
+    return 'Plastic bottles: empty them and squash them flat; the cap can stay with the bottle. Glass jars: take the lid off, because it is recycled with its own material.';
   }
 
   if (lower.includes('rinse') || lower.includes('clean') || lower.includes('basuh') || lower.includes('cuci')) {
