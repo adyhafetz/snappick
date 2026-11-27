@@ -196,7 +196,7 @@ export default function AdminHomePage() {
       ) : (
         <Card className="p-5 rounded-3xl border border-dashed border-border/80 bg-white/60 flex flex-col items-center justify-center text-center">
           <span className="text-sm font-bold text-[#183e48]">No scans yet</span>
-          <span className="text-xs text-muted-foreground mt-1">Scans appear here when people with Cloud Photo Sync turned on scan waste in the app.</span>
+          <span className="text-xs text-muted-foreground mt-1">Scans appear here when people with Photo Backup and AI Model Training on scan waste in the app.</span>
         </Card>
       )}
     </AdminShell>

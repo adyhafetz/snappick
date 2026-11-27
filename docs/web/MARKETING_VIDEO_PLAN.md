@@ -8,7 +8,7 @@
 
 | Output | Size | Length | Replaces |
 |---|---|---|---|
-| `hero`: one product film | 1920 x 1080, 30 fps | 60 s (1800 frames) | nothing (new, for the home page top and presentations) |
+| `hero`: one product film with voice-over | 1920 x 1080, 30 fps | about 60 s (follows the voice-over) | nothing (new, for the top of the home page and presentations) |
 | `hero-vertical` (optional) | 1080 x 1920, 30 fps | 60 s | nothing (social posts) |
 | Eight feature loops: `scan`, `guidance`, `request`, `collect`, `activity`, `confirm`, `snapbot`, `privacy` | 540 x 1200, 30 fps | 5 to 9 s each | `apps/web/public/videos/<name>.mp4` |
 | Eight posters | 540 x 1200 WebP | one frame | `apps/web/public/posters/<name>.webp` |
@@ -26,6 +26,7 @@ Keeping the file names and sizes means `PhoneVideo.tsx` needs no change for the 
 | `remotion`, `@remotion/cli` | compositions, preview studio, rendering |
 | `@remotion/transitions` | scene changes |
 | `@remotion/google-fonts` | Roboto, the website's font |
+| `@remotion/media-utils` | reading the length of each voice-over file |
 | `lucide-react` | the same icons the website uses |
 | `sharp` (already in the admin app) or `npx remotion still` | posters |
 
@@ -89,8 +90,8 @@ npx remotion still scan out/scan.png --frame=120
 
 - **Motion:** spring with `damping: 200` for entrances (no bounce on text), a gentle bounce only on pins and the check mark. Text enters 8 to 12 px upward while fading in over 12 frames. Scene changes are 12-frame fades or slides.
 - **Layout (hero):** headline in the left 45%, phone on the right, 120 px safe margin. One idea per scene, at most 7 words per headline.
-- **Phone:** one `<Phone>` component with the website's frame (dark rounded body). Screens are **rebuilt as React components** from the app's screenshots in `apps/web/public/screens/`, so they stay sharp and contain no personal data.
-- **Captions:** every spoken line is also on screen, so the film works muted.
+- **Phone:** one `<Phone>` component with the website's frame (dark rounded body). Screens are **rebuilt as React components** from the reference screenshots in [app-screens/](./app-screens/) (and `apps/web/public/screens/home.webp`), so they stay sharp and contain no personal data. The references were taken on 2026-11-27 with seeded sample data; their photos come from a public dataset and the profile shows a sample address, so do not put the screenshots themselves in the video.
+- **Captions:** every spoken line is also on screen, so the film works muted and for visitors who cannot hear it.
 
 ## 4. Rules for content
 
@@ -104,7 +105,7 @@ npx remotion still scan out/scan.png --frame=120
 
 ## 5. Hero script and frame-by-frame plan
 
-1800 frames at 30 fps. "VO" is the optional voice-over and the caption text.
+"VO" is the voice-over and the caption text. The frame numbers are the plan for a 1800-frame (60 s) film; when the recorded audio exists, each scene starts with its audio file and lasts as long as the file plus about half a second, and the actions inside the scene keep the same proportions.
 
 | # | Frames | Time | Headline on screen | VO / caption | What happens, frame by frame |
 |---|---|---|---|---|---|
@@ -119,7 +120,26 @@ npx remotion still scan out/scan.png --frame=120
 | 9 | 1440-1619 | 0:48-0:54 | "Perak, together." | "A public dashboard shows progress, and hides small numbers to protect people." | f1440-1465 dark ink scene, dashboard frame. f1470-1530 unlabelled bars grow, staggered 6 frames. f1530-1560 one area fills on a simple district shape. f1565-1600 note "Fewer than 5 households: hidden". |
 | 10 | 1620-1799 | 0:54-1:00 | "Be part of it." | "SnapPick. Keep Perak clean, one snap at a time." | f1620-1645 light scene, logo centres. f1650-1680 headline. f1690-1715 button "Download the app". f1720-1750 small line "Android. A community pilot." f1750-1799 hold still. |
 
+## 5a. Voice-over (recorded first)
+
+The audio is made **before** the video, then Claude times the scenes to it.
+
+1. Create one file per scene from the VO column: `01.mp3` to `10.mp3`. Same voice, speed and settings for all ten. Language: English.
+2. Read each line aloud and time it. A scene's line should fit the planned length with a little room; shorten the line rather than speeding up the voice. Scene 1 is only 3 s.
+3. Put the files in `apps/video/public/voiceover/`.
+4. Write the tool, voice and licence terms into `apps/video/LICENSES.md`.
+
+| Tool | Cost and use | Good for |
+|---|---|---|
+| **ElevenLabs** | Free plan: no commercial use and credit required; paid plans include a commercial licence ([help centre](https://help.elevenlabs.io/hc/en-us/articles/13313564601361-Can-I-publish-the-content-I-generate-on-the-platform), read the current terms) | the most natural voices, nothing to install |
+| **Kokoro-82M** | Free, open weights under Apache-2.0, runs on this computer with Python and espeak-ng ([model card](https://huggingface.co/hexgrad/Kokoro-82M)) | free use without account limits; Claude can generate the files |
+| **Your own voice** in Audacity | Free | a student project presented in person |
+
+Terms and prices were checked by web search on 2026-11-27 and can change.
+
 ## 6. Feature loops (540 x 1200)
+
+The feature loops are silent: the website plays them muted.
 
 Each loop shows only the phone screen content (the website draws the frame). The first and last 10 frames match, so the loop has no jump.
 
@@ -149,7 +169,8 @@ apps/video/
     scenes/hero/        one file per scene 1 to 10
     loops/              one file per feature loop
   public/               logos, demo item photos
-  LICENSES.md           Remotion terms, fonts, any music
+  public/voiceover/     01.mp3 to 10.mp3 (made first)
+  LICENSES.md           Remotion terms, fonts, voice-over tool, any music
 ```
 
 ## 8. How to ask Claude to build it
@@ -159,20 +180,20 @@ One step at a time, checking stills before moving on:
 1. "Install the Remotion skill, create `apps/video`, add `theme.ts` and the `Phone` component. Show me one still."
 2. "Build the `scan` loop exactly as section 6. Render stills at frames 0, 60, 130 and 239."
 3. "Build the other seven loops." Review the posters side by side.
-4. "Build hero scenes 1 to 5 from section 5", then scenes 6 to 10.
+4. "The voice-over files are in `apps/video/public/voiceover/`. Build hero scenes 1 to 5 from section 5, timed to them", then scenes 6 to 10.
 5. "Render everything, copy loops and posters into `apps/web/public/`, and check the home page."
 
 ## 9. Done means
 
-- [ ] Frame ranges match sections 5 and 6, and loops restart without a jump.
+- [ ] Each hero scene follows its voice-over file, loop frame ranges match section 6, and loops restart without a jump.
 - [ ] Every frame passes the content rules of section 4 (check the stills for names, emails, addresses).
 - [ ] Captions readable on a phone-sized screen; text contrast at least 4.5:1.
 - [ ] Loop files: H.264, 540 x 1200, each under 1 MB. Hero under 12 MB.
 - [ ] Videos play in the website preview; reduced-motion visitors still see the poster.
 - [ ] `docs/web/WEBSITE_AND_DASHBOARD.md` and the privacy note about demo videos updated.
 
-## Open choices
+## Decided (2026-11-27)
 
-- Voice-over or captions only.
-- English only, or a Malay caption track as well (the app's text is English).
-- Where the hero plays on the home page.
+- Voice-over, made first, with the same words as on-screen captions.
+- English only (the app's text is English).
+- The hero film goes at the top of the home page. It starts muted with captions and has a sound button, because browsers block autoplay with sound.

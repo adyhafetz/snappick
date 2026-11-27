@@ -39,7 +39,7 @@ The five main navigation destinations:
 - **Model manifest contract:** Detector parameters (layout, input size, output format, thresholds) are strictly driven by `model_manifest.json` and validated against tensor shapes.
 - **Privacy by design:** Exact coordinates exist only in `pickup_request_private_details` accessed via authorized Edge Functions. Public marketplace surfaces only grid-snapped coordinates (`ST_SnapToGrid(p, 0.01)`). All uploaded images are client-side downsampled to 800px max and stripped of EXIF/GPS metadata.
 - **Streamlined collection flow:** Collectors can complete pickups in 1 tap by uploading an EXIF-stripped proof photo, or report non-collection reasons (`contaminated`, `missing`, `unsafe`, `access_issue`, `other`). Requesters have a 48-hour confirmation window before auto-completion. A requester confirms by rating the collector (1 to 5 stars); collectors are the only people rated. An upheld dispute counts as a 1-star rating.
-- **Continuous learning:** Scans from users who opted in (Cloud Photo Sync and AI Model Training) feed the training pool, preferring low-confidence detections, user corrections and a small random sample. The admin reviews the label edits, retrains on Kaggle and decides whether the new model goes live. See docs/admin/DETECTOR_WORKFLOW.md.
+- **Continuous learning:** Scans from users who opted in (Photo Backup and AI Model Training) feed the training pool, preferring low-confidence detections, user corrections and a small random sample. The admin reviews the label edits, retrains on Kaggle and decides whether the new model goes live. See docs/admin/DETECTOR_WORKFLOW.md.
 
 ## Product Principles
 
