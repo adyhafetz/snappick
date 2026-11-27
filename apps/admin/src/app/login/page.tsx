@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-context';
@@ -23,6 +23,20 @@ function LoginForm() {
       setErrorMsg('Access denied: this account does not have administrator privileges.');
     }
   }, [searchParams]);
+
+  // Back from Google (see handleGoogle): report a failure, and sign a non-admin account out again.
+  const googleHandled = useRef(false);
+  useEffect(() => {
+    if (loading || googleHandled.current || searchParams.get('via') !== 'google') return;
+    googleHandled.current = true;
+    if (!user) {
+      setErrorMsg(searchParams.get('error_description') ?? 'Google sign-in did not finish. Please try again.');
+    } else if (!isAdmin) {
+      setErrorMsg('Access denied: account is not an admin.');
+      // 'local' ends this browser session only; the same account stays signed in on the phone.
+      void supabase.auth.signOut({ scope: 'local' });
+    }
+  }, [loading, user, isAdmin, searchParams]);
 
   const signedInAdmin = !loading && !!user && isAdmin;
   // Navigating belongs in an effect: calling router.replace while rendering makes React warn and can loop.
@@ -68,6 +82,23 @@ function LoginForm() {
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'Login failed');
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleGoogle() {
+    setBusy(true);
+    setErrorMsg(null);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/login?via=google`,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    // On success the browser leaves for Google.
+    if (error) {
+      setErrorMsg(error.message);
       setBusy(false);
     }
   }
@@ -161,6 +192,22 @@ function LoginForm() {
             )}
           </Button>
         </form>
+
+        <div className="flex items-center gap-3 my-4 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border/60" />
+          or
+          <span className="h-px flex-1 bg-border/60" />
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={handleGoogle}
+          className="w-full h-12 rounded-2xl font-bold text-base disabled:opacity-60"
+        >
+          Continue with Google
+        </Button>
       </Card>
     </div>
   );
