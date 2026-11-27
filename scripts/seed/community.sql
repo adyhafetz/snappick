@@ -1,26 +1,45 @@
--- Community demo data: realistic, anonymous activity so the public dashboard has something to show.
+-- Community sample data: made-up residents and collectors with about six months of activity, so the public dashboard and
+-- the app have something to show. Part 1 of the seeder: scripts/db-seed.mjs runs it together with accounts.sql in one
+-- transaction and fills in the password.
 --
--- Creates about 120 fake residents and 16 fake collectors (email ...@demo.snappick.test, no password, cannot sign in),
--- then about 6 months of scans, detections, pickups, items, ratings and a few disputes across the 13 Perak districts,
--- counted back from today, so "30 days" and "90 days" always have data.
+-- Creates 120 residents and 16 collectors (invented Malaysian names, addresses @example.com, a domain reserved for
+-- examples), then scans, detections, pickups, items, ratings and a few disputes across the 12 Perak districts, counted
+-- back from today, so "30 days" and "90 days" always have data. The first resident (Aisyah Rahman) and the first
+-- collector (Lim Wei Jie) are the two accounts to sign in with; accounts.sql gives them a pickup in every state.
 -- Patterns are deliberate so charts look meaningful: activity grows month by month, Kinta and Manjung lead,
 -- remote districts (Hulu Perak, Bagan Datuk, Muallim) have few collectors and many unclaimed requests.
 --
--- Safe by design:
---   * Re-running replaces the previous demo data (same fixed random seed, so the same shape every time).
---   * Only final statuses are created (completed, not_collected, cancelled, expired), so nothing appears
---     on the collectors' live map in the app.
---   * Scans have no image_path, so they never enter the model training pool.
---   * No addresses or exact locations are created (only grid-snapped points, like the real app).
--- Run:     npx supabase db query --linked -f scripts/seed/community.sql   (or paste into the SQL editor)
--- Remove:  scripts/clean_all_data.sql (everything), or delete from auth.users where email like '%@demo.snappick.test'.
--- The dashboard figures are refreshed at the end.
+--   * Every account is marked in raw_app_meta_data ({"seeded": true}), which users cannot change.
+--     scripts/db-unseed.mjs removes exactly those accounts and what belongs to them.
+--   * Refuses to run while seeded accounts exist. The same random seed gives the same shape every time.
+--   * This part creates only final statuses; open pickups come from accounts.sql.
+--   * No addresses or exact locations here (only grid-snapped points, like the real app).
 
-begin;
 select setseed(0.2026);
 
--- 0. Remove any previous demo data (cascades to profiles, scans, pickups, items, ratings, disputes).
-delete from auth.users where email like '%@demo.snappick.test';
+do $$
+begin
+  if exists (select 1 from auth.users where raw_app_meta_data ->> 'seeded' = 'true') then
+    raise exception 'Seeded accounts already exist. Run scripts/db-unseed.mjs --yes first.';
+  end if;
+end $$;
+
+-- Invented names, in a fixed shuffled order.
+create temp table name_pool on commit drop as
+select name, row_number() over (order by md5(name)) as n
+from (
+  select f || ' ' || l as name
+  from unnest(array['Nurul','Siti','Aina','Farah','Hafiz','Amir','Faizal','Syafiq','Izzati','Danial','Aqilah','Hakim']) f
+  cross join unnest(array['Aziz','Ismail','Yusof','Karim','Salleh','Hamzah','Zainal','Osman']) l
+  union all
+  select s || ' ' || g
+  from unnest(array['Tan','Lee','Wong','Chong','Ng','Cheah','Yap','Ooi']) s
+  cross join unnest(array['Mei Ling','Jun Wei','Kah Yan','Zhi Hao','Xin Yi','Chee Keong','Hui Min','Wen Jie']) g
+  union all
+  select g || ' ' || s
+  from unnest(array['Priya','Kavitha','Arun','Suresh','Divya','Ganesh','Meena','Vikram']) g
+  cross join unnest(array['Raman','Subramaniam','Muniandy','Krishnan','Perumal','Selvam']) s
+) x;
 
 -- District demand model: relative weight, share of requests nobody claims, and how slow claims are.
 create temp table pw (name text, w int, unclaimed numeric, slow numeric, lo numeric, hi numeric) on commit drop;
@@ -47,43 +66,51 @@ select date_trunc('month', now()) - interval '5 months' as start_ts,
 -- 1. Users ---------------------------------------------------------------------------------------------
 create temp table demo_users on commit drop as
 select ('5eed0001-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid as id, i, 'resident'::text as kind,
-       format('demo_resident_%s@demo.snappick.test', lpad(i::text, 3, '0')) as email,
-       format('Demo Resident %s', lpad(i::text, 3, '0')) as name,
-       date_trunc('day', p.start_ts + power(rnd.u, 0.7) * (now() - p.start_ts - interval '10 days')) as joined_at,
+       case when i = 1 then 'aisyah.rahman@example.com' else lower(replace(np.name, ' ', '.')) || '@example.com' end as email,
+       case when i = 1 then 'Aisyah Rahman' else np.name end as name,
+       case when i = 1 then p.start_ts else date_trunc('day', p.start_ts + power(rnd.u, 0.7) * (now() - p.start_ts - interval '10 days')) end as joined_at,
        d.id as district_id, d.name as district_name
 from generate_series(1, 120) as i
 cross join params p
 cross join lateral (select random() + 0 * i as u, random() * 92 + 0 * i as r) rnd
-join pw on rnd.r >= pw.lo and rnd.r < pw.hi
-join public.perak_districts d on d.name = pw.name;
+join pw on case when i = 1 then pw.name = 'Kinta' else rnd.r >= pw.lo and rnd.r < pw.hi end
+join public.perak_districts d on d.name = pw.name
+left join name_pool np on np.n = i - 1;
 
 create temp table demo_collectors on commit drop as
 select ('5eed0002-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid as id, i, 'collector'::text as kind,
-       format('demo_collector_%s@demo.snappick.test', lpad(i::text, 2, '0')) as email,
-       format('Demo Collector %s', lpad(i::text, 2, '0')) as name,
-       p.start_ts + random() * interval '3 days' as joined_at,
+       case when i = 1 then 'weijie.lim@example.com' else lower(replace(np.name, ' ', '.')) || '@example.com' end as email,
+       case when i = 1 then 'Lim Wei Jie' else np.name end as name,
+       case when i = 1 then p.start_ts else p.start_ts + random() * interval '3 days' end as joined_at,
        d.id as district_id, d.name as district_name
 from (values (1,'Kinta'),(2,'Kinta'),(3,'Kinta'),(4,'Kinta'),(5,'Manjung'),(6,'Manjung'),(7,'Manjung'),
              (8,'Larut, Matang dan Selama'),(9,'Larut, Matang dan Selama'),(10,'Kampar'),(11,'Kampar'),(12,'Kuala Kangsar'),
              (13,'Batang Padang'),(14,'Hilir Perak'),(15,'Kerian'),(16,'Perak Tengah')) as v(i, dn)
 cross join params p
-join public.perak_districts d on d.name = v.dn;
+join public.perak_districts d on d.name = v.dn
+left join name_pool np on np.n = 118 + v.i;
 
+-- Every seeded account signs in with the same password (see scripts/lib/seed.mjs).
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
   confirmation_token, recovery_token, email_change_token_new, email_change,
   phone_change, phone_change_token, reauthentication_token, email_change_token_current
 )
-select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', email, '', joined_at,
-       '{"provider":"email","providers":["email"]}', jsonb_build_object('name', name, 'demo', true), joined_at, joined_at,
+select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', email,
+       extensions.crypt('__SEED_PASSWORD__', extensions.gen_salt('bf', 10)), joined_at,
+       '{"provider":"email","providers":["email"],"seeded":true}', jsonb_build_object('name', name), joined_at, joined_at,
        '', '', '', '', '', '', '', ''
+from (select * from demo_users union all select * from demo_collectors) u;
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select id::text, id, jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true), 'email', joined_at, joined_at, joined_at
 from (select * from demo_users union all select * from demo_collectors) u;
 
 -- The sign-up trigger creates the profiles; fill them in.
 update public.profiles p
 set display_name = u.name, created_at = u.joined_at,
-    image_storage_consent = true, image_storage_consent_at = u.joined_at,
+    image_storage_consent = true, image_storage_consent_at = u.joined_at, image_storage_consent_version = 1,
     community_pickup_safety_acknowledged = true, community_pickup_safety_acknowledged_at = u.joined_at,
     training_opt_in = true, training_opt_in_at = u.joined_at
 from (select id, name, joined_at from demo_users union all select id, name, joined_at from demo_collectors) u
@@ -213,7 +240,7 @@ insert into public.disputes (request_id, raised_by, reason, outcome, resolution_
 select r.id, r.requester_id,
        (array['Items were not collected', 'Only part of the items were collected', 'The collector did not arrive'])[1 + floor(random() * 3)::int],
        r.dispute::public.dispute_outcome,
-       case r.dispute when 'upheld' then 'Demo data: dispute upheld' else 'Demo data: dispute rejected' end,
+       case r.dispute when 'upheld' then 'Items were left behind.' else 'The proof photo shows the items were collected.' end,
        coalesce(r.completed_at, r.submitted_at) + interval '1 day', r.submitted_at + interval '3 hours'
 from demo_req r where r.dispute is not null;
 
@@ -222,14 +249,3 @@ select r.id, r.requester_id, r.collector_id, 1, 'Dispute upheld', r.submitted_at
 from demo_req r where r.dispute = 'upheld';
 
 select public.refresh_collector_rating(id) from demo_collectors;
-
-commit;
-
--- Summary
-select (select count(*) from auth.users where email like '%@demo.snappick.test') as demo_users,
-       (select count(*) from public.scans s join auth.users u on u.id = s.user_id where u.email like '%@demo.snappick.test') as scans,
-       (select count(*) from public.pickup_requests_public r join auth.users u on u.id = r.requester_id where u.email like '%@demo.snappick.test') as pickups,
-       (select count(*) from public.pickup_requests_public r join auth.users u on u.id = r.requester_id where u.email like '%@demo.snappick.test' and r.status = 'completed') as completed,
-       (select count(*) from public.pickup_ratings pr join auth.users u on u.id = pr.collector_id where u.email like '%@demo.snappick.test') as ratings;
-
-select public.refresh_public_stats();

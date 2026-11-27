@@ -1,45 +1,27 @@
 #!/usr/bin/env node
 // Seeds consented scans with REAL photos, boxes and user corrections, for the admin Photos and Review steps.
 //
-// It does what the phone does after a scan, signed in as the two test accounts, through the app's own functions:
+// It does what the phone does after a scan, signed in as the two seeded accounts (aisyah.rahman and weijie.lim,
+// @example.com), through the app's own functions:
 //   upsert_scan -> upsert_detections -> label_feedback -> upsert_feedback_sample -> upload the photo -> set_scan_image_path.
 // The photos come from the public datasets already on this computer (ml/data/public/...: Bower MIT, Roboflow CC BY 4.0,
 // MRS Apache-2.0), downscaled like the app does (800 px, quality 65). Their boxes become the detections; to make the
 // review queue meaningful about one box in five is given a wrong "model" label, and most of those are corrected by the
 // user (change_label), a few boxes are removed and a few are user-added. Nothing here is a real user's photo.
 //
-//   node scripts/seed-training-data.mjs            (after scripts/seed/accounts.sql, which creates the test accounts)
-//   node scripts/seed-training-data.mjs --count 28
+//   scripts/db-seed.mjs --yes runs this for you. On its own (the seeded accounts must exist):
+//   node scripts/seed-training-data.mjs [--count 28]
 //
-// Needs apps/mobile/.env (public URL and anon key) and TEST_USER_PASSWORD, the password accounts.sql sets (see
-// scripts/lib/test-password.mjs). scripts/seed/training_status.sql then marks the samples as uploaded. Re-running adds new scans each time; scripts/clean_all_data.sql removes them.
-import { testPassword } from './lib/test-password.mjs';
+// Needs apps/mobile/.env (public URL and anon key). scripts/seed/training_status.sql then marks the samples as uploaded.
+// Re-running adds new scans each time; scripts/db-unseed.mjs removes them. The photos come from the public datasets, so
+// remove the seeded data before retraining: otherwise those images would be counted twice.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { appPhoto, FEATURED, root, signIn } from './lib/seed.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, '..');
-const require = createRequire(import.meta.url);
-const sharp = require(path.join(root, 'apps/admin/node_modules/sharp'));
-const { createClient } = require(path.join(here, 'node_modules/@supabase/supabase-js'));
-
-function readEnv(file) {
-  const out = {};
-  if (!fs.existsSync(file)) return out;
-  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (m) out[m[1]] = m[2].replace(/^["']|["']$/g, '');
-  }
-  return out;
-}
-const mobileEnv = readEnv(path.join(root, 'apps/mobile/.env'));
-const URL_ = process.env.SUPABASE_URL ?? mobileEnv.EXPO_PUBLIC_SUPABASE_URL;
-const ANON = process.env.SUPABASE_ANON_KEY ?? mobileEnv.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-if (!URL_ || !ANON) throw new Error('Set SUPABASE_URL and SUPABASE_ANON_KEY, or fill apps/mobile/.env.');
-const PASSWORD = testPassword();
+const sharp = createRequire(import.meta.url)(path.join(root, 'apps/admin/node_modules/sharp'));
 const countArg = process.argv.indexOf('--count');
 const TOTAL = countArg > 0 ? Number(process.argv[countArg + 1]) : 28;
 
@@ -131,46 +113,36 @@ function buildScan(photo) {
   return { detections, corrections };
 }
 
-// ---- Sign in as the test accounts and do what the phone does ---------------------------------------------------
-const opts = { auth: { persistSession: false, autoRefreshToken: false } };
-async function login(email) {
-  const c = createClient(URL_, ANON, opts);
-  const { data, error } = await c.auth.signInWithPassword({ email, password: PASSWORD });
-  if (error) throw new Error(`Cannot sign in as ${email}: ${error.message}. Run scripts/seed/accounts.sql first.`);
-  return { c, id: data.user.id, email };
-}
-const users = [await login('test_a@gmail.com'), await login('test_b@gmail.com')];
-const { data: rule } = await users[0].c.from('pbt_rule_sets').select('id, version').eq('is_active', true).limit(1).maybeSingle();
+// ---- Sign in as the seeded accounts and do what the phone does -------------------------------------------------
+const users = [await signIn(FEATURED[0]), await signIn(FEATURED[1])];
+const { data: rule } = await users[0].client.from('pbt_rule_sets').select('id, version').eq('is_active', true).limit(1).maybeSingle();
 
 const summary = { scans: 0, detections: 0, corrections: 0, uploaded: 0, perLabel: {} };
 let n = 0;
 for (const photo of shuffle(chosen)) {
   const who = users[n++ % 3 === 2 ? 1 : 0];
   const scanId = crypto.randomUUID();
-  const img = sharp(photo.file).rotate();
-  const meta = await img.metadata();
-  const bytes = await img.resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 65, mozjpeg: true }).toBuffer();
+  const bytes = await appPhoto(photo.file);
   const out = await sharp(bytes).metadata();
   const { detections, corrections } = buildScan(photo);
 
   const must = (label, r) => { if (r.error) throw new Error(`${label}: ${r.error.message}`); return r; };
-  must('upsert_scan', await who.c.rpc('upsert_scan', {
+  must('upsert_scan', await who.client.rpc('upsert_scan', {
     p_scan_id: scanId, p_model_version: 'v0', p_rule_set_id: rule?.id ?? null, p_rule_set_version: rule?.version ?? null,
     p_image_storage_consent: true, p_training_opt_in: true, p_image_width: out.width, p_image_height: out.height,
     p_preprocess_ms: Math.round(between(28, 60)), p_inference_ms: Math.round(between(110, 190)), p_retention_days: 90,
   }));
-  must('upsert_detections', await who.c.rpc('upsert_detections', { p_scan_id: scanId, p_detections: detections }));
+  must('upsert_detections', await who.client.rpc('upsert_detections', { p_scan_id: scanId, p_detections: detections }));
   if (corrections.length) {
-    must('label_feedback', await who.c.from('label_feedback').insert(corrections.map((c) => ({ ...c, scan_id: scanId, user_id: who.id }))));
+    must('label_feedback', await who.client.from('label_feedback').insert(corrections.map((c) => ({ ...c, scan_id: scanId, user_id: who.id }))));
   }
   const corrected = corrections.some((c) => c.feedback_type !== 'confirm');
-  must('upsert_feedback_sample', await who.c.rpc('upsert_feedback_sample', { p_scan_id: scanId, p_label_tier: corrected ? 'C' : 'D', p_training_opt_in: true }));
+  must('upsert_feedback_sample', await who.client.rpc('upsert_feedback_sample', { p_scan_id: scanId, p_label_tier: corrected ? 'C' : 'D', p_training_opt_in: true }));
   const filePath = `${who.id}/${scanId}.jpg`;
-  must('upload', await who.c.storage.from('scans').upload(filePath, bytes, { contentType: 'image/jpeg', upsert: true }));
-  must('set_scan_image_path', await who.c.rpc('set_scan_image_path', { p_scan_id: scanId, p_image_path: filePath }));
+  must('upload', await who.client.storage.from('scans').upload(filePath, bytes, { contentType: 'image/jpeg', upsert: true }));
+  must('set_scan_image_path', await who.client.rpc('set_scan_image_path', { p_scan_id: scanId, p_image_path: filePath }));
 
   summary.scans++; summary.detections += detections.length; summary.corrections += corrections.filter((c) => c.feedback_type !== 'confirm').length; summary.uploaded++;
   for (const d of detections) summary.perLabel[d.app_class] = (summary.perLabel[d.app_class] ?? 0) + 1;
-  void meta;
 }
 console.log(JSON.stringify(summary, null, 1));

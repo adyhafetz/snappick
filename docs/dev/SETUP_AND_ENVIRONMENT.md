@@ -67,7 +67,7 @@ Copy each `.env.example` and fill it in. Only public values may use `EXPO_PUBLIC
 
 The names were read from the function code on 2026-11-25 (`Deno.env.get`), not checked against the deployed project. `LLM_ENABLED`, `LLM_DAILY_LIMIT` and `LLM_TEST_FORCE_TIMEOUT` were not found in a `Deno.env.get` search of `supabase/functions` on 2026-11-25, so whether they have any effect is **unverified**; keep `LLM_TEST_FORCE_TIMEOUT=false`.
 
-The service-role key and the OpenAI key never go into the mobile app, the admin app, the website or git. Google sign-in and Firebase push are configured in Google Cloud and Firebase.
+The service-role key and the OpenAI key never go into the mobile app, the admin app, the website or git. Google sign-in and Firebase push are configured in Google Cloud and Firebase. The admin dashboard signs in with email and password or with Google; either way the account needs `profiles.is_admin`. For Google, enable the provider in Supabase Auth and add `http://localhost:3001/**` under Authentication → URL Configuration → Redirect URLs.
 
 ## 3. Run each app
 
@@ -115,21 +115,24 @@ npx supabase db query --linked "select ..."       # run SQL against the remote p
 
 Rules: the schema changes only through migration files; never edit an applied migration (add a new one); never change the schema in the dashboard. Applying migrations and deploying functions is covered in [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md).
 
-### Test-data helpers (run from `apps/mobile`)
+### Sample data (run from `apps/mobile`)
 
-These act on the **linked remote project**. Use them only while it holds test data, and confirm before anything destructive (AGENTS.md rule 7).
+These act on the **linked remote project**. Confirm before running any of them (AGENTS.md rule 7). Each refuses to run without `--yes`.
 
 | Command | Effect |
 |---|---|
-| `npm run db:clean -- --yes` | Deletes scans, pickups, proofs, ratings and disputes. Keeps users and profiles. Refuses to run without `--yes`. |
-| `npm run db:seed` | Runs `scripts/seed/accounts.sql`: a state for every mobile screen for the two test accounts. |
-| `npm run db:reset -- --yes` | Clean, then seed. |
+| `npm run db:seed -- --yes` | Adds 136 sample accounts with six months of activity, a pickup in every state, open map pins, proof photos and training scans. Changes no existing account. Refuses to run twice. `--no-photos` adds database rows only; `--photos-only` repeats the photo steps. |
+| `npm run db:unseed -- --yes` | Removes the seeded accounts, their data and their photos. |
+| `npm run db:clean -- --yes` | Deletes **all** scans, pickups, proofs, ratings and disputes, of real accounts too. Keeps users and profiles; does not delete files in storage. |
+| `npm run db:reset -- --yes` | Unseed, clean, then seed. |
 
-The seed scripts (`db:seed`, `db:reset`, `db:demo`) give the test accounts the password in `TEST_USER_PASSWORD` (at least 12 characters), set in the environment or in `scripts/.env.local`. No password is kept in the repository.
-| `npm run db:demo -- --yes` | Resets to accounts only, then seeds the dashboard community, the test accounts in every state, the demo account and training scans with real photos. `--from N` resumes at step N. |
-| `npx supabase db query --linked -f scripts/clean_all_data.sql` | Resets to the four real accounts; does not delete storage files. |
+**Seeded accounts.** Invented Malaysian names with `@example.com` addresses, marked `"seeded": true` in `raw_app_meta_data` (users cannot change it). Sign in as `aisyah.rahman@example.com` or `weijie.lim@example.com`: each requests some pickups and collects others. No admin account is created.
 
-`node scripts/run-sql.mjs <file> --yes` runs one SQL file without the Supabase CLI (one-time: `cd scripts && npm install`, copy `scripts/.env.example` to `scripts/.env.local`, set `SUPABASE_DB_URL` from Supabase → Connect → Session pooler). The runner refuses to connect to any other project. Seed order and details are in the headers of the files under `scripts/seed/`.
+**Password.** Every seeded account uses `12345678` (`SEED_PASSWORD` in the environment replaces it). Anyone who knows or guesses an address can sign in, and a signed-in collector can claim real requests and see their address once started. Seed for a demonstration, then unseed before real people use the app.
+
+**Limits.** The data is synthetic: say so wherever dashboard figures from it are shown. Open and active pickups expire after 7 to 14 days (unseed and seed again). Proof and scan photos come from the public datasets under `ml/data/public`, so remove the seeded data before retraining. Photo steps need `apps/mobile/.env`, `npm install` in `scripts` and in `apps/admin`.
+
+`node scripts/run-sql.mjs <file> --yes` runs one SQL file without the Supabase CLI (one-time: `cd scripts && npm install`, copy `scripts/.env.example` to `scripts/.env.local`, set `SUPABASE_DB_URL` from Supabase → Connect → Session pooler). The runner refuses to connect to any other project. Seed details are in the headers of `scripts/db-seed.mjs` and the files under `scripts/seed/`.
 
 ## 5. Common problems
 

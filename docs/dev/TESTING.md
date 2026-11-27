@@ -40,15 +40,15 @@ Tests live next to the code (`*.test.ts`). They cover the on-device detector (im
 
 ## 3. Backend checks against the remote project
 
-`supabase/tests/remote-e2e.mjs` signs in as the two test accounts (A is the requester, B is the collector) on the **remote** Supabase project and runs 33 checks of permissions, privacy, proof-photo rules, disputes, ratings and request limits. It creates and cancels pickup requests, so it only runs on opt-in:
+`supabase/tests/remote-e2e.mjs` signs in as two test accounts of your choice (A is the requester, B is the collector) on the **remote** Supabase project and runs 33 checks of permissions, privacy, proof-photo rules, disputes, ratings and request limits. It creates and cancels pickup requests, so it only runs on opt-in:
 
 ```powershell
 cd supabase\tests
 npm install
 $env:E2E_CONFIRM_REMOTE = "yes"
 $env:SUPABASE_URL = "..."; $env:SUPABASE_ANON_KEY = "..."
-$env:TEST_USER_A_EMAIL = "test_a@gmail.com"; $env:TEST_USER_A_PASSWORD = "..."
-$env:TEST_USER_B_EMAIL = "test_b@gmail.com"; $env:TEST_USER_B_PASSWORD = "..."
+$env:TEST_USER_A_EMAIL = "..."; $env:TEST_USER_A_PASSWORD = "..."
+$env:TEST_USER_B_EMAIL = "..."; $env:TEST_USER_B_PASSWORD = "..."
 npm run test:remote
 ```
 
