@@ -76,6 +76,8 @@ npx remotion still scan out/scan.png --frame=120
 
 ## 3. Look and motion
 
+**Follow [VIDEO_STYLE_REFERENCE.md](./VIDEO_STYLE_REFERENCE.md)**, measured from the video chosen as the model. Where it differs from this section or from the frame numbers in section 5 (look, motion, pacing, shot length), it wins. The colours below and the content rules in section 4 still apply.
+
 | Token | Value | Use |
 |---|---|---|
 | Primary | `#19806d` | buttons, highlights, detection boxes |
