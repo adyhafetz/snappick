@@ -2,7 +2,7 @@
 
 **Covers:** the script, the frame-by-frame plan, and the tools Claude needs to make the website videos in code instead of recording the screen by hand.
 **Does not cover:** the website itself ([WEBSITE_AND_DASHBOARD.md](./WEBSITE_AND_DASHBOARD.md)).
-**Status:** plan only. No video, project or dependency has been created.
+**Status (2026-11-27):** the hero film is built and on the home page: composition `hero` in `apps/video` (38 s, 1920 x 1080, 30 fps, 10 scenes in `src/scenes/Scenes.tsx`, timed in `src/timing.ts`). Narrative: script v3 (problem, solution, sorting, collection, community). Style: one statement per shot in large type, big counting figures for the problem, a word swap for line 8, flat backgrounds, no tap indicator, no icon-and-caption rows, no small print on the end screen. Music: Flow Music "Fresh Horizon" at low volume under the voice, with the voice-over in `public/voiceover/full.mp3`. Render it with `npx remotion render hero out/snappick-hero.mp4 --codec=h264 --crf=20`. The website uses the film and frames from it instead of the feature loops of section 6, which were not made; the vertical cut is not made either. Where the built film differs from section 5 below, the film and section 5a are current.
 
 ## 1. What will be made
 
@@ -56,10 +56,12 @@ Docs: <https://www.remotion.dev/docs/ai/skills> and <https://remotion.dev/docs/a
 
 Also useful from the skills already available: `design:design-critique` (review key frames), `design:ux-copy` (shorten on-screen text), `design:accessibility-review` (contrast of captions).
 
-### Commands
+### Commands (run in `apps/video`)
+
+The project was set up by hand, without `create-video`. After cloning, run `npm install`. The Claude skill is not committed: add it again with `npx remotion skills add`.
 
 ```powershell
-npx create-video@latest apps/video
+npm install
 ```
 
 ```powershell
@@ -111,7 +113,7 @@ npx remotion still scan out/scan.png --frame=120
 
 | # | Frames | Time | Headline on screen | VO / caption | What happens, frame by frame |
 |---|---|---|---|---|---|
-| 1 | 0-89 | 0:00-0:03 | *(logo)* | "SnapPick." | f0 background `#f5f7f2`. f6-30 logo mark scales 0.8 to 1. f24-45 wordmark slides in. f45-75 tagline "You snap it, your neighbours pick it". f78-89 fade out. |
+| 1 | 0-89 | 0:00-0:03 | "You Snap It, Your Neighbors Pick It" (the website's hero line) | "SnapPick. You snap it, your neighbors pick it." | f0 background `#f5f7f2`. f6-30 logo mark scales 0.8 to 1. f24-45 wordmark slides in. f45-75 the hero line appears, with "Snap" and "Pick" in primary as on the website. f78-89 fade out. |
 | 2 | 90-239 | 0:03-0:08 | "I want to recycle." | "You want to recycle. You just don't have the time." | f90 dark ink scene. f96-140 three flat bag shapes drop in beside a door, 12 frames apart. f130 second line "I just don't have the time." f180-215 clock icon sweeps once. f228-239 wipe to light. |
 | 3 | 240-479 | 0:08-0:16 | "Snap it." | "Take one photo. SnapPick finds each item." | f240-262 phone rises from below. f262-300 camera view with a bottle; viewfinder pill "Center item in frame". f312 shutter ring pulses, f316-320 white flash. f330-372 detection box draws clockwise. f372-390 chip "Plastic" pops. f400-430 result card "Plastic, Recyclable" slides up. f440-470 slow 1.04 zoom on the card. |
 | 4 | 480-599 | 0:16-0:20 | "Works offline." | "It runs on your phone, and tells you when something can't be recycled." | f480-495 airplane-mode icon drops into the status bar. f500-520 photo swaps to a snack wrapper. f525-560 red box draws. f560-580 chip "General waste, Non-recyclable". |
@@ -124,10 +126,42 @@ npx remotion still scan out/scan.png --frame=120
 
 ## 5a. Voice-over (recorded first)
 
-The audio is made **before** the video, then Claude times the scenes to it.
+### Script v3 (recorded and in the film)
+
+Built on the FYP problem statement (sorting confusion and weak collection in Perak), written to sell: short, spoken, about 85 words (the film is 36 s). British English. Figures appear on screen without citations; the sources are in the report (Yu et al., 2022; Ng et al., 2023).
+
+| # | Part | Voice line | On screen |
+|---|---|---|---|
+| 1 | Problem | Not sure which bin? In Perak, more than half of us just throw it in the general waste. | **54%** just bin it |
+| 2 | Problem | And most of it ends up in landfill. | **82.5%** to landfill |
+| 3 | Solution | Meet SnapPick. You snap it, your neighbours pick it. | Logo, then the hero line |
+| 4 | Sort | One photo tells you what it is, and whether it can be recycled. Even offline. | Camera, detection, result; "Even offline." |
+| 5 | Sort | Quick tips get it ready. | Guide steps ticked off |
+| 6 | Collect | Then book a pickup from collectors nearby. | Schedule screen |
+| 7 | Collect | Your address stays private until they're on their way. | Lock, then the map with area pins |
+| 8 | Collect | Collected. Confirmed. Rated. Done. | Proof photo, stars, "Completed" |
+| 9 | Community | And everyone can watch Perak's progress on a public dashboard. | Dashboard cards and districts |
+| 10 | Sign-off | SnapPick. Keep Perak clean, one snap at a time. | Logo and slogan only |
+
+**Made:** one take of script v3 in ElevenLabs (Text to Speech, model Eleven v4, voice "Alice - British Female", default stability and similarity), saved as `apps/video/public/voiceover/full.mp3` (37 s). The table after this paragraph is the earlier v2 script, kept for reference. Each line is cut out of the take and placed with a 0.4 s gap, so the long pauses in the take do not slow the film. Start and end times were measured with ffmpeg `silencedetect` and are in `src/timing.ts`; regenerate and remeasure to change a line.
+
+| # | Part | Line |
+|---|---|---|
+| 1 | Problem | Recycling should be easy. But which bin is right, and who has the time to take it away? |
+| 2 | Solution | Meet SnapPick. You snap it, your neighbours pick it. |
+| 3 | Feature | Take one photo, and SnapPick recognises each item. |
+| 4 | Feature | It works right on your phone, even offline, and tells you when something can't be recycled. |
+| 5 | Feature | A short guide shows you exactly how to prepare it. |
+| 6 | Feature | Then choose a collection day that suits you. |
+| 7 | Feature | Your privacy comes first. Neighbours see only the area on a live map, never your address, until the pickup starts. |
+| 8 | Feature | Once it's collected, they add a photo. You confirm, and rate. |
+| 9 | Feature | And a public dashboard lets everyone see how Perak residents are choosing to recycle. |
+| 10 | Sign-off | SnapPick. Keep Perak clean, one snap at a time. |
+
+The original instructions, kept for a re-record:
 
 1. Create one file per scene from the VO column: `01.mp3` to `10.mp3`. Same voice, speed and settings for all ten. Language: English.
-2. Read each line aloud and time it. A scene's line should fit the planned length with a little room; shorten the line rather than speeding up the voice. Scene 1 is only 3 s.
+2. Read each line aloud and time it. A scene's line should fit the planned length with a little room; shorten the line rather than speeding up the voice. Scene 1 carries the website's hero line, so it runs about 4 s.
 3. Put the files in `apps/video/public/voiceover/`.
 4. Write the tool, voice and licence terms into `apps/video/LICENSES.md`.
 

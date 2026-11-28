@@ -77,7 +77,7 @@ Same grammar, our colours (plan section 3): primary `#19806d`, primary dark `#12
 
 | Our voice file | Reference shots to follow | Idea |
 |---|---|---|
-| `01` | 15 (short form) | Logo leaf assembles quickly |
+| `01` | 15 (short form), 12 | Logo leaf assembles quickly, then the website's hero line "You Snap It, Your Neighbors Pick It" types on, "Snap" and "Pick" in primary |
 | `02` | 1 | Faded glass cards of bottles, bags and boxes drift; sentence types on; wash to white |
 | `03` | 2, 3 | App icon builds, card morphs into a phone, camera takes the photo, detection box draws, headline beside it |
 | `04` | 7 | Dark scene: tilted phone, offline result, one honest "General waste" result card slides out |

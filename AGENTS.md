@@ -16,7 +16,7 @@ Read this file first in every session. The docs index is `docs/README.md`: archi
 
 ## Repository layout
 
-Single Git repository with **independent package roots** (no root JavaScript workspace; the root `package.json` exists only to install the Supabase CLI): `apps/mobile` (Expo), `apps/admin` (Next.js admin dashboard; its Detector section is the former Dataset Lab), `apps/web` (Next.js public website and dashboard), `ml` (Kaggle notebook `baseline/baseline_training.ipynb`, dataset registry `datasets.json`, relabel decisions in `relabels/`; the admin's Detector section drives it and must run on the computer that holds the repo), `supabase` (migrations, functions, seed, remote test script), `scripts`, `docs`. Each JavaScript app has its own `package.json` and lockfile.
+Single Git repository with **independent package roots** (no root JavaScript workspace; the root `package.json` exists only to install the Supabase CLI): `apps/mobile` (Expo), `apps/admin` (Next.js admin dashboard; its Detector section is the former Dataset Lab), `apps/web` (Next.js public website and dashboard), `apps/video` (Remotion project for the marketing video, see `docs/web/MARKETING_VIDEO_PLAN.md`), `ml` (Kaggle notebook `baseline/baseline_training.ipynb`, dataset registry `datasets.json`, relabel decisions in `relabels/`; the admin's Detector section drives it and must run on the computer that holds the repo), `supabase` (migrations, functions, seed, remote test script), `scripts`, `docs`. Each JavaScript app has its own `package.json` and lockfile.
 
 ## Project facts that must not drift
 
