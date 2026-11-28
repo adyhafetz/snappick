@@ -38,10 +38,10 @@ export const DOWNLOAD: Record<
     phoneAlt: 'The SnapPick home screen',
     beforeTitle: 'Before you install',
     needs: [
-      ['Android 7.0 or newer', 'SnapPick is Android only for now.'],
+      ['Android 7.0 or newer', 'On a 64-bit phone, which most phones are. SnapPick is Android only for now.'],
       ['Free to use', 'No subscriptions and no in-app purchases.'],
       ['Internet for pickups', 'Scanning works offline. Requests, the map and SnapBot need a connection.'],
-      ['About 280 MB', 'Most of it is the detector, which runs on your phone.'],
+      ['About 140 MB', 'It includes the detector, which runs on your phone.'],
     ],
     stepsTitle: 'Install in four steps',
     steps: [
@@ -78,10 +78,10 @@ export const DOWNLOAD: Record<
     phoneAlt: 'Skrin utama SnapPick',
     beforeTitle: 'Sebelum memasang',
     needs: [
-      ['Android 7.0 atau lebih baharu', 'Buat masa ini SnapPick hanya untuk Android.'],
+      ['Android 7.0 atau lebih baharu', 'Pada telefon 64-bit, iaitu kebanyakan telefon. Buat masa ini SnapPick hanya untuk Android.'],
       ['Percuma', 'Tiada langganan dan tiada pembelian dalam aplikasi.'],
       ['Internet untuk kutipan', 'Imbasan berfungsi di luar talian. Permintaan, peta dan SnapBot memerlukan sambungan.'],
-      ['Kira-kira 280 MB', 'Kebanyakannya ialah pengesan yang berjalan pada telefon anda.'],
+      ['Kira-kira 140 MB', 'Ia termasuk pengesan yang berjalan pada telefon anda.'],
     ],
     stepsTitle: 'Pasang dalam empat langkah',
     steps: [

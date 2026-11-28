@@ -21,6 +21,12 @@ flowchart TD
   I --> J[Update docs and commit]
 ```
 
+## The release key
+
+Run `scripts/create-release-key.ps1` once, in your own PowerShell window. It creates the key and `signing.properties` in `<home>/snappick-keys` (outside Git); **back that folder up**. Release builds are then signed with it (config plugin `apps/mobile/plugins/withReleaseSigning.js`); without the folder they use the debug key. After creating or changing the key: add its **SHA-1** to the Android OAuth client in Google Cloud (Google sign-in), and uninstall the old app once, because an app signed with another key cannot be installed over it.
+
+For the APK you share, set `EXPO_PUBLIC_WEB_URL=https://snappick.adyhafetz.dev` in `apps/mobile/.env` and build for 64-bit ARM phones only (`-PreactNativeArchitectures=arm64-v8a`), which makes the file much smaller but leaves out 32-bit phones.
+
 ## 1. Before anything
 
 - [ ] `git status` is understood; nothing unrelated is staged.
