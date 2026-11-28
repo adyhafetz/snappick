@@ -14,7 +14,7 @@ export const PATHS = {
   data: path.join(ML_DIR, 'data'),
   /** Every downloaded public dataset has its own folder here. */
   publicSets: path.join(ML_DIR, 'data', 'public'),
-  /** Our own dataset: photos we add and photos shared from the app. New photos go in its add-here folder. */
+  /** Our own dataset: photos brought in from Google Drive and photos shared from the app. */
   mine: path.join(ML_DIR, 'data', 'my-photos'),
   relabels: path.join(ML_DIR, 'relabels'),
   pipelines: path.join(ML_DIR, 'pipelines'),

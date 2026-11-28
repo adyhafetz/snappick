@@ -309,21 +309,10 @@ describe('own photos and training runs on this computer', () => {
     expect(pool.readPool().map((p) => p.group)).toEqual([1, 1, 2]);
     pool.deletePhoto(c.stem);
     expect(pool.readPool().map((p) => p.stem)).toEqual(['p0001', 'p0002']);
-    // a whole folder, in the order of the times in the file names
-    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'cam-'));
-    for (const [n, col] of [['IMG_20261122_135541.jpg', '#20a020'], ['IMG_20261122_135547.jpg', '#28a828'], ['IMG_20261122_140245.jpg', '#a020a0']]) fs.writeFileSync(path.join(folder, n), await item(col));
-    fs.writeFileSync(path.join(folder, 'notes.txt'), 'x');
-    expect(await pool.importOwnFolder(folder)).toEqual({ added: 3, failed: [] });
+    // photos taken close together that look alike join one item (times come from the file names, as the Drive import does)
+    const { takenAtFromName } = await import('./own-photos');
+    for (const [n, col] of [['IMG_20261122_135541.jpg', '#20a020'], ['IMG_20261122_135547.jpg', '#28a828'], ['IMG_20261122_140245.jpg', '#a020a0']]) await pool.importOwnPhoto(await item(col), takenAtFromName(n));
     expect(pool.readPool().slice(2).map((p) => [p.stem, p.group])).toEqual([['p0003', 2], ['p0004', 2], ['p0005', 3]]);
-    await expect(pool.importOwnFolder('relative/path')).rejects.toThrow(/full path/);
-    // the drop folder: photos put there are added once and moved to "added"
-    const drop = pool.dropInfo();
-    expect(drop.waiting).toBe(0);
-    fs.writeFileSync(path.join(drop.folder, 'IMG_20261123_100000.jpg'), await item('#101010'));
-    expect(pool.dropInfo().waiting).toBe(1);
-    expect((await pool.importDropFolder()).added).toBe(1);
-    expect(pool.dropInfo().waiting).toBe(0);
-    expect(fs.readdirSync(path.join(dir, 'data', 'my-photos', 'added'))).toEqual(['IMG_20261123_100000.jpg']);
   });
 
   it('adds photos from the app to the inbox once, keeps their groups apart from ours and drops withdrawn ones', async () => {

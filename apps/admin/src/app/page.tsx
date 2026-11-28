@@ -152,7 +152,7 @@ export default function AdminHomePage() {
 
       {/* Photos for the next detector */}
       <div className="mt-3.5">
-        <NewPhotosBar counts={photoCounts ?? { inFolder: 0, fromApp: 0, added: stats.readyImages }} href="/data" />
+        <NewPhotosBar counts={photoCounts ?? { inDrive: 0, fromApp: 0, added: stats.readyImages }} href="/data" />
       </div>
 
       {/* Recent */}

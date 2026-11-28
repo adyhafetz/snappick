@@ -114,6 +114,10 @@ Promoting, rolling back and deleting a model are SQL functions that check `is_ad
 
 - The website and admin run in Docker on the owner's server, published through a **Cloudflare Tunnel** (`deploy/`), at `snappick.adyhafetz.dev` and `snappick-admin.adyhafetz.dev`. **Why:** the server already runs other sites this way, and it needs no open web ports or certificates.
 
+## 2026-11-28: own training photos come from Google Drive
+
+- The admin's own photos come from the owner's Drive folder `snappick/images` (OAuth, `drive.file` + `drive.readonly`); the local drop folder (`add-here`) was removed. App users' photos stay in Supabase. The live admin on the server is the home of the photo pool.
+
 ## How to add an entry
 
 Newest first, under its date: what was decided, **why**, and where it shows up (file, migration or doc). If a decision reverses an older one, say so in both places.

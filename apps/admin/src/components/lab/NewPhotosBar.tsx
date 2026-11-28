@@ -10,8 +10,8 @@ import { CountUp } from '@/components/CountUp';
 export const PHOTO_TARGET = 200;
 
 export interface PhotoCounts {
-  /** Photos in the drop folder that were not added yet. */
-  inFolder: number;
+  /** Photos in the Google Drive folder that were not added yet. */
+  inDrive: number;
   /** Photos shared by app users that were not brought in yet. */
   fromApp: number;
   /** Photos already added (waiting, labelled or approved; not rejected). */
@@ -24,12 +24,13 @@ export function usePhotoCounts(): { counts: PhotoCounts | null; ok: boolean; rel
   const [ok, setOk] = useState(true);
   const reload = useCallback(async () => {
     try {
-      const [p, c] = await Promise.all([fetch('/api/lab/pool'), fetch('/api/lab/community')]);
+      const [p, c, d] = await Promise.all([fetch('/api/lab/pool'), fetch('/api/lab/community'), fetch('/api/drive')]);
       if (!p.ok) throw new Error('pool');
       const pool = await p.json();
       const app = c.ok ? await c.json() : { pending: null };
+      const drive = d.ok ? await d.json() : {};
       setCounts({
-        inFolder: pool.drop?.waiting ?? 0,
+        inDrive: drive.waiting ?? 0,
         fromApp: app.pending ?? 0,
         added: pool.counts.total - pool.counts.byStatus.rejected,
       });
@@ -43,14 +44,14 @@ export function usePhotoCounts(): { counts: PhotoCounts | null; ok: boolean; rel
 }
 
 /**
- * One bar for every photo that could go into the next detector: the ones waiting in the drop folder, the ones app users
+ * One bar for every photo that could go into the next detector: the ones waiting in Google Drive, the ones app users
  * shared and the ones already added. On Overview the whole bar opens the Photos page; on the Photos page it carries the buttons.
  */
 export function NewPhotosBar({ counts, href, actions }: { counts: PhotoCounts; href?: string; actions?: React.ReactNode }) {
-  const total = counts.inFolder + counts.fromApp + counts.added;
+  const total = counts.inDrive + counts.fromApp + counts.added;
   const progress = Math.min(100, Math.round((total / PHOTO_TARGET) * 100));
   const parts = [
-    counts.inFolder ? `${counts.inFolder} in your folder` : null,
+    counts.inDrive ? `${counts.inDrive} new in Drive` : null,
     counts.fromApp ? `${counts.fromApp} from app users` : null,
     counts.added ? `${counts.added} added` : null,
   ].filter(Boolean);

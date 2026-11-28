@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, FolderOpen, Lock, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, ExternalLink, Lock, RefreshCw, Upload } from 'lucide-react';
 import { ClassBars } from '@/components/lab/ClassBars';
-import { DriveCard } from '@/components/lab/DriveCard';
 import { NewPhotosBar } from '@/components/lab/NewPhotosBar';
+import { useDrive } from '@/components/lab/useDrive';
 import type { CommunitySync } from '@/lib/lab/server/community';
 import type { PoolCounts } from '@/lib/lab/server/pool';
 
@@ -14,7 +14,10 @@ interface Setup {
   publicDatasets: { id: string; name: string; credit: string | null; train: number | null; test: number | null }[];
   snappick: { approved: number; waiting: number; boxes: Record<string, number> };
 }
-interface Pool { counts: PoolCounts; drop: { folder: string; waiting: number } }
+interface Pool { counts: PoolCounts }
+
+const secondary = 'h-10 px-4 rounded-xl border border-border bg-white hover:border-primary/40 text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50';
+const primary = 'h-10 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50';
 
 export default function PhotosPage() {
   const [setup, setSetup] = useState<Setup | null>(null);
@@ -38,7 +41,15 @@ export default function PhotosPage() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const post = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const drive = useDrive();
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // The result of connecting Drive comes back in the address; show it once, then tidy the address.
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('drive') === 'connected') setNote('Google Drive is connected.');
+    if (q.get('drive') === 'error') setError(q.get('message') ?? 'The Google connection failed.');
+    if (q.has('drive')) window.history.replaceState(null, '', window.location.pathname);
+  }, []);
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
   async function addAll() {
@@ -47,12 +58,12 @@ export default function PhotosPage() {
     setNote(null);
     try {
       let added = 0;
-      if (inFolder > 0) {
-        const r = await fetch('/api/lab/pool', post({ addFromFolder: true }));
-        const body = await r.json();
-        if (!r.ok) throw new Error(body.error);
-        added += body.added;
-        if (body.failed.length) setError(`${body.failed.length} files in the folder could not be read as photos.`);
+      const problems: string[] = [];
+      if (inDrive > 0) {
+        const d = await drive.importAll();
+        added += d.added;
+        if (d.failed.length) problems.push(`${plural(d.failed.length, 'Drive file')} could not be read as photos.`);
+        if (d.left) problems.push(`${plural(d.left, 'photo')} still in Drive: press Add again.`);
       }
       let removed = 0;
       // Always sync: it also drops app photos that are no longer shared, even when nothing new is waiting.
@@ -66,37 +77,53 @@ export default function PhotosPage() {
       const parts = [added ? `${plural(added, 'photo')} added, waiting in Review.` : 'Nothing new to add.'];
       if (removed) parts.push(`${plural(removed, 'photo')} no longer shared in the app removed.`);
       setNote(parts.join(' '));
-      await load();
+      if (problems.length) setError(problems.join(' '));
+      await Promise.all([load(), drive.reload()]);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(null);
     }
   }
-  async function openFolder() {
-    setBusy('open');
+  async function upload(files: File[]) {
+    setBusy('upload');
     setError(null);
     try {
-      const r = await fetch('/api/lab/pool/open', { method: 'POST' });
-      if (!r.ok) throw new Error((await r.json()).error);
+      const done = await drive.upload(files, (i, of) => setNote(`Uploading ${i} of ${of}…`));
+      setNote(`${done.uploaded} of ${done.of} uploaded to Drive, waiting in Review.`);
+      if (done.failed.length) setError(done.failed.slice(0, 3).join(' · '));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(null);
+      await Promise.all([load(), drive.reload()]);
+    }
+  }
+  async function disconnect() {
+    if (!window.confirm('Disconnect Google Drive? The photos stay in your Drive and in Review.')) return;
+    setError(null);
+    try {
+      await drive.disconnect();
+      setNote('Google Drive is disconnected.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      await drive.reload();
     }
   }
 
   const waiting = pool ? pool.counts.byStatus.new + pool.counts.byStatus.labelled : 0;
-  const inFolder = pool?.drop.waiting ?? 0;
+  const d = drive.status;
+  const inDrive = d?.waiting ?? 0;
   const fromApp = pending ?? 0;
-  const newCount = inFolder + fromApp;
+  const newCount = inDrive + fromApp;
 
   return (
     <div className="animate-appear space-y-5">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black tracking-tight">Photos</h1>
-          <p className="text-sm text-muted-foreground mt-1">Add our own photos and the photos app users shared. They are checked in Review before any training uses them.</p>
+          <p className="text-sm text-muted-foreground mt-1">Add our own photos from Google Drive and the photos app users shared. They are checked in Review before any training uses them.</p>
         </div>
         <button type="button" onClick={() => void load()} className="h-9 px-3 rounded-xl border border-border bg-white text-xs font-bold flex items-center gap-1.5">
           <RefreshCw size={13} /> Refresh
@@ -107,8 +134,9 @@ export default function PhotosPage() {
       {note && <p className="rounded-2xl bg-primary/10 border border-primary/20 p-3 text-sm font-semibold text-primary">{note}</p>}
       {!setup && !error && <p className="text-sm text-muted-foreground">Loading…</p>}
 
+      <div>
       <NewPhotosBar
-        counts={{ inFolder, fromApp, added: pool ? pool.counts.total - pool.counts.byStatus.rejected : 0 }}
+        counts={{ inDrive, fromApp, added: pool ? pool.counts.total - pool.counts.byStatus.rejected : 0 }}
         actions={
           <>
             {waiting > 0 && (
@@ -116,19 +144,36 @@ export default function PhotosPage() {
                 {waiting.toLocaleString()} to review <ArrowRight size={14} />
               </Link>
             )}
-            <button type="button" onClick={() => void openFolder()} disabled={busy !== null} title={pool?.drop.folder}
-              className="h-10 px-4 rounded-xl border border-border bg-white hover:border-primary/40 text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
-              <FolderOpen size={15} /> Open folder
-            </button>
-            <button type="button" onClick={() => void addAll()} disabled={busy !== null || (newCount === 0 && pending !== null && (pool?.counts.bySource.app ?? 0) === 0)}
-              className="h-10 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50">
+            {d?.configured && !d.connected && (
+              // A full page visit, not a client-side one: Google shows its own screen.
+              // eslint-disable-next-line @next/next/no-html-link-for-pages
+              <a href="/api/drive/connect" className={secondary}>Connect Google Drive</a>
+            )}
+            {d?.connected && (
+              <>
+                {d.folderUrl && <a href={d.folderUrl} target="_blank" rel="noopener noreferrer" className={secondary}><ExternalLink size={15} /> Open Drive</a>}
+                <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden
+                  onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; if (files.length) void upload(files); }} />
+                <button type="button" disabled={busy !== null} onClick={() => input.current?.click()} className={secondary}>
+                  <Upload size={15} /> {busy === 'upload' ? 'Uploading…' : 'Upload'}
+                </button>
+              </>
+            )}
+            <button type="button" onClick={() => void addAll()} disabled={busy !== null || (newCount === 0 && pending !== null && (pool?.counts.bySource.app ?? 0) === 0)} className={primary}>
               {busy === 'add' ? 'Adding…' : 'Add'}
             </button>
           </>
         }
       />
-
-      <DriveCard onAdded={load} />
+      <p className="mt-2 px-1 text-xs text-muted-foreground">
+        {!d ? 'Checking Google Drive…'
+          : !d.configured ? 'Google Drive is not set up on this admin, so only app users’ photos can be added.'
+          : d.error ? d.error
+          : !d.connected ? 'Connect Google Drive to add your own photos from snappick/images.'
+          : `Google Drive: ${d.email ?? 'connected'} · snappick/images holds ${d.total} ${d.total === 1 ? 'file' : 'files'}${d.skipped ? ` (${d.skipped} not JPEG, PNG or WebP under 25 MB)` : ''}`}
+        {d?.connected && <button type="button" onClick={() => void disconnect()} className="ml-2 font-bold hover:text-destructive">Disconnect</button>}
+      </p>
+      </div>
 
       {setup && (
         <>

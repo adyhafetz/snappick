@@ -18,13 +18,13 @@ flowchart LR
   E -->|"more photos later"| A
 ```
 
-The numbers at the top of each page show where you are. The admin app must run on the computer that holds the repository, because training reads and writes `ml/`.
+The numbers at the top of each page show where you are. Training reads and writes the admin's `ml/` folder: the repository on the developer's computer, or Docker volumes on the server ([deploy/README.md](../../deploy/README.md)). Work in one of the two, not both.
 
 ## 1. Photos (`/data`)
 
-- **Add my photos:** copy photos into `ml/data/my-photos/add-here` and press Add. They are turned upright, shrunk to 1024 px and stripped of location data.
-- **App-user photos:** the same Add button also brings in scans from people who turned on both Photo Backup and AI Model Training. Photos whose owner stopped sharing are removed on the next check.
-- **Counts** show photos in the folder, shared scans not yet added, and photos already added.
+- **Add my photos:** they come from your Google Drive folder `snappick/images`. Put photos there with the Drive app, or press **Upload** on this page, then press **Add**. Each photo is added once, turned upright, shrunk to 1024 px and stripped of location data ([ADMIN_OVERVIEW](./ADMIN_OVERVIEW.md#google-drive-your-own-photos)).
+- **App-user photos** stay in Supabase: the same Add button also brings in scans from people who turned on both Photo Backup and AI Model Training. Photos whose owner stopped sharing are removed on the next check.
+- **Counts** show new photos in Drive, shared scans not yet added, and photos already added.
 - **Locked training setup** is a read-only box listing the six public datasets and the fixed settings.
 
 Everything added lands in the **New photos** inbox in Review. Nothing reaches training before it is approved there. See [PRIVACY](../architecture/PRIVACY.md) for what users agreed to.

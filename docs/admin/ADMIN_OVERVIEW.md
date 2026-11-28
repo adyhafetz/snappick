@@ -54,7 +54,7 @@ A SUS score is: odd items (answer − 1), even items (5 − answer), summed and 
 
 ## Google Drive (your own photos)
 
-On the Detector's **Photos** page the owner can connect Google Drive. The admin finds or creates `snappick/images`. **Upload photos** saves photos there and adds them to Review; **Add new from Drive** brings in photos dropped into the folder with the Drive app (JPEG, PNG or WebP under 25 MB, each file once). Photos from app users stay in Supabase.
+Drive is where the owner's own training photos come from. On the Detector's **Photos** page the owner connects it, and the admin finds or creates `snappick/images`. **Upload** saves photos there and adds them to Review; **Add** brings in photos dropped into the folder with the Drive app (JPEG, PNG or WebP under 25 MB, each file once), together with new app-user photos; **Open Drive** opens the folder. Deleting a photo in the admin does not delete it from Drive. Photos from app users stay in Supabase.
 
 - OAuth as the owner (not a service account), with `drive.file` and `drive.readonly`. The second is a **restricted** scope: Google shows an "unverified app" warning, which the owner accepts for their own account. The admin reads only that folder, although the permission itself covers the whole Drive.
 - The refresh token is stored on the admin server (`ml/data/google-drive.json`), encrypted with a key made from the client secret. **Disconnect** deletes it and revokes it at Google.

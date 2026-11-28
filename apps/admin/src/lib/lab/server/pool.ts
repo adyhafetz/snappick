@@ -3,7 +3,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { CLASSES, isWasteClass, type WasteClass } from '../classes';
 import {
-  groupMembers, inOrder, isBox, looksLikeSameItem, setItemBreak, SIGNATURE_HEIGHT, SIGNATURE_WIDTH, signature, stemFor, takenAtFromName, yoloLine,
+  groupMembers, inOrder, isBox, looksLikeSameItem, setItemBreak, SIGNATURE_HEIGHT, SIGNATURE_WIDTH, signature, stemFor, yoloLine,
   type AiSuggestion, type Box, type LabelledBy, type OwnPhoto, type PhotoItem, type PhotoSource, type PhotoStatus, type UserEdit,
 } from '../own-photos';
 import { datasetDir, PATHS, writeAtomic } from './data';
@@ -266,55 +266,5 @@ export function poolCounts(photos: OwnPhoto[] = readPool()): PoolCounts {
   }
   return { total: photos.length, byStatus, bySource, boxes };
 }
-
-const PHOTO_FILE = /\.(jpe?g|png|webp)$/i;
-
-/** Where the admin drops photos to add: ml/data/my-photos/add-here. Imported photos move to "added" beside it. */
-export const dropDir = () => path.join(poolDir(), 'add-here');
-const addedDir = () => path.join(poolDir(), 'added');
-
-/** The drop folder and how many photos wait in it. */
-export function dropInfo(): { folder: string; waiting: number } {
-  fs.mkdirSync(dropDir(), { recursive: true });
-  return { folder: dropDir(), waiting: fs.readdirSync(dropDir()).filter((n) => PHOTO_FILE.test(n)).length };
-}
-
-/**
- * Adds every photo in a folder (the drop folder, or for example the phone's camera folder copied to this computer). The
- * capture time comes from the file name, or else from the file's date. With moveTo, each photo that was added is moved there.
- */
-export async function importOwnFolder(folder: string, moveTo?: string): Promise<{ added: number; failed: string[]; notMoved?: string[] }> {
-  if (!path.isAbsolute(folder) || !fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) throw new Error('Give the full path of a folder on this computer, for example C:\\Users\\you\\Pictures\\my-photos.');
-  const names = fs.readdirSync(folder).filter((n) => PHOTO_FILE.test(n)).sort();
-  if (!names.length) throw new Error('No .jpg, .png or .webp photos in that folder.');
-  const items = names.map((n) => ({ n, t: takenAtFromName(n) ?? Math.round(fs.statSync(path.join(folder, n)).mtimeMs) })).sort((a, b) => a.t - b.t);
-  let added = 0;
-  const failed: string[] = [];
-  const notMoved: string[] = [];
-  if (moveTo) fs.mkdirSync(moveTo, { recursive: true });
-  for (const { n, t } of items) {
-    try {
-      await importOwnPhoto(fs.readFileSync(path.join(folder, n)), t);
-      added += 1;
-    } catch {
-      failed.push(n);
-      continue;
-    }
-    // The photo is in the pool now: a move that fails must not count it as failed (it would be added again next time).
-    if (moveTo) {
-      const from = path.join(folder, n);
-      const to = path.join(moveTo, fs.existsSync(path.join(moveTo, n)) ? `${Date.now()}-${n}` : n);
-      try {
-        try { fs.renameSync(from, to); } catch { fs.copyFileSync(from, to); fs.rmSync(from); }
-      } catch {
-        notMoved.push(n);
-      }
-    }
-  }
-  return { added, failed, ...(notMoved.length ? { notMoved } : {}) };
-}
-
-/** Adds the photos in the drop folder. */
-export const importDropFolder = () => { dropInfo(); return importOwnFolder(dropDir(), addedDir()); };
 
 export { datasetDir };

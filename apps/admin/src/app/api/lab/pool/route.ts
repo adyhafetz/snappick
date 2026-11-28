@@ -1,6 +1,6 @@
 import { CLASSES } from '@/lib/lab/classes';
 import { resolveEdits } from '@/lib/lab/server/community';
-import { approveWaiting, clearEdits, deletePhoto, dropInfo, importDropFolder, poolCounts, readPool, saveLabel } from '@/lib/lab/server/pool';
+import { approveWaiting, clearEdits, deletePhoto, poolCounts, readPool, saveLabel } from '@/lib/lab/server/pool';
 import { respond } from '@/lib/lab/server/respond';
 import { requireAdmin } from '@/lib/supabase-server';
 
@@ -10,7 +10,6 @@ const summary = (photos: ReturnType<typeof readPool>) => ({
   classes: CLASSES,
   photos: photos.map((p) => ({ ...p, sig: undefined })),
   counts: poolCounts(photos),
-  drop: dropInfo(),
 });
 
 /**
@@ -39,16 +38,6 @@ async function settleEdits(stems: string[], approved: boolean) {
 /** Every photo of the SnapPick pool with its items, status and source. */
 export async function GET() {
   return respond(() => summary(readPool()));
-}
-
-/** JSON { addFromFolder: true } adds the photos in the drop folder to the inbox (and moves them to "added"). */
-export async function POST(request: Request) {
-  return respond(async () => {
-    const body = (await request.json()) as { addFromFolder?: unknown };
-    if (body.addFromFolder !== true) throw new Error('What should be done?');
-    const done = await importDropFolder();
-    return { added: done.added, failed: done.failed, ...summary(readPool()) };
-  }, 400);
 }
 
 /**

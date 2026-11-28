@@ -19,7 +19,7 @@ ml/
   relabels/                                  tracked; your labelling decisions, <dataset id>.json
   data/                                      local only, ignored by Git
     public/<dataset id>/                     every downloaded public dataset, one folder each (e.g. public/malaysian-trash/)
-    my-photos/                               our own dataset: drop new photos in add-here/, then press Add on the Photos page
+    my-photos/                               our own dataset, filled by the admin's Photos page from Google Drive and the app
     models/<run name>/                       each run's model files and its label-check list
     lab-runs.json                            the lab's record of runs it started
 ```

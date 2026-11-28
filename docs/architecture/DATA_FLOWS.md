@@ -44,7 +44,7 @@ What each step uses:
 ```mermaid
 flowchart TD
   A["Scan photo uploaded by a consenting user"] --> B[("scans bucket + scans table")]
-  X["Admin own photos in ml/data/my-photos/add-here"] --> C
+  X["Admin own photos in Google Drive snappick/images"] --> C
   B -->|"Add: admin session pulls new scans"| C["Review inbox in the admin app: photo and the boxes the app found"]
   C --> D{"Admin decision"}
   D -->|"Approve"| E["Approved SnapPick photos"]
