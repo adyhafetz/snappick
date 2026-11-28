@@ -118,6 +118,48 @@ None of these photos was used in training. 151 of the 165 photos whose main mate
 
 For YOLO26 Small: plastic 62 of 71 both times, paper 46 then 45 of 54, glass 8 of 9 both times, metal 2 of 2 both times. Recyclable items shown as general waste went from 4 to 8. Limits: several photos show the same item, so they are not independent; the sample is small and from one home; the phone resizes pictures differently from the computer, and borderline photos can come out differently there (two of three green carrier bags were found on the computer or by the old model but showed nothing on the phone).
 
+### Precision, recall and F1
+
+Computed on 2026-11-28 from each run's best weights on the same test photos (fingerprint `135106ab241a52ad`, 1,627 photos, 2,864 boxes), at the confidence where the mean F1 over the six classes peaks.
+
+| Model | Precision | Recall | F1 | At confidence |
+|---|---|---|---|---|
+| YOLO26 Small | 79.4% | 71.8% | 75.2% | 0.41 |
+| YOLO26 Nano | 77.6% | 68.3% | 72.3% | 0.44 |
+| YOLO11 Small | 77.9% | 68.4% | 72.5% | 0.47 |
+| YOLO11 Nano | 75.2% | 67.2% | 70.6% | 0.41 |
+
+Precision, recall and F1 are means over the six classes. YOLO26 Small is highest on all three, so they support the same choice.
+
+YOLO26 Small per class:
+
+| Class | Precision | Recall | F1 |
+|---|---|---|---|
+| Plastic | 77.5% | 59.4% | 67.3% |
+| Glass | 83.4% | 81.8% | 82.6% |
+| Metal | 85.0% | 80.8% | 82.8% |
+| Paper | 80.9% | 78.8% | 79.8% |
+| Food waste | 77.4% | 65.8% | 71.2% |
+| General waste | 71.9% | 64.1% | 67.8% |
+
+### Confusion matrix (YOLO26 Small)
+
+Rows are what the model said, columns what the label says; counted at confidence 0.41 and IoU 0.5. The **Background** row holds labelled items it missed; the Background column holds detections where nothing is labelled.
+
+| Predicted \ Actual | Plastic | Glass | Metal | Paper | Food waste | General waste | Background |
+|---|---|---|---|---|---|---|---|
+| **Plastic** | **530** | 16 | 10 | 8 | 1 | 23 | 110 |
+| **Glass** | 19 | **246** | 4 | 0 | 0 | 1 | 30 |
+| **Metal** | 10 | 5 | **318** | 1 | 2 | 5 | 34 |
+| **Paper** | 6 | 1 | 2 | **304** | 2 | 17 | 48 |
+| **Food waste** | 1 | 1 | 0 | 0 | **285** | 4 | 77 |
+| **General waste** | 29 | 2 | 6 | 6 | 3 | **268** | 65 |
+| **Background** | 317 | 36 | 55 | 72 | 140 | 108 | – |
+
+Of 2,864 labelled items, 1,951 (68.1%) were found with the right class, 185 (6.5%) were found but given another class, and 728 (25.4%) were missed; there were also 364 detections with no matching label. The weakness is mainly **missed items**, most of all plastic (317 of 912), more than confusion between materials.
+
+**How and limits:** `ml/baseline/detection_metrics.py` rebuilds the test photos with the notebook's own preparation code, refuses to continue unless the photo fingerprint and the boxes per class match the run, and writes a `detection_metrics` key into each results file. It ran on a laptop CPU with Ultralytics 8.4.173, while training used 8.4.212; the recomputed mAP50 is within 0.12 points of the saved values and the tables above keep the training run's mAP. The numbers describe the PyTorch weights, not the TFLite file in the app, and the app uses its own confidence thresholds (0.8 confident, 0.25 uncertain), so what users see differs from this operating point. One training seed each.
+
 ## 6. Outcome
 
 **YOLO26 Small is the choice** (run `yolo26s-100ep-1`, 78.6% mAP50, 61.6% mAP50-95). It is the most accurate overall and wins five of the six classes (YOLO11 Small is 0.4 points ahead on metal). It is 2.7 points ahead of the next model on mAP50 and 2.0 points ahead on mAP50-95. YOLO26 Nano is the best choice if a smaller file matters: 75.8% at 9.8 MB, about the same score as YOLO11 Small at a quarter of the size.
@@ -140,6 +182,8 @@ The same four models were first trained on 2026-11-24 with labels that mostly ca
 **These two columns are not a like-for-like comparison.** The test photos are the same, but their labels changed too (plastic test boxes 969 to 912, general waste 362 to 426). In all four models the general-waste score went up and the plastic score went down. In a phone check the snack pack that started this now reads as general waste (89%), but soft clear or crumpled plastic is weak: some carrier bags and bubble wrap showed nothing or the wrong material. The ranking did not change at the top.
 
 ## 8. Caveats
+
+- **The test photos also guided training.** Early stopping and the choice of best epoch used the same photos the scores are reported on; there is no separate set the models never influenced. The scores are probably a little optimistic. All four were treated the same way, so the comparison between them holds.
 
 - **One seed per model.** The gap between Small and Nano is 1.5 points (YOLO11) and 2.8 points (YOLO26). The YOLO26 Small lead over YOLO11 Small is 2.7 points. Run-to-run noise with one seed is probably about 1 point (not measured), so the winner is likely but the order of the other three is not settled. Several seeds would be needed.
 - **Optimizer left on automatic.** The result files do not record which optimizer Ultralytics chose; YOLO26 may choose differently from YOLO11. Not verified.

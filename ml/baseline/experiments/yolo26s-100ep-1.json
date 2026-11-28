@@ -246,5 +246,128 @@
     "ms_best": 140.3,
     "ms_worst": 142.4,
     "measured_at": "2026-11-26"
+  },
+  "detection_metrics": {
+    "precision": 0.7938,
+    "recall": 0.7177,
+    "f1": 0.7524,
+    "best_conf": 0.4114,
+    "per_class": {
+      "plastic": {
+        "precision": 0.7754,
+        "recall": 0.5942,
+        "f1": 0.6728
+      },
+      "glass": {
+        "precision": 0.8339,
+        "recall": 0.8175,
+        "f1": 0.8256
+      },
+      "metal": {
+        "precision": 0.8504,
+        "recall": 0.8076,
+        "f1": 0.8285
+      },
+      "paper": {
+        "precision": 0.8094,
+        "recall": 0.7877,
+        "f1": 0.7984
+      },
+      "food_waste": {
+        "precision": 0.7743,
+        "recall": 0.6582,
+        "f1": 0.7115
+      },
+      "general_waste": {
+        "precision": 0.7193,
+        "recall": 0.6408,
+        "f1": 0.6778
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "plastic",
+        "glass",
+        "metal",
+        "paper",
+        "food_waste",
+        "general_waste",
+        "background"
+      ],
+      "rows": "predicted",
+      "iou": 0.5,
+      "conf": 0.4114,
+      "matrix": [
+        [
+          530,
+          16,
+          10,
+          8,
+          1,
+          23,
+          110
+        ],
+        [
+          19,
+          246,
+          4,
+          0,
+          0,
+          1,
+          30
+        ],
+        [
+          10,
+          5,
+          318,
+          1,
+          2,
+          5,
+          34
+        ],
+        [
+          6,
+          1,
+          2,
+          304,
+          2,
+          17,
+          48
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          285,
+          4,
+          77
+        ],
+        [
+          29,
+          2,
+          6,
+          6,
+          3,
+          268,
+          65
+        ],
+        [
+          317,
+          36,
+          55,
+          72,
+          140,
+          108,
+          0
+        ]
+      ]
+    },
+    "recomputed": {
+      "map50": 0.7848,
+      "map50_95": 0.6161,
+      "device": "cpu",
+      "ultralytics": "8.4.173"
+    }
   }
 }
