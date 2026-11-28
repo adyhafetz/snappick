@@ -35,9 +35,22 @@ This is a security-sensitive change; do it only for people who should see proof 
 | Disputes | `/disputes` | Opens the proof photo and the two sides, then upholds, rejects or closes a dispute (rules in [OPERATIONS.md](./OPERATIONS.md)). |
 | Release (Models) | `/models` | Lists model versions; makes one live with **Use**, resets to the built-in model, deletes a rejected one, or uploads a `.tflite` trained elsewhere. |
 | Detector steps | `/data`, `/review`, `/train`, `/results` | The model-improvement flow. Described in [DETECTOR_WORKFLOW.md](./DETECTOR_WORKFLOW.md). It needs the repository on the computer running the admin app. |
+| Evaluation | `/evaluation` | The project's test records, with CSV export (below). |
 | Sign-in | `/login` | Admin sign-in. |
 
 The Overview, Disputes and Release pages work from the database alone, so they also work from a hosted copy of the admin app. The Detector steps read and write the repository's `ml/` folder and Kaggle credentials in `apps/admin/.env.local`, so they only work when the admin app runs on the computer that holds the repository.
+
+## Evaluation
+
+Three tabs for the project's evaluation (accuracy, function and usability):
+
+| Tab | Shows | Source |
+|---|---|---|
+| ML metrics | mAP50, mAP50-95, size and phone speed per run; per class scores; precision, recall, F1 and the confusion matrix from the `detection_metrics` key of a results file (the four study runs have it; a new run needs `ml/baseline/detection_metrics.py`) | `ml/baseline/experiments/*.json`, so it needs the repository on the same computer |
+| Black-box tests | The test cases with expected and actual result, pass / fail / blocked, date and tester; add, edit, delete | `test_cases` table (52 starting cases, all not run) |
+| UAT + SUS | Responses by role and gender, task completion and ease, acceptance statements, mean, median, range and standard deviation of SUS for the app and the dashboard, comments; delete a response | `uat_responses` table, filled by the website's `/feedback` |
+
+A SUS score is: odd items (answer − 1), even items (5 − answer), summed and multiplied by 2.5. 68 is the commonly cited average. The CSV files open in Excel.
 
 ## Configuration
 

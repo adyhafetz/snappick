@@ -106,6 +106,7 @@ erDiagram
 | Models | `model_versions` | The registry: version, status, rollout percent, SHA-256, size, scores, storage path. |
 | Assistant | `instruction_cache`, `llm_usage` | Cached SnapBot answers; one row per language-model call, used for the per-user limit. |
 | Safety and audit | `reports`, `audit_log` | Reserved for a future "report a user" feature (no app code uses it yet); admin actions. |
+| Evaluation | `uat_responses`, `test_cases` | Anonymous answers from the website's feedback form; the black-box test cases and their latest results (migrations `20261128000100` and `20261128000200`). |
 | Public statistics | `public_meta`, `public_stats_period`, `public_stats_monthly`, `public_stats_materials` | Hourly snapshots read by the public website. |
 
 Row level security is **on for every table**.
@@ -129,6 +130,8 @@ Writes to the pickup tables go through RPC functions, not direct updates. The po
 | `reports` | A reporter can insert and read their own; only admins change them (migration `20261124000500`). |
 | `pbt_rule_sets`, `perak_districts` | Signed-in users read; admins write. |
 | `llm_usage`, `audit_log` | Admins only. |
+| `uat_responses` | Admins read and delete. Nobody inserts directly: anyone (also `anon`) submits through `submit_uat_response`. |
+| `test_cases` | Admins only. |
 | `instruction_cache` | RLS on with no policy: only the service role (the edge function) touches it. |
 | `public_*` | Anyone (anon and signed-in) can read. |
 
@@ -143,6 +146,7 @@ All are `security definer` unless noted. Functions called by users check `auth.u
 | Scheduled | `expire_unstarted_pickup_claims`, `auto_complete_pickups`, `expire_overdue_pickups`, `refresh_public_stats` |
 | Models | `get_eligible_model_for_user`, `compute_user_rollout_bucket` (not `security definer`), `admin_approve_model_version`, `admin_rollback_model_version`, `admin_delete_model_version` |
 | Accounts and stats | `handle_new_user`, `delete_user_account`, `get_home_stats`, `is_admin`, `get_public_districts`, `get_public_range_stats` |
+| Evaluation | `submit_uat_response` (callable without sign-in; checks consent, lists and SUS values; refuses more than 300 responses an hour) |
 | Triggers and helpers | `prevent_profile_privilege_escalation`, `notify_pickup_status_change`, `broadcast_pickup_marketplace_refresh`, `set_updated_at`, `public_stats_hide_small_counts` |
 
 `get_eligible_model_for_user` and `compute_user_rollout_bucket` are not callable by `anon` (migration `20261124000400`).

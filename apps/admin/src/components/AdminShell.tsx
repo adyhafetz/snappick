@@ -13,6 +13,7 @@ import {
   Play,
   BarChart3,
   AlertTriangle,
+  ClipboardList,
   LogOut,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -36,6 +37,10 @@ const NAV_GROUPS = [
       { title: 'Compare', href: '/results', icon: BarChart3 },
       { title: 'Release', href: '/models', icon: Cpu },
     ],
+  },
+  {
+    heading: 'Project',
+    items: [{ title: 'Evaluation', href: '/evaluation', icon: ClipboardList }],
   },
 ];
 
