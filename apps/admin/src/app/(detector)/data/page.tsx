@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, FolderOpen, Lock, RefreshCw } from 'lucide-react';
 import { ClassBars } from '@/components/lab/ClassBars';
+import { DriveCard } from '@/components/lab/DriveCard';
 import { NewPhotosBar } from '@/components/lab/NewPhotosBar';
 import type { CommunitySync } from '@/lib/lab/server/community';
 import type { PoolCounts } from '@/lib/lab/server/pool';
@@ -126,6 +127,8 @@ export default function PhotosPage() {
           </>
         }
       />
+
+      <DriveCard onAdded={load} />
 
       {setup && (
         <>

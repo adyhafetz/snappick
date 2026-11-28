@@ -17,7 +17,7 @@ const COPY = {
     blurb: 'One photo tells you what’s recyclable. One tap gets it collected from your door.',
     explore: 'Explore',
     more: 'SnapPick',
-    links: { how: 'How it works', who: 'Who it’s for', news: 'News', download: 'Download', about: 'About', privacy: 'Privacy and policy', feedback: 'Give feedback' },
+    links: { how: 'How it works', who: 'Who it’s for', news: 'News', download: 'Download', about: 'About', privacy: 'Privacy and policy', terms: 'Terms of service', feedback: 'Give feedback' },
   },
   ms: {
     nav: [
@@ -32,7 +32,7 @@ const COPY = {
     blurb: 'Satu foto beritahu anda apa yang boleh dikitar semula. Satu sentuhan, ia dikutip dari depan rumah anda.',
     explore: 'Teroka',
     more: 'SnapPick',
-    links: { how: 'Cara ia berfungsi', who: 'Untuk siapa', news: 'Berita', download: 'Muat turun', about: 'Tentang', privacy: 'Privasi dan polisi', feedback: 'Beri maklum balas' },
+    links: { how: 'Cara ia berfungsi', who: 'Untuk siapa', news: 'Berita', download: 'Muat turun', about: 'Tentang', privacy: 'Privasi dan polisi', terms: 'Terma perkhidmatan', feedback: 'Beri maklum balas' },
   },
 };
 
@@ -90,6 +90,7 @@ export async function SiteFooter() {
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link href="/about" className="hover:text-white">{t.links.about}</Link></li>
             <li><Link href="/privacy" className="hover:text-white">{t.links.privacy}</Link></li>
+            <li><Link href="/terms" className="hover:text-white">{t.links.terms}</Link></li>
             <li><Link href="/feedback" className="hover:text-white">{t.links.feedback}</Link></li>
           </ul>
         </div>

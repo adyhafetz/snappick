@@ -31,10 +31,24 @@ services:
       args:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set it in deploy/.env}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set it in deploy/.env}
+    environment:
+      # Used to come back from Google after connecting Drive.
+      ADMIN_URL: ${ADMIN_URL:-}
+      GOOGLE_DRIVE_CLIENT_ID: ${GOOGLE_DRIVE_CLIENT_ID:-}
+      GOOGLE_DRIVE_CLIENT_SECRET: ${GOOGLE_DRIVE_CLIENT_SECRET:-}
+      # For starting training runs; empty: the Train page cannot start one.
+      KAGGLE_USERNAME: ${KAGGLE_USERNAME:-}
+      KAGGLE_KEY: ${KAGGLE_KEY:-}
+      KAGGLE_BASELINE_SLUG: ${KAGGLE_BASELINE_SLUG:-}
+    volumes:
+      - ml-data:/repo/ml/data
+      - ml-experiments:/repo/ml/baseline/experiments
+      - ml-relabels:/repo/ml/relabels
+      - ml-pipelines:/repo/ml/pipelines
     ports:
       - "127.0.0.1:3001:3001"
     restart: unless-stopped
-    mem_limit: 512m
+    mem_limit: 768m
 
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -46,3 +60,10 @@ services:
       - web
       - admin
     restart: unless-stopped
+
+# What the Detector writes. Removing these deletes photos, weights and results kept only on the server.
+volumes:
+  ml-data:
+  ml-experiments:
+  ml-relabels:
+  ml-pipelines:

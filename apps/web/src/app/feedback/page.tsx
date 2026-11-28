@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { FeedbackForm } from '@/components/FeedbackForm';
+import { deviceLabel } from '@/lib/devices';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import { pick } from '@/i18n/core';
 import { getLang } from '@/i18n/server';
@@ -20,7 +21,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
   const t = pick(await getLang(), COPY);
   const query = await searchParams;
   const source = query.source === 'app' ? 'app' : 'web';
-  const device = typeof query.device === 'string' ? query.device.slice(0, 60) : '';
+  const device = typeof query.device === 'string' ? deviceLabel(query.device) : '';
   return (
     <>
       <SiteHeader />

@@ -15,4 +15,5 @@ export const PAGES: { path: string; priority: number; changeFrequency: 'daily' |
   { path: '/download', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/about', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/privacy', priority: 0.4, changeFrequency: 'monthly' },
+  { path: '/terms', priority: 0.3, changeFrequency: 'monthly' },
 ];

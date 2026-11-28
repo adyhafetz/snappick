@@ -124,6 +124,11 @@ export default async function Privacy() {
             </section>
 
             <section>
+              <H2 id="google">{title('google')}</H2>
+              <List items={t.google} />
+            </section>
+
+            <section>
               <H2 id="keep">{title('keep')}</H2>
               <List items={t.keep} />
             </section>

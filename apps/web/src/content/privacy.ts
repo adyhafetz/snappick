@@ -24,6 +24,8 @@ export interface PrivacyCopy {
   keep: string[];
   rights: string[];
   security: string[];
+  /** What is received from Google, for the sign-in screen and the administrator's Google Drive connection. */
+  google: string[];
   policy: [string, string[]][];
   changes: string;
 }
@@ -43,6 +45,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       ['use', 'How we use it'],
       ['who', 'Who can see what'],
       ['third', 'Services we use'],
+      ['google', 'Information from Google'],
       ['keep', 'How long we keep it'],
       ['rights', 'Your choices'],
       ['security', 'Security'],
@@ -80,7 +83,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
     ],
     third: [
       ['Supabase', 'Hosts the database, sign-in and photo storage.'],
-      ['Google', 'Only if you choose Google sign-in.'],
+      ['Google', 'Only if you choose Google sign-in; Google Drive for the administrator’s own training photos.'],
       ['Firebase Cloud Messaging', 'Delivers notifications. It receives your device token and a short message such as “Your pickup is completed”, never your address or photos.'],
       ['OpenAI', 'Writes SnapBot’s answers. It receives the question you type, never your photos, address or account details. Do not type personal details into SnapBot.'],
       ['Map tiles', 'The map is drawn from public map tiles. Your exact pickup point is never sent to a map or routing service.'],
@@ -101,6 +104,13 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       'Every table is protected so people can read only what is theirs or what they are allowed to see.',
       'Exact addresses live in one private table and reach a collector only through a checked request, once the pickup starts.',
       'Photos are stored privately and shown through short-lived links.',
+    ],
+    google: [
+      'Google sign-in gives SnapPick your name, email address and basic profile. They are used only to create and sign in to your account.',
+      'The administrator dashboard can connect the project owner’s own Google Drive. Only the owner can do this; it never asks other users for access to their Drive.',
+      'Through that connection SnapPick creates a “snappick” folder with an “images” folder, saves the owner’s training photos there, and reads the photos in that folder to prepare them for training. It does not read, change or delete other files in the Drive.',
+      'The connection token is kept on the SnapPick server, is not shared, and is removed when the owner disconnects. Access can also be removed at any time in the Google account’s security settings.',
+      'SnapPick’s use and transfer of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements. Google data is not sold, used for advertising, or used to train general-purpose AI models.',
     ],
     policy: [
       ['What can be offered for pickup', [
@@ -140,6 +150,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       ['use', 'Cara ia digunakan'],
       ['who', 'Siapa boleh melihat apa'],
       ['third', 'Perkhidmatan yang digunakan'],
+      ['google', 'Maklumat daripada Google'],
       ['keep', 'Tempoh simpanan'],
       ['rights', 'Pilihan anda'],
       ['security', 'Keselamatan'],
@@ -177,7 +188,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
     ],
     third: [
       ['Supabase', 'Menempatkan pangkalan data, log masuk dan storan foto.'],
-      ['Google', 'Hanya jika anda memilih log masuk Google.'],
+      ['Google', 'Hanya jika anda memilih log masuk Google; Google Drive untuk foto latihan pentadbir sendiri.'],
       ['Firebase Cloud Messaging', 'Menghantar pemberitahuan. Ia menerima token peranti dan mesej ringkas seperti “Kutipan anda selesai”, bukan alamat atau foto anda.'],
       ['OpenAI', 'Menulis jawapan SnapBot. Ia menerima soalan yang anda taip, bukan foto, alamat atau butiran akaun. Jangan taip butiran peribadi kepada SnapBot.'],
       ['Jubin peta', 'Peta dilukis daripada jubin peta awam. Titik kutipan tepat anda tidak pernah dihantar kepada perkhidmatan peta atau laluan.'],
@@ -198,6 +209,13 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       'Setiap jadual dilindungi supaya orang hanya boleh membaca kepunyaan mereka atau yang dibenarkan.',
       'Alamat tepat berada dalam satu jadual peribadi dan sampai kepada pengutip hanya melalui permintaan yang disemak, selepas kutipan bermula.',
       'Foto disimpan secara peribadi dan dipaparkan melalui pautan jangka pendek.',
+    ],
+    google: [
+      'Log masuk Google memberi SnapPick nama, alamat e-mel dan profil asas anda. Ia digunakan hanya untuk mencipta dan log masuk ke akaun anda.',
+      'Papan pentadbir boleh menyambung Google Drive milik pemilik projek sendiri. Hanya pemilik boleh melakukannya; ia tidak pernah meminta pengguna lain mengakses Drive mereka.',
+      'Melalui sambungan itu SnapPick mencipta folder “snappick” dengan folder “images”, menyimpan foto latihan pemilik di situ, dan membaca foto dalam folder itu untuk menyediakannya bagi latihan. Ia tidak membaca, mengubah atau memadam fail lain dalam Drive.',
+      'Token sambungan disimpan pada pelayan SnapPick, tidak dikongsi, dan dibuang apabila pemilik memutuskan sambungan. Akses juga boleh dibuang bila-bila masa dalam tetapan keselamatan akaun Google.',
+      'Penggunaan dan pemindahan maklumat yang diterima daripada API Google oleh SnapPick mematuhi Dasar Data Pengguna Perkhidmatan API Google, termasuk keperluan Penggunaan Terhad. Data Google tidak dijual, tidak digunakan untuk pengiklanan, dan tidak digunakan untuk melatih model AI umum.',
     ],
     policy: [
       ['Apa yang boleh diminta untuk dikutip', [

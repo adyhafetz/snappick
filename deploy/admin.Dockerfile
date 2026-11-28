@@ -1,6 +1,6 @@
-# The admin (apps/admin). Build from the repository root: see deploy/README.md. The Evaluation page reads the results
-# files in ml/ and the app's model manifest, so both are copied. The Detector's training and photo pages need the
-# developer's computer (datasets, weights, Kaggle key) and are not usable here.
+# The admin (apps/admin). Build from the repository root: see deploy/README.md. The Evaluation page and the Detector
+# read ml/ and the app's model manifest, so both are copied. What the Detector writes (photos, weights, runs, results,
+# review decisions, recipes) lives in volumes, so a rebuild keeps it.
 FROM node:22-bookworm-slim
 WORKDIR /repo/apps/admin
 
@@ -18,7 +18,10 @@ ENV NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=1536
 RUN npm run build
 
 ENV NODE_ENV=production NODE_OPTIONS=
-RUN chown -R node:node .next
+# A second copy of the results and review files from Git: at start, files the volume does not have yet are added to it.
+RUN mkdir -p /repo/ml/data /repo/ml/pipelines /repo/seed \
+  && cp -r /repo/ml/baseline/experiments /repo/ml/relabels /repo/seed/ \
+  && chown -R node:node .next /repo/ml
 USER node
 EXPOSE 3001
-CMD ["npm", "run", "start"]
+CMD ["sh", "-c", "cp -rn /repo/seed/experiments/. /repo/ml/baseline/experiments/; cp -rn /repo/seed/relabels/. /repo/ml/relabels/; exec npm run start"]

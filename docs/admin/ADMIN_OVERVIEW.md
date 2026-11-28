@@ -38,7 +38,7 @@ This is a security-sensitive change; do it only for people who should see proof 
 | Evaluation | `/evaluation` | The project's test records, with CSV export (below). |
 | Sign-in | `/login` | Admin sign-in. |
 
-The Overview, Disputes and Release pages work from the database alone, so they also work from a hosted copy of the admin app. The Detector steps read and write the repository's `ml/` folder and Kaggle credentials in `apps/admin/.env.local`, so they only work when the admin app runs on the computer that holds the repository.
+The Overview, Disputes and Release pages work from the database alone. The Detector steps read and write the `ml/` folder and use the Kaggle credentials in the admin's server-side settings: on the developer's computer that is the repository, and on the server it is kept in Docker volumes ([deploy/README.md](../../deploy/README.md)).
 
 ## Evaluation
 
@@ -52,6 +52,14 @@ Three tabs for the project's evaluation (accuracy, function and usability):
 
 A SUS score is: odd items (answer − 1), even items (5 − answer), summed and multiplied by 2.5. 68 is the commonly cited average. The CSV files open in Excel.
 
+## Google Drive (your own photos)
+
+On the Detector's **Photos** page the owner can connect Google Drive. The admin finds or creates `snappick/images`. **Upload photos** saves photos there and adds them to Review; **Add new from Drive** brings in photos dropped into the folder with the Drive app (JPEG, PNG or WebP under 25 MB, each file once). Photos from app users stay in Supabase.
+
+- OAuth as the owner (not a service account), with `drive.file` and `drive.readonly`. The second is a **restricted** scope: Google shows an "unverified app" warning, which the owner accepts for their own account. The admin reads only that folder, although the permission itself covers the whole Drive.
+- The refresh token is stored on the admin server (`ml/data/google-drive.json`), encrypted with a key made from the client secret. **Disconnect** deletes it and revokes it at Google.
+- Set `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET` and `ADMIN_URL`. That client's consent screen must be **In production**, otherwise Google ends the connection after 7 days.
+
 ## Configuration
 
 `apps/admin/.env.local` (copy `.env.example`):
@@ -61,7 +69,7 @@ A SUS score is: odd items (answer − 1), even items (5 − answer), summed and 
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public values; same project as the phone app. |
 | `KAGGLE_USERNAME`, `KAGGLE_KEY`, optional `KAGGLE_BASELINE_SLUG` | Only for starting training runs on Kaggle (see [RUNNING_TRAINING.md](../ml/RUNNING_TRAINING.md)). Never leave the admin app. |
 
-Only public values may use the `NEXT_PUBLIC_` prefix. The service-role key and the OpenAI key never enter the admin app (AGENTS.md rule 5). AI label suggestions go through the `ai-label` Supabase edge function, which keeps the OpenAI key in Supabase secrets; see [BACKEND_AND_SECURITY.md](../architecture/BACKEND_AND_SECURITY.md).
+Only public values may use the `NEXT_PUBLIC_` prefix. The Drive client secret and the Kaggle key are server-side only. The service-role key and the OpenAI key never enter the admin app (AGENTS.md rule 5). AI label suggestions go through the `ai-label` Supabase edge function, which keeps the OpenAI key in Supabase secrets; see [BACKEND_AND_SECURITY.md](../architecture/BACKEND_AND_SECURITY.md).
 
 ## How the pieces connect
 

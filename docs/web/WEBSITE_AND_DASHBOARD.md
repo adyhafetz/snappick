@@ -38,6 +38,7 @@ npm test                          # unit tests
 | `/download` | APK button with version, size and SHA-256 (or a “coming soon” note), what you need, four install steps, the permissions the app asks for, and how to install, check, update and remove it safely. |
 | `/about` | Mission, why it matters (54% and 82.5%), how it works, principles, technology, pilot status and data credits. |
 | `/privacy` | Last-updated date, contents list, a short summary, what is collected, how it is used, who can see what (table), services used, retention, the user's choices, security, the community policy, and changes. Written from the app's behaviour ([../architecture/PRIVACY.md](../architecture/PRIVACY.md)); a plain-language description, **not reviewed legal terms**. Update the date when it changes. |
+| `/terms` | Terms of service in both languages (`src/content/terms.ts`), plain language, **not reviewed by a lawyer**. Google's sign-in screen links to it and to `/privacy`, which has an “Information from Google” section. |
 | `/feedback` | The evaluation form (below). Not indexed by search engines. |
 | `/api/range`, `/api/report`, `/api/snapbot` | Server routes used by the dashboard (below). |
 | `/api/feedback` | Checks a feedback submission and stores it with `submit_uat_response`. |

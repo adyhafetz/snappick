@@ -10,7 +10,7 @@ The website (`apps/web`) and the admin (`apps/admin`) run on one Linux server in
 ## First time
 
 1. On the server: `git clone https://github.com/adyhafetz/snappick.git ~/snappick`.
-2. `cd ~/snappick/deploy && cp .env.example .env && chmod 600 .env`, then fill it in. Only public values and the two secrets it lists; **never** the service-role, OpenAI or Kaggle keys.
+2. `cd ~/snappick/deploy && cp .env.example .env && chmod 600 .env`, then fill it in. Public values and the secrets it lists (tunnel token, dashboard secret and, for the admin, the Google Drive client secret and Kaggle key); **never** the service-role or OpenAI keys.
 3. Build one at a time on a small server (2 GB memory with swap is enough): `docker compose build web`, then `docker compose build admin`.
 4. In Cloudflare, create a tunnel, copy its token into `TUNNEL_TOKEN`, and add the two public hostnames above.
 5. `docker compose --profile tunnel up -d`.
@@ -34,7 +34,8 @@ curl -I http://127.0.0.1:3002/
 
 ## Limits
 
-- The hosted admin shows Overview, Disputes, Release and Evaluation. The Detector's photo, review, training and compare work needs the developer's computer (datasets, weights, Kaggle key).
-- **ML metrics** show the results files as they were at the last build.
-- The admin is reachable by anyone who knows the address; only an admin account gets past sign-in. Cloudflare Access can add a second lock.
+- The Detector works here with your own photos (through Google Drive) and the Kaggle key: add photos, review, retrain, compare, release. Looking at or relabelling the **public** dataset photos still needs a computer that has them in `ml/data/public`.
+- The server is the home of what the live admin writes (volumes `ml-data`, `ml-experiments`, `ml-relabels`, `ml-pipelines`). It does not flow back into Git by itself, and a newer version in Git of a file the volume already has is **not** copied over. Do not work on the same photos in the local and the live admin.
+- **Back up** those volumes, for example: `docker run --rm -v snappick_ml-data:/d -v $HOME:/b busybox tar -czf /b/snappick-ml-data.tgz -C /d .`
+- The admin is reachable by anyone who knows the address; only an admin account gets past sign-in. It can start training runs and reach your Drive photos, so adding **Cloudflare Access** as a second lock is recommended.
 - The website's rate limit is kept in memory and resets when the container restarts.
