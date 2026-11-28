@@ -8,12 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { hasRequiredConsents } from '@/lib/consent';
 import { useAuth } from '@/providers/AuthProvider';
+import { tr } from '@/lib/i18n';
 
 export default function Index() {
   const { loading, session, profile, profileLoading, profileError, refreshProfile } = useAuth();
 
   if (loading || (session && profileLoading)) {
-    return <LoadingScreen message="Checking account status..." />;
+    return <LoadingScreen message={tr('Checking account status...')} />;
   }
 
   if (!session) {
@@ -28,7 +29,7 @@ export default function Index() {
             <AlertCircle size={28} color="#b42318" />
           </View>
           <Text className="text-xl font-bold text-foreground mb-2 text-center">
-            Something went wrong
+            {tr('Something went wrong')}
           </Text>
           <Text className="text-sm text-muted-foreground text-center mb-6 leading-relaxed">
             {profileError}
@@ -39,7 +40,7 @@ export default function Index() {
             className="gap-2"
           >
             <RefreshCw size={16} color="#183e48" />
-            <Text className="font-semibold">Try again</Text>
+            <Text className="font-semibold">{tr('Try again')}</Text>
           </Button>
         </View>
       </View>

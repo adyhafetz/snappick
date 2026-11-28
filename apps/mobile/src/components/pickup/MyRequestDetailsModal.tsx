@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { formatRating } from '@/lib/pickup/rating';
 import { collectorPlaceholder } from '@/lib/pickup/status';
+import { msg, tr } from '@/lib/i18n';
 
 export type MyRequestItem = {
   id: string;
@@ -50,12 +51,12 @@ type MyRequestDetailsModalProps = {
 };
 
 const RECEIPT_CLASSES = [
-  { id: 'plastic', label: 'Plastic' },
-  { id: 'glass', label: 'Glass' },
-  { id: 'metal', label: 'Metal' },
-  { id: 'paper', label: 'Paper & cardboard' },
-  { id: 'food_waste', label: 'Food waste' },
-  { id: 'general_waste', label: 'General waste' },
+  { id: 'plastic', label: msg('Plastic') },
+  { id: 'glass', label: msg('Glass') },
+  { id: 'metal', label: msg('Metal') },
+  { id: 'paper', label: msg('Paper & cardboard') },
+  { id: 'food_waste', label: msg('Food waste') },
+  { id: 'general_waste', label: msg('General waste') },
 ] as const;
 
 export function MyRequestDetailsModal({
@@ -127,14 +128,14 @@ export function MyRequestDetailsModal({
               </View>
               <View>
                 <Text className="text-base font-bold text-foreground">
-                  {request.district_name ?? 'Perak area'}
+                  {request.district_name ?? tr('Perak area')}
                 </Text>
               </View>
             </View>
             <AnimatedPressable
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Close request details dialog"
+              accessibilityLabel={tr('Close request details dialog')}
               className="h-9 w-9 items-center justify-center rounded-full bg-secondary/80"
             >
               <X size={16} color="#5b7072" />
@@ -151,10 +152,10 @@ export function MyRequestDetailsModal({
                   </View>
                   <View className="flex-1">
                     <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                      Requester
+                      {tr('Requester')}
                     </Text>
                     <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
-                      {request.requester_name ?? 'Resident'}
+                      {request.requester_name ?? tr('Resident')}
                     </Text>
                   </View>
                 </View>
@@ -167,7 +168,7 @@ export function MyRequestDetailsModal({
                   </View>
                   <View className="flex-1">
                     <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                      Collector
+                      {tr('Collector')}
                     </Text>
                     <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
                       {request.collector_name ?? collectorPlaceholder(request.status)}
@@ -187,7 +188,7 @@ export function MyRequestDetailsModal({
                         </Text>
                       </>
                     ) : (
-                      <Text className="text-xs font-bold text-muted-foreground">New</Text>
+                      <Text className="text-xs font-bold text-muted-foreground">{tr('New')}</Text>
                     )}
                   </View>
                 )}
@@ -201,11 +202,11 @@ export function MyRequestDetailsModal({
                 <View className="flex-row items-center gap-1.5">
                   <Layers size={14} color="#19806d" strokeWidth={2.2} />
                   <Text className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                    Item
+                    {tr('Item')}
                   </Text>
                 </View>
                 <Text className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                  Quantity
+                  {tr('Quantity')}
                 </Text>
               </View>
 
@@ -225,7 +226,7 @@ export function MyRequestDetailsModal({
                         hasItem ? 'font-bold text-foreground' : 'font-medium text-muted-foreground'
                       }`}
                     >
-                      {item.label}
+                      {tr(item.label)}
                     </Text>
                     <View
                       className={`min-w-[28px] h-6 px-2 rounded-lg items-center justify-center ${
@@ -248,7 +249,7 @@ export function MyRequestDetailsModal({
 
               {/* Receipt Total Footer */}
               <View className="flex-row items-center justify-between pt-3 mt-1 border-t-2 border-dashed border-border/60">
-                <Text className="text-sm font-black text-foreground">Total Items</Text>
+                <Text className="text-sm font-black text-foreground">{tr('Total Items')}</Text>
                 <Text className="text-base font-black text-primary">{totalItems}</Text>
               </View>
             </View>
@@ -268,7 +269,7 @@ export function MyRequestDetailsModal({
                       className="flex-1 h-11 rounded-2xl border-border/80 bg-secondary/30 flex-row items-center justify-center gap-1.5"
                     >
                       <RotateCcw size={15} color="#5b7072" />
-                      <Text className="text-xs font-bold text-foreground">Release Pickup</Text>
+                      <Text className="text-xs font-bold text-foreground">{tr('Release Pickup')}</Text>
                     </Button>
                   )}
                   {onStartPickup && (
@@ -278,7 +279,7 @@ export function MyRequestDetailsModal({
                       className="flex-1 h-11 rounded-2xl bg-primary flex-row items-center justify-center gap-1.5 shadow-xs"
                     >
                       <Play size={14} color="#ffffff" fill="#ffffff" />
-                      <Text className="text-xs font-bold text-white">Start Pickup</Text>
+                      <Text className="text-xs font-bold text-white">{tr('Start Pickup')}</Text>
                     </Button>
                   )}
                 </View>
@@ -293,7 +294,7 @@ export function MyRequestDetailsModal({
                   className="w-full h-11 rounded-2xl border-destructive/25 bg-destructive/5 flex-row items-center justify-center gap-2"
                 >
                   <Ban size={15} color="#b42318" />
-                  <Text className="text-xs font-bold text-destructive">Cancel Request</Text>
+                  <Text className="text-xs font-bold text-destructive">{tr('Cancel Request')}</Text>
                 </Button>
               ) : null}
             </View>

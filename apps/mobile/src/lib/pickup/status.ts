@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 export type PickupRole = 'requester' | 'collector';
 
 export interface StatusConfig {
@@ -20,34 +21,34 @@ export function isStatusActive(status: string): boolean {
 
 /** What to show for the collector when there is no collector name. */
 export function collectorPlaceholder(status: string): string {
-  if (status === 'pending') return 'Looking for Collector';
-  if (status === 'cancelled' || status === 'expired' || status === 'not_collected') return 'No collector';
-  return 'Assigned Collector';
+  if (status === 'pending') return tr('Looking for Collector');
+  if (status === 'cancelled' || status === 'expired' || status === 'not_collected') return tr('No collector');
+  return tr('Assigned Collector');
 }
 
 export function getStatusLabel(status: string, role: PickupRole = 'requester'): string {
   switch (status) {
     case 'pending':
-      return 'Pending';
+      return tr('Pending');
     case 'accepted':
-      return role === 'requester' ? 'Assigned' : 'Claimed';
+      return role === 'requester' ? tr('Assigned') : tr('Claimed');
     case 'in_progress':
-      return 'In Progress';
+      return tr('In Progress');
     case 'awaiting_confirmation':
-      return role === 'requester' ? 'Confirm Pickup' : 'Waiting for Confirmation';
+      return role === 'requester' ? tr('Confirm Pickup') : tr('Waiting for Confirmation');
     case 'confirmed':
     case 'completed':
-      return 'Completed';
+      return tr('Completed');
     case 'cancelled':
-      return 'Cancelled';
+      return tr('Cancelled');
     case 'disputed':
-      return 'Disputed';
+      return tr('Disputed');
     case 'not_collected':
-      return 'Not Collected';
+      return tr('Not Collected');
     case 'expired':
-      return 'Expired';
+      return tr('Expired');
     default:
-      return status ? status.replaceAll('_', ' ') : 'Unknown';
+      return status ? status.replaceAll('_', ' ') : tr('Unknown');
   }
 }
 

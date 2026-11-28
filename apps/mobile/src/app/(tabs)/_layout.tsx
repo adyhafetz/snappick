@@ -7,13 +7,14 @@ import { Home, History, ScanLine, MapPin, User } from 'lucide-react-native';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { hasRequiredConsents } from '@/lib/consent';
 import { useAuth } from '@/providers/AuthProvider';
+import { tr } from '@/lib/i18n';
 
 export default function TabsLayout() {
   const { loading, session, profile, profileLoading } = useAuth();
   const insets = useSafeAreaInsets();
 
   if (!loading && !session) return <Redirect href="/(auth)/sign-in" />;
-  if (session && profileLoading) return <LoadingScreen message="Loading..." />;
+  if (session && profileLoading) return <LoadingScreen message={tr('Loading...')} />;
   if (session && !hasRequiredConsents(profile)) return <Redirect href="/(consent)/image-storage" />;
 
   return (
@@ -41,7 +42,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: tr('Home'),
           tabBarIcon: ({ color, focused }) => (
             <View className="h-8 w-12 items-center justify-center">
               <Home size={20} color={color} strokeWidth={focused ? 2.4 : 1.8} />
@@ -52,7 +53,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="activity"
         options={{
-          title: 'Activity',
+          title: tr('Activity'),
           tabBarIcon: ({ color, focused }) => (
             <View className="h-8 w-12 items-center justify-center">
               <History size={20} color={color} strokeWidth={focused ? 2.4 : 1.8} />
@@ -63,7 +64,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="scan"
         options={{
-          title: 'Scan',
+          title: tr('Scan'),
           tabBarIcon: ({ color, focused }) => (
             <View className="h-8 w-12 items-center justify-center">
               <ScanLine size={20} color={color} strokeWidth={focused ? 2.4 : 1.8} />
@@ -74,7 +75,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="collect"
         options={{
-          title: 'Collect',
+          title: tr('Collect'),
           tabBarIcon: ({ color, focused }) => (
             <View className="h-8 w-12 items-center justify-center">
               <MapPin size={20} color={color} strokeWidth={focused ? 2.4 : 1.8} />
@@ -85,7 +86,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: tr('Profile'),
           tabBarIcon: ({ color, focused }) => (
             <View className="h-8 w-12 items-center justify-center">
               <User size={20} color={color} strokeWidth={focused ? 2.4 : 1.8} />

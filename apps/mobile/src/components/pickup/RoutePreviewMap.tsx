@@ -9,6 +9,7 @@ import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { estimateRoute, type RouteInfo } from '@/lib/pickup/routing';
+import { tr } from '@/lib/i18n';
 
 const MAP_STYLE = process.env.EXPO_PUBLIC_MAP_STYLE_URL?.trim() || 'https://tiles.openfreemap.org/styles/liberty';
 
@@ -116,20 +117,20 @@ export function RoutePreviewMap({ destination, onNavigateNative }: RoutePreviewM
           </View>
           <View className="flex-1">
             <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              Route & Destination
+              {tr('Route & Destination')}
             </Text>
             {loading ? (
               <View className="flex-row items-center gap-1.5 mt-0.5">
                 <ActivityIndicator size="small" color="#19806d" />
-                <Text className="text-xs font-semibold text-muted-foreground">Locating you...</Text>
+                <Text className="text-xs font-semibold text-muted-foreground">{tr('Locating you...')}</Text>
               </View>
             ) : routeInfo ? (
               <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>
-                {`About ${routeInfo.distanceFormatted} away • ~${routeInfo.durationFormatted} by car`}
+                {tr('About {distance} away • ~{duration} by car', { distance: routeInfo.distanceFormatted, duration: routeInfo.durationFormatted })}
               </Text>
             ) : (
               <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>
-                {destination.street || 'Destination Coordinates'}
+                {destination.street || tr('Destination Coordinates')}
               </Text>
             )}
           </View>
@@ -190,7 +191,7 @@ export function RoutePreviewMap({ destination, onNavigateNative }: RoutePreviewM
         {/* Recenter button floating on bottom right of the map */}
         <AnimatedPressable
           accessibilityRole="button"
-          accessibilityLabel="Recenter route view"
+          accessibilityLabel={tr('Recenter route view')}
           onPress={fitRouteBounds}
           className="absolute bottom-3 right-3 h-10 w-10 rounded-2xl bg-card/95 border border-border/80 items-center justify-center shadow-md active:opacity-80"
         >
@@ -205,7 +206,7 @@ export function RoutePreviewMap({ destination, onNavigateNative }: RoutePreviewM
           className="w-full h-12 rounded-2xl flex-row items-center justify-center gap-2 bg-primary"
         >
           <MapPinned size={18} color="#ffffff" />
-          <Text className="text-sm font-bold text-white">Navigate</Text>
+          <Text className="text-sm font-bold text-white">{tr('Navigate')}</Text>
         </Button>
       </View>
     </View>

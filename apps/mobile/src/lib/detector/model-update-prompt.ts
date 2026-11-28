@@ -8,6 +8,7 @@ import {
   shouldPromptForModel,
   type DismissedModelPrompt,
 } from './model-update-policy';
+import { tr } from '../i18n';
 
 const LAST_CHECK_KEY = 'snappick_model_update_last_check';
 const DISMISSED_KEY = 'snappick_model_update_dismissed';
@@ -51,11 +52,11 @@ export async function maybePromptForModelUpdate(): Promise<void> {
     if (!shouldPromptForModel(model.version, dismissed, now)) return;
 
     Alert.alert(
-      'Better detector available',
-      `A new waste detection model (${model.version.toUpperCase()}) is ready. Update now?`,
+      tr('Better detector available'),
+      tr('A new waste detection model ({version}) is ready. Update now?', { version: model.version.toUpperCase() }),
       [
         {
-          text: 'Later',
+          text: tr('Later'),
           style: 'cancel',
           onPress: () => {
             void AsyncStorage.setItem(
@@ -65,14 +66,14 @@ export async function maybePromptForModelUpdate(): Promise<void> {
           },
         },
         {
-          text: 'Update',
+          text: tr('Update'),
           onPress: () => {
             // Progress shows on the Home screen (ModelDownloadBanner); this confirms the result either way.
             void activateRemoteModel(model).then((ok) => {
               if (ok) {
-                Alert.alert('Detector updated', `${model.version.toUpperCase()} is now used for your scans.`);
+                Alert.alert(tr('Detector updated'), tr('{version} is now used for your scans.', { version: model.version.toUpperCase() }));
               } else {
-                Alert.alert('Update failed', 'Could not download the new detector. Your current detector is kept.');
+                Alert.alert(tr('Update failed'), tr('Could not download the new detector. Your current detector is kept.'));
               }
             });
           },

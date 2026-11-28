@@ -5,6 +5,7 @@ import { isErrorWithCode, isSuccessResponse, GoogleSignin, statusCodes } from '@
 import { cacheProfile, cachedProfile, clearCachedProfile } from '@/lib/profile-cache';
 import { supabase } from '@/lib/supabase';
 import { registerForPushNotifications, removePushToken } from '@/lib/notifications';
+import { tr } from '@/lib/i18n';
 
 type AuthContextValue = {
   session: Session | null;
@@ -87,7 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return;
         }
         setProfile(null);
-        setProfileError(`We could not load your profile. ${error.message}`);
+        setProfileError(tr('We could not load your profile. {error}', { error: error.message }));
         return;
       }
       loadedUserId = userId;
@@ -143,13 +144,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
     async signInWithGoogle() {
       const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
-      if (!webClientId) throw new Error('Google sign-in is not configured. Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID and rebuild the app.');
+      if (!webClientId) throw new Error(tr('Google sign-in is not configured. Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID and rebuild the app.'));
       try {
         GoogleSignin.configure({ webClientId });
         await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
         const response = await GoogleSignin.signIn();
         if (!isSuccessResponse(response)) return;
-        if (!response.data.idToken) throw new Error('Google did not return an ID token. Check the Web OAuth client configuration.');
+        if (!response.data.idToken) throw new Error(tr('Google did not return an ID token. Check the Web OAuth client configuration.'));
         const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: response.data.idToken });
         if (error) throw new Error(toAuthMessage(error.message));
       } catch (error) {
@@ -174,16 +175,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setProfileError(null);
       const { data, error } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
       if (error) {
-        const message = `We could not load your profile. ${error.message}`;
+        const message = tr('We could not load your profile. {error}', { error: error.message });
         setProfileError(message);
         throw new Error(message);
       }
       setProfile(data as Profile);
     },
     async updateProfile(patch) {
-      if (!session) throw new Error('You must be signed in to update your profile.');
+      if (!session) throw new Error(tr('You must be signed in to update your profile.'));
       const { data, error } = await supabase.from('profiles').update(patch).eq('id', session.user.id).select('*').single();
-      if (error) throw new Error(`We could not save your profile. ${error.message}`);
+      if (error) throw new Error(tr('We could not save your profile. {error}', { error: error.message }));
       const nextProfile = data as Profile;
       setProfile(nextProfile);
       void cacheProfile(session.user.id, nextProfile);
@@ -202,19 +203,19 @@ export function useAuth() {
 
 function toAuthMessage(message: string) {
   const normalised = message.toLowerCase();
-  if (normalised.includes('invalid login credentials')) return 'The email or password is incorrect.';
-  if (normalised.includes('email not confirmed')) return 'Confirm your email address before signing in.';
-  if (normalised.includes('user already registered')) return 'An account with this email already exists.';
-  if (normalised.includes('password')) return 'Use a password with at least 6 characters.';
+  if (normalised.includes('invalid login credentials')) return tr('The email or password is incorrect.');
+  if (normalised.includes('email not confirmed')) return tr('Confirm your email address before signing in.');
+  if (normalised.includes('user already registered')) return tr('An account with this email already exists.');
+  if (normalised.includes('password')) return tr('Use a password with at least 6 characters.');
   return message;
 }
 
 function toGoogleMessage(error: unknown) {
   if (error instanceof Error) {
     const message = error.message.toLowerCase();
-    if (message.includes('play services')) return 'Google Play Services is unavailable or needs an update.';
-    if (message.includes('developer_error')) return 'Google sign-in is not configured for this Android build. Check the package name and SHA-1.';
+    if (message.includes('play services')) return tr('Google Play Services is unavailable or needs an update.');
+    if (message.includes('developer_error')) return tr('Google sign-in is not configured for this Android build. Check the package name and SHA-1.');
     return error.message;
   }
-  return 'Google sign-in failed. Try again.';
+  return tr('Google sign-in failed. Try again.');
 }

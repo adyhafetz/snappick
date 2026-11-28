@@ -24,6 +24,7 @@ import {
 } from '@/lib/pickup/pickup';
 import { supabase } from '@/lib/supabase';
 import { buildPickupWindow, DATE_CHOICES, dayLabel, TIME_CHOICES, type TimeChoice } from '@/lib/pickup/window';
+import { tr } from '@/lib/i18n';
 
 const DEFAULT_MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const INITIAL_POINT: [number, number] = [101.0901, 4.5975];
@@ -110,7 +111,7 @@ export function PickupRequestSection({
       const nextRuleSet = parseRuleSet({
         id: record.rule_set_name,
         version: record.rule_set_version,
-        label: rules?.label ?? 'Local guidance',
+        label: rules?.label ?? tr('Local guidance'),
         classes: rules?.classes,
       });
       if (!nextRuleSet || typeof record.district_id !== 'string' || typeof record.district_name !== 'string') {
@@ -181,11 +182,11 @@ export function PickupRequestSection({
   }, [restoredPoint, mapReady, updatePoint, choosePin]);
 
   const detectLocation = async () => {
-    setLocationState('Finding your location…');
+    setLocationState(tr('Finding your location…'));
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (permission.status !== 'granted') {
-        setLocationState('Location permission denied. Move the map pin manually.');
+        setLocationState(tr('Location permission denied. Move the map pin manually.'));
         return;
       }
       const current = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -193,7 +194,7 @@ export function PickupRequestSection({
       setPoint(nextPoint);
       choosePin();
       camera.current?.easeTo({ center: nextPoint, zoom: 15, duration: 650 });
-      setLocationState('Current location selected.');
+      setLocationState(tr('Current location selected.'));
       if (debounce.current) clearTimeout(debounce.current);
       debounce.current = setTimeout(() => void resolveArea(nextPoint[1], nextPoint[0]), 450);
 
@@ -209,7 +210,7 @@ export function PickupRequestSection({
         })
         .catch(() => {});
     } catch {
-      setLocationState('Location unavailable. Move the map pin manually.');
+      setLocationState(tr('Location unavailable. Move the map pin manually.'));
     }
   };
 
@@ -217,16 +218,16 @@ export function PickupRequestSection({
 
   const submit = async () => {
     setError('');
-    if (!online) return setError('Connect to submit pickup.');
-    if (eligibleItems.length === 0) return setError('Add at least one clean, recyclable item to request a pickup.');
+    if (!online) return setError(tr('Connect to submit pickup.'));
+    if (eligibleItems.length === 0) return setError(tr('Add at least one clean, recyclable item to request a pickup.'));
     const formError = validatePickupForm(form);
     if (formError) return setError(formError);
-    if (!safetyConfirmed) return setError('Confirm that restricted and hazardous items have been removed or handled separately.');
-    if (!pinChosen) return setError('Move the map so the pin is on your house, or use your current location.');
+    if (!safetyConfirmed) return setError(tr('Confirm that restricted and hazardous items have been removed or handled separately.'));
+    if (!pinChosen) return setError(tr('Move the map so the pin is on your house, or use your current location.'));
     if (areaState !== 'ready' || !area) {
       return setError(areaState === 'outside'
-        ? 'This point is outside the supported Perak service area.'
-        : 'Wait for the pickup district to be verified before submitting.');
+        ? tr('This point is outside the supported Perak service area.')
+        : tr('Wait for the pickup district to be verified before submitting.'));
     }
 
     setSubmitting(true);
@@ -254,7 +255,7 @@ export function PickupRequestSection({
       if (createError) throw new Error(safeCreateError(createError.message));
       const created = Array.isArray(data) ? data[0] : data;
       if (!created || typeof created !== 'object' || !('id' in created)) {
-        throw new Error('The request could not be confirmed. Refresh My Requests before trying again.');
+        throw new Error(tr('The request could not be confirmed. Refresh My Requests before trying again.'));
       }
       // Remembering the address is a convenience: a failure here must not make a sent request look unsent.
       if (userId) {
@@ -267,10 +268,10 @@ export function PickupRequestSection({
         }).catch(() => undefined);
       }
       onSuccess();
-      Alert.alert('Pickup requested', 'Your request is pending and your exact address remains private.');
+      Alert.alert(tr('Pickup requested'), tr('Your request is pending and your exact address remains private.'));
       router.replace({ pathname: '/(tabs)/activity', params: { tab: 'requests' } });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Pickup could not be submitted. Try again when connected.');
+      setError(cause instanceof Error ? cause.message : tr('Pickup could not be submitted. Try again when connected.'));
     } finally {
       setSubmitting(false);
     }
@@ -287,7 +288,7 @@ export function PickupRequestSection({
           <View className="h-9 w-9 rounded-2xl bg-primary/10 border border-primary/20 items-center justify-center">
             <MapPin size={18} color="#19806d" strokeWidth={2.2} />
           </View>
-          <Text className="text-base font-bold text-foreground">Address Details</Text>
+          <Text className="text-base font-bold text-foreground">{tr('Address Details')}</Text>
         </View>
 
         {/* Embedded Interactive Map */}
@@ -319,12 +320,12 @@ export function PickupRequestSection({
           {!mapReady && !mapError && (
             <View pointerEvents="none" className="absolute bottom-3 right-3 flex-row items-center gap-2 rounded-xl bg-card/95 px-3 py-1.5 shadow-sm">
               <ActivityIndicator size="small" color="#19806d" />
-              <Text className="text-xs font-bold text-foreground">Loading...</Text>
+              <Text className="text-xs font-bold text-foreground">{tr('Loading...')}</Text>
             </View>
           )}
           <AnimatedPressable
             accessibilityRole="button"
-            accessibilityLabel="Use current location"
+            accessibilityLabel={tr('Use current location')}
             onPress={() => void detectLocation()}
             className="absolute bottom-3 left-3 h-10 w-10 items-center justify-center rounded-2xl bg-card shadow-sm border border-border"
           >
@@ -335,8 +336,8 @@ export function PickupRequestSection({
 
         {/* Address Fields */}
         <View className="gap-2.5">
-          <Field label="Unit / House No." value={form.unitNumber} onChangeText={(value) => updateForm('unitNumber', value)} placeholder="e.g. 12A" maxLength={40} />
-          <Field label="Street" value={form.street} onChangeText={(value) => updateForm('street', value)} placeholder="e.g. Jalan Sultan Azlan Shah" maxLength={160} />
+          <Field label={tr('Unit / House No.')} value={form.unitNumber} onChangeText={(value) => updateForm('unitNumber', value)} placeholder={tr('e.g. 12A')} maxLength={40} />
+          <Field label={tr('Street')} value={form.street} onChangeText={(value) => updateForm('street', value)} placeholder={tr('e.g. Jalan Sultan Azlan Shah')} maxLength={160} />
 
           {/* Optional details toggle */}
           <AnimatedPressable
@@ -345,7 +346,7 @@ export function PickupRequestSection({
             className="flex-row items-center justify-between pt-1 pb-0.5"
           >
             <Text className="text-xs font-semibold text-primary">
-              {showOptionalDetails ? 'Hide additional notes' : '+ Add landmark, gate code or note'}
+              {showOptionalDetails ? tr('Hide additional notes') : tr('+ Add landmark, gate code or note')}
             </Text>
             <ChevronDown
               size={14}
@@ -356,9 +357,9 @@ export function PickupRequestSection({
 
           {showOptionalDetails && (
             <View className="gap-2.5 pt-1">
-              <Field label="Landmark (optional)" value={form.landmark} onChangeText={(value) => updateForm('landmark', value)} placeholder="e.g. Next to community hall" maxLength={160} />
-              <Field label="Access instructions (optional)" value={form.accessInstructions} onChangeText={(value) => updateForm('accessInstructions', value)} placeholder="Gate code or entrance notes" multiline maxLength={500} />
-              <Field label="Pickup note (optional)" value={form.pickupNote} onChangeText={(value) => updateForm('pickupNote', value)} placeholder="Notes for collector" multiline maxLength={500} />
+              <Field label={tr('Landmark (optional)')} value={form.landmark} onChangeText={(value) => updateForm('landmark', value)} placeholder={tr('e.g. Next to community hall')} maxLength={160} />
+              <Field label={tr('Access instructions (optional)')} value={form.accessInstructions} onChangeText={(value) => updateForm('accessInstructions', value)} placeholder={tr('Gate code or entrance notes')} multiline maxLength={500} />
+              <Field label={tr('Pickup note (optional)')} value={form.pickupNote} onChangeText={(value) => updateForm('pickupNote', value)} placeholder={tr('Notes for collector')} multiline maxLength={500} />
             </View>
           )}
         </View>
@@ -366,7 +367,7 @@ export function PickupRequestSection({
         <View className="mt-3.5 flex-row items-center gap-1.5 pt-2.5 border-t border-border/50">
           <ShieldCheck size={14} color="#19806d" />
           <Text className="flex-1 text-[11px] text-muted-foreground">
-            Only the collector who accepts your pickup sees your address, once they start it.
+            {tr('Only the collector who accepts your pickup sees your address, once they start it.')}
           </Text>
         </View>
       </Card>
@@ -378,21 +379,21 @@ export function PickupRequestSection({
           <View className="h-9 w-9 rounded-2xl bg-primary/10 border border-primary/20 items-center justify-center">
             <Calendar size={18} color="#19806d" strokeWidth={2.2} />
           </View>
-          <Text className="text-base font-bold text-foreground">Pickup Time</Text>
+          <Text className="text-base font-bold text-foreground">{tr('Pickup Time')}</Text>
         </View>
-        <Text className="text-xs text-muted-foreground mb-1.5 font-medium">Select day:</Text>
+        <Text className="text-xs text-muted-foreground mb-1.5 font-medium">{tr('Select day:')}</Text>
         <View className="flex-row gap-2 mb-3">
           {DATE_CHOICES.map((choice) => (
             <WindowChoice key={choice} label={dayLabel(choice)} selected={pickupDay === choice} onPress={() => setPickupDay(choice)} />
           ))}
         </View>
-        <Text className="text-xs text-muted-foreground mb-1.5 font-medium">Select time window:</Text>
+        <Text className="text-xs text-muted-foreground mb-1.5 font-medium">{tr('Select time window:')}</Text>
         <View className="flex-row gap-2">
           {TIME_CHOICES.map((choice) => (
             <TimeWindowChoice
               key={choice.id}
-              title={choice.id === 'morning' ? 'Morning' : 'Afternoon'}
-              subtitle={choice.id === 'morning' ? '9am – 12pm' : '1pm – 4pm'}
+              title={choice.id === 'morning' ? tr('Morning') : tr('Afternoon')}
+              subtitle={choice.id === 'morning' ? tr('9am – 12pm') : tr('1pm – 4pm')}
               selected={pickupTime === choice.id}
               onPress={() => setPickupTime(choice.id)}
             />
@@ -430,7 +431,7 @@ export function PickupRequestSection({
               ) : (
                 <>
                   <Send size={16} color="#ffffff" />
-                  <Text className="text-base font-bold text-white">Submit Request</Text>
+                  <Text className="text-base font-bold text-white">{tr('Submit Request')}</Text>
                 </>
               )}
             </Button>
@@ -438,18 +439,18 @@ export function PickupRequestSection({
             {isSubmitDisabled && !submitting && (
               <Text className="mt-2.5 text-center text-xs text-muted-foreground font-medium">
                 {eligibleItems.length === 0
-                  ? 'Add at least one clean, recyclable item'
+                  ? tr('Add at least one clean, recyclable item')
                   : !safetyConfirmed
-                  ? 'Please confirm the safety declaration above'
+                  ? tr('Please confirm the safety declaration above')
                   : !allAddressValid
-                  ? 'Please enter your unit/house number and street'
+                  ? tr('Please enter your unit/house number and street')
                   : !pinChosen
-                  ? 'Move the map so the pin is on your house'
+                  ? tr('Move the map so the pin is on your house')
                   : areaState === 'loading'
-                  ? 'Checking service area...'
+                  ? tr('Checking service area...')
                   : areaState === 'outside'
-                  ? 'Selected location is outside supported service area'
-                  : 'Complete required fields to submit'}
+                  ? tr('Selected location is outside supported service area')
+                  : tr('Complete required fields to submit')}
               </Text>
             )}
           </View>
@@ -527,15 +528,15 @@ function TimeWindowChoice(props: {
 
 function safeCreateError(message: string): string {
   const lower = message.toLowerCase();
-  if (lower.includes('authentication_required')) return 'Sign in again before submitting your pickup.';
-  if (lower.includes('outside_supported_service_area')) return 'This point is outside the supported Perak service area.';
-  if (lower.includes('service_area_unavailable')) return 'Perak service-area data is unavailable. Try again later.';
-  if (lower.includes('restricted_item_confirmation_required')) return 'Confirm that restricted items are handled separately.';
-  if (lower.includes('no_eligible_items')) return 'Add at least one clean, recyclable item to request a pickup.';
-  if (lower.includes('invalid_coordinates')) return 'The selected map point is invalid. Move the pin and try again.';
-  if (lower.includes('invalid_pickup_window')) return 'Choose a valid future pickup window.';
-  if (lower.includes('open_request_limit')) return 'You already have 5 open pickups. Cancel one or wait until one is collected.';
-  if (lower.includes('invalid_private_details')) return 'Check the required address fields and try again.';
-  if (lower.includes('unsupported_pickup_item') || lower.includes('invalid_pickup_item')) return 'The reviewed item list changed. Return to Scan and review it again.';
-  return 'Pickup could not be submitted. Check your connection and try again.';
+  if (lower.includes('authentication_required')) return tr('Sign in again before submitting your pickup.');
+  if (lower.includes('outside_supported_service_area')) return tr('This point is outside the supported Perak service area.');
+  if (lower.includes('service_area_unavailable')) return tr('Perak service-area data is unavailable. Try again later.');
+  if (lower.includes('restricted_item_confirmation_required')) return tr('Confirm that restricted items are handled separately.');
+  if (lower.includes('no_eligible_items')) return tr('Add at least one clean, recyclable item to request a pickup.');
+  if (lower.includes('invalid_coordinates')) return tr('The selected map point is invalid. Move the pin and try again.');
+  if (lower.includes('invalid_pickup_window')) return tr('Choose a valid future pickup window.');
+  if (lower.includes('open_request_limit')) return tr('You already have 5 open pickups. Cancel one or wait until one is collected.');
+  if (lower.includes('invalid_private_details')) return tr('Check the required address fields and try again.');
+  if (lower.includes('unsupported_pickup_item') || lower.includes('invalid_pickup_item')) return tr('The reviewed item list changed. Return to Scan and review it again.');
+  return tr('Pickup could not be submitted. Check your connection and try again.');
 }

@@ -3,14 +3,15 @@ import { View } from 'react-native';
 import { Layers } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { type ChecklistRow } from '@/lib/pickup/checklist';
+import { msg, tr } from '@/lib/i18n';
 
 const RECEIPT_CLASSES = [
-  { id: 'plastic', label: 'Plastic' },
-  { id: 'glass', label: 'Glass' },
-  { id: 'metal', label: 'Metal' },
-  { id: 'paper', label: 'Paper & cardboard' },
-  { id: 'food_waste', label: 'Food waste' },
-  { id: 'general_waste', label: 'General waste' },
+  { id: 'plastic', label: msg('Plastic') },
+  { id: 'glass', label: msg('Glass') },
+  { id: 'metal', label: msg('Metal') },
+  { id: 'paper', label: msg('Paper & cardboard') },
+  { id: 'food_waste', label: msg('Food waste') },
+  { id: 'general_waste', label: msg('General waste') },
 ] as const;
 
 export function CollectionChecklist({
@@ -48,11 +49,11 @@ export function CollectionChecklist({
         <View className="flex-row items-center gap-1.5">
           <Layers size={14} color="#19806d" strokeWidth={2.2} />
           <Text className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-            Item
+            {tr('Item')}
           </Text>
         </View>
         <Text className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-          Quantity
+          {tr('Quantity')}
         </Text>
       </View>
 
@@ -72,7 +73,7 @@ export function CollectionChecklist({
                 hasItem ? 'font-bold text-foreground' : 'font-medium text-muted-foreground'
               }`}
             >
-              {item.label}
+              {tr(item.label)}
             </Text>
             <View
               className={`min-w-[28px] h-6 px-2 rounded-lg items-center justify-center ${
@@ -95,7 +96,7 @@ export function CollectionChecklist({
 
       {/* Receipt Total Footer */}
       <View className="flex-row items-center justify-between pt-3 mt-1 border-t-2 border-dashed border-border/60">
-        <Text className="text-sm font-black text-foreground">Total Items</Text>
+        <Text className="text-sm font-black text-foreground">{tr('Total Items')}</Text>
         <Text className="text-base font-black text-primary">{totalItems}</Text>
       </View>
     </View>

@@ -1,8 +1,9 @@
+import { tr } from '../i18n';
 export type NavigationLinks = { android: string; fallback: string };
 
 export function getNavigationLinks(latitude: number, longitude: number): NavigationLinks {
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
-    throw new Error('The authorized pickup destination is invalid.');
+    throw new Error(tr('The authorized pickup destination is invalid.'));
   }
   return {
     android: `google.navigation:q=${latitude},${longitude}`,

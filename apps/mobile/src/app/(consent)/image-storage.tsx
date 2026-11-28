@@ -11,13 +11,14 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { CONSENT_VERSION, hasImageStorageConsent } from '@/lib/consent';
 import { useAuth } from '@/providers/AuthProvider';
+import { tr } from '@/lib/i18n';
 
 export default function ImageStorageConsentScreen() {
   const { profile, profileLoading, profileError, updateProfile } = useAuth();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  if (profileLoading) return <LoadingScreen message="Loading profile..." />;
+  if (profileLoading) return <LoadingScreen message={tr('Loading profile...')} />;
   if (hasImageStorageConsent(profile)) return <Redirect href="/(consent)/safety" />;
 
   async function chooseStorageConsent(enabled: boolean) {
@@ -31,7 +32,7 @@ export default function ImageStorageConsentScreen() {
       });
       router.replace('/(consent)/safety');
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not save choice. Try again.');
+      setMessage(error instanceof Error ? error.message : tr('Could not save choice. Try again.'));
     } finally {
       setBusy(false);
     }
@@ -56,10 +57,10 @@ export default function ImageStorageConsentScreen() {
           </View>
 
           <Text className="text-3xl font-black tracking-tight text-foreground leading-tight">
-            Photo Backup
+            {tr('Photo Backup')}
           </Text>
           <Text className="text-sm text-muted-foreground mt-2 leading-relaxed">
-            Choose how your waste photos are stored.
+            {tr('Choose how your waste photos are stored.')}
           </Text>
 
           {/* Visual Guarantee Chips */}
@@ -69,8 +70,8 @@ export default function ImageStorageConsentScreen() {
                 <Lock size={18} color="#19806d" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-foreground">Kept private</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">Photos upload only if AI Model Training is also on. Only you and SnapPick admins can see them.</Text>
+                <Text className="text-sm font-bold text-foreground">{tr('Kept private')}</Text>
+                <Text className="text-xs text-muted-foreground mt-0.5">{tr('Photos upload only if AI Model Training is also on. Only you and SnapPick admins can see them.')}</Text>
               </View>
             </Card>
 
@@ -79,8 +80,8 @@ export default function ImageStorageConsentScreen() {
                 <EyeOff size={18} color="#b45309" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-foreground">Hidden details removed</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">Location and other hidden photo data are removed before upload</Text>
+                <Text className="text-sm font-bold text-foreground">{tr('Hidden details removed')}</Text>
+                <Text className="text-xs text-muted-foreground mt-0.5">{tr('Location and other hidden photo data are removed before upload')}</Text>
               </View>
             </Card>
 
@@ -89,8 +90,8 @@ export default function ImageStorageConsentScreen() {
                 <ShieldCheck size={18} color="#2563eb" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-foreground">You control training</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">Opt-in or opt-out anytime in settings</Text>
+                <Text className="text-sm font-bold text-foreground">{tr('You control training')}</Text>
+                <Text className="text-xs text-muted-foreground mt-0.5">{tr('Opt-in or opt-out anytime in settings')}</Text>
               </View>
             </Card>
           </View>
@@ -116,7 +117,7 @@ export default function ImageStorageConsentScreen() {
             ) : (
               <>
                 <Cloud size={18} color="#ffffff" />
-                <Text className="text-base font-bold text-white">Turn On Photo Backup</Text>
+                <Text className="text-base font-bold text-white">{tr('Turn On Photo Backup')}</Text>
               </>
             )}
           </Button>
@@ -128,7 +129,7 @@ export default function ImageStorageConsentScreen() {
             className="w-full h-11 rounded-2xl mt-2 flex-row items-center justify-center gap-2"
           >
             <Smartphone size={16} color="#5b7072" />
-            <Text className="text-sm font-semibold text-muted-foreground">Keep Photos on My Phone</Text>
+            <Text className="text-sm font-semibold text-muted-foreground">{tr('Keep Photos on My Phone')}</Text>
           </Button>
         </View>
       </ScrollView>

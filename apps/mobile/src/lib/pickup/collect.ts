@@ -1,3 +1,5 @@
+import { displayLabel } from '../detector/presentation';
+import { dateLocale, getLanguage, tr } from '../i18n';
 export type MarketplaceRequest = {
   id: string;
   district_name: string | null;
@@ -40,14 +42,15 @@ export function groupMarketplaceRequests(rows: MarketplaceRequest[]): Marketplac
 }
 
 export function formatPickupSummary(summary: MarketplaceRequest['material_summary']): string {
-  if (!Array.isArray(summary) || summary.length === 0) return 'Materials unavailable';
-  return summary.map((item) => `${item.quantity ?? 1} x ${item.class ?? 'item'}`).join(', ');
+  if (!Array.isArray(summary) || summary.length === 0) return tr('Materials unavailable');
+  const name = (c: string | undefined) => (c === undefined ? tr('item') : getLanguage() === 'ms' ? displayLabel(c) : c);
+  return summary.map((item) => `${item.quantity ?? 1} x ${name(item.class)}`).join(', ');
 }
 
 export function formatPickupWindow(start: string | null, end: string | null): string {
-  if (!start || !end) return 'Pickup window unavailable';
+  if (!start || !end) return tr('Pickup window unavailable');
   const from = new Date(start);
   const until = new Date(end);
-  if (!Number.isFinite(from.getTime()) || !Number.isFinite(until.getTime())) return 'Pickup window unavailable';
-  return `${from.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}, ${from.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}-${until.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+  if (!Number.isFinite(from.getTime()) || !Number.isFinite(until.getTime())) return tr('Pickup window unavailable');
+  return `${from.toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' })}, ${from.toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit' })}-${until.toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit' })}`;
 }

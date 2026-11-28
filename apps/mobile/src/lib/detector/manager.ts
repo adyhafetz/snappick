@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/lib/supabase';
 import { deleteDownloadedModels, downloadVerifiedModel } from './model-files';
 import { downloadFraction, setModelDownloadState } from './model-download-status';
+import { tr } from '../i18n';
 
 export const ACTIVE_MODEL_STORAGE_KEY = 'snappick_active_model_version';
 export const ACTIVE_MODEL_CONFIG_KEY = 'snappick_active_model_config';
@@ -170,7 +171,7 @@ export async function checkForModelUpdate(userId?: string): Promise<CheckUpdateR
         hasUpdate: false,
         currentVersion,
         remoteModel: null,
-        message: 'Could not connect to model registry. Using local detector.',
+        message: tr('Could not connect to model registry. Using local detector.'),
       };
     }
 
@@ -182,7 +183,7 @@ export async function checkForModelUpdate(userId?: string): Promise<CheckUpdateR
         hasUpdate: false,
         currentVersion,
         remoteModel: null,
-        message: 'Your detector is up to date.',
+        message: tr('Your detector is up to date.'),
       };
     }
 

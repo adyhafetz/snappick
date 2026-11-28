@@ -1,15 +1,16 @@
+import { msg, tr } from '../i18n';
 /** Pickup time choices shared by the new-pickup form and "Request Again". */
 export const DATE_CHOICES = [1, 2, 3] as const;
 export const TIME_CHOICES = [
-  { id: 'morning', label: 'Morning (9am - 12pm)', startHour: 9, endHour: 12 },
-  { id: 'afternoon', label: 'Afternoon (1pm - 4pm)', startHour: 13, endHour: 16 },
+  { id: 'morning', label: msg('Morning (9am - 12pm)'), startHour: 9, endHour: 12 },
+  { id: 'afternoon', label: msg('Afternoon (1pm - 4pm)'), startHour: 13, endHour: 16 },
 ] as const;
 
 export type DayChoice = (typeof DATE_CHOICES)[number];
 export type TimeChoice = (typeof TIME_CHOICES)[number]['id'];
 
 export function dayLabel(days: number): string {
-  return days === 1 ? 'Tomorrow' : `In ${days} days`;
+  return days === 1 ? tr('Tomorrow') : tr('In {n} days', { n: days });
 }
 
 /** The pickup window for a day offset and time choice, in the phone's local time, as ISO strings. */

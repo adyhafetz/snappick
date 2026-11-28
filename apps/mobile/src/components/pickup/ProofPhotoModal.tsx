@@ -11,6 +11,7 @@ import { X, ShieldCheck } from 'lucide-react-native';
 
 import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Text } from '@/components/ui/text';
+import { tr } from '@/lib/i18n';
 
 type ProofPhotoModalProps = {
   visible: boolean;
@@ -23,7 +24,7 @@ export function ProofPhotoModal({
   visible,
   photoUrl,
   onClose,
-  title = 'Proof Photo',
+  title = tr('Proof Photo'),
 }: ProofPhotoModalProps) {
   const [loading, setLoading] = useState(true);
 
@@ -57,7 +58,7 @@ export function ProofPhotoModal({
             <AnimatedPressable
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Close proof modal"
+              accessibilityLabel={tr('Close proof modal')}
               className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-secondary/80"
             >
               <X size={16} color="#5b7072" />
@@ -83,7 +84,7 @@ export function ProofPhotoModal({
           {/* Footer */}
           <View className="p-3 bg-secondary/30 border-t border-border/50 items-center">
             <Text className="text-[11px] font-medium text-muted-foreground text-center">
-              Location and hidden photo details removed for privacy
+              {tr('Location and hidden photo details removed for privacy')}
             </Text>
           </View>
         </Pressable>

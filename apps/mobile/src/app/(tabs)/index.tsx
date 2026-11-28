@@ -29,24 +29,26 @@ import { syncOfflineScans } from '@/lib/detector/pending-sessions';
 import { maybePromptForModelUpdate } from '@/lib/detector/model-update-prompt';
 import { ModelDownloadBanner } from '@/components/ModelDownloadBanner';
 import { PERAK_ECO_NEWS } from '@/lib/news/perakNews';
+import { dateLocale, tr } from '@/lib/i18n';
+import { openWebPage } from '@/lib/web';
 
 function formatRecentDate(isoString: string): string {
   try {
     const date = new Date(isoString);
-    if (isNaN(date.getTime())) return 'Recently';
+    if (isNaN(date.getTime())) return tr('Recently');
     const now = new Date();
     const isToday =
       date.getDate() === now.getDate() &&
       date.getMonth() === now.getMonth() &&
       date.getFullYear() === now.getFullYear();
 
-    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    if (isToday) return `Today at ${timeStr}`;
+    const timeStr = date.toLocaleTimeString(dateLocale() ?? [], { hour: '2-digit', minute: '2-digit' });
+    if (isToday) return tr('Today at {time}', { time: timeStr });
 
-    const dateStr = date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    const dateStr = date.toLocaleDateString(dateLocale() ?? [], { month: 'short', day: 'numeric' });
     return `${dateStr}, ${timeStr}`;
   } catch {
-    return 'Recently';
+    return tr('Recently');
   }
 }
 
@@ -117,7 +119,7 @@ export default function HomeScreen() {
           />
           {isOfflineCache && (
             <View className="absolute right-0 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20">
-              <Text className="text-[11px] font-bold text-amber-700">Offline</Text>
+              <Text className="text-[11px] font-bold text-amber-700">{tr('Offline')}</Text>
             </View>
           )}
         </View>
@@ -172,16 +174,16 @@ export default function HomeScreen() {
                     source={require('../../../assets/images/camera-icon.svg')}
                     style={{ width: 52, height: 52 }}
                     contentFit="contain"
-                    accessibilityLabel="Scan Waste"
+                    accessibilityLabel={tr('Scan Waste')}
                   />
                 </View>
 
                 <View className="flex-1 justify-center">
                   <Text className="text-xl font-black text-white leading-tight">
-                    Scan Waste
+                    {tr('Scan Waste')}
                   </Text>
                   <Text className="text-xs font-medium text-white/80 mt-1">
-                    {"Instantly check if it's recyclable"}
+                    {tr("Instantly check if it's recyclable")}
                   </Text>
                 </View>
 
@@ -200,7 +202,7 @@ export default function HomeScreen() {
           {/* SnapBot Card (Same design & size as Scan Waste, Light Color Scheme) */}
           <AnimatedPressable
             accessibilityRole="button"
-            accessibilityLabel="Ask SnapBot for instant sorting advice"
+            accessibilityLabel={tr('Ask SnapBot for instant sorting advice')}
             onPress={() => setSnapBotVisible(true)}
             className="mt-3.5"
           >
@@ -249,16 +251,16 @@ export default function HomeScreen() {
                     source={require('../../../assets/images/snapbot-icon.svg')}
                     style={{ width: 52, height: 52 }}
                     contentFit="contain"
-                    accessibilityLabel="SnapBot"
+                    accessibilityLabel={tr('SnapBot')}
                   />
                 </View>
 
                 <View className="flex-1 justify-center">
                   <Text className="text-xl font-black text-foreground leading-tight">
-                    Ask SnapBot
+                    {tr('Ask SnapBot')}
                   </Text>
                   <Text className="text-xs font-medium text-muted-foreground mt-1">
-                    Instant recycling & sorting advice
+                    {tr('Instant recycling & sorting advice')}
                   </Text>
                 </View>
 
@@ -274,11 +276,88 @@ export default function HomeScreen() {
         </Animated.View>
 
         <Animated.View entering={appear(2)}>
+          {/* Community Dashboard Card (same design and size, amber tint); opens the website */}
+          <AnimatedPressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('Open the community dashboard')}
+            onPress={() => void openWebPage('dashboard')}
+            className="mt-3.5"
+          >
+            <View
+              style={{ backgroundColor: '#fdf5e1' }}
+              className="rounded-3xl overflow-hidden border border-amber-500/30 shadow-xs relative"
+            >
+              {/* Subtle ambient glowing background orbs */}
+              <View
+                style={{
+                  position: 'absolute',
+                  right: -25,
+                  top: -25,
+                  width: 130,
+                  height: 130,
+                  borderRadius: 65,
+                  backgroundColor: 'rgba(231, 183, 62, 0.14)',
+                }}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  right: 45,
+                  bottom: -35,
+                  width: 110,
+                  height: 110,
+                  borderRadius: 55,
+                  backgroundColor: 'rgba(231, 183, 62, 0.10)',
+                }}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  left: -15,
+                  bottom: -15,
+                  width: 80,
+                  height: 80,
+                  borderRadius: 40,
+                  backgroundColor: 'rgba(255, 255, 255, 0.7)',
+                }}
+              />
+
+              <View className="p-4 flex-row items-center gap-3.5">
+                <View style={{ width: 58, height: 58, flexShrink: 0 }} className="items-center justify-center">
+                  <ExpoImage
+                    source={require('../../../assets/images/dashboard-icon.svg')}
+                    style={{ width: 52, height: 52 }}
+                    contentFit="contain"
+                    accessibilityLabel={tr('Community Dashboard')}
+                  />
+                </View>
+
+                <View className="flex-1 justify-center">
+                  <Text className="text-xl font-black text-foreground leading-tight">
+                    {tr('Community Dashboard')}
+                  </Text>
+                  <Text className="text-xs font-medium text-muted-foreground mt-1">
+                    {tr('See how Perak recycles')}
+                  </Text>
+                </View>
+
+                <View
+                  style={{ backgroundColor: '#ffffff' }}
+                  className="h-10 w-10 rounded-full items-center justify-center border border-amber-500/30 shadow-xs"
+                >
+                  <ArrowRight size={18} color="#19806d" />
+                </View>
+              </View>
+            </View>
+          </AnimatedPressable>
+        </Animated.View>
+
+        <Animated.View entering={appear(3)}>
           {/* Real Statistics Section */}
           <View className="mt-8 mb-3 flex-row items-center gap-1.5">
             <TrendingUp size={14} color="#5b7072" />
             <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Your Impact
+              {tr('Your Impact')}
             </Text>
           </View>
 
@@ -293,7 +372,7 @@ export default function HomeScreen() {
                   <CountUp value={stats.total_scans} />
                 </Text>
                 <Text className="text-[11px] font-bold text-muted-foreground mt-0.5">
-                  Scans
+                  {tr('Scans')}
                 </Text>
               </View>
             </Card>
@@ -308,7 +387,7 @@ export default function HomeScreen() {
                   <CountUp value={stats.verified_recyclable_items} />
                 </Text>
                 <Text className="text-[11px] font-bold text-muted-foreground mt-0.5">
-                  Recyclables
+                  {tr('Recyclables')}
                 </Text>
               </View>
             </Card>
@@ -323,19 +402,19 @@ export default function HomeScreen() {
                   <CountUp value={stats.active_requests} />
                 </Text>
                 <Text className="text-[11px] font-bold text-muted-foreground mt-0.5">
-                  Open Pickups
+                  {tr('Open Pickups')}
                 </Text>
               </View>
             </Card>
           </View>
         </Animated.View>
 
-        <Animated.View entering={appear(3)}>
+        <Animated.View entering={appear(4)}>
           {/* Latest News (Real News Carousel) */}
           <View className="mt-8 mb-3 flex-row items-center gap-1.5">
             <Newspaper size={14} color="#5b7072" />
             <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Latest News
+              {tr('Latest News')}
             </Text>
           </View>
 
@@ -349,10 +428,10 @@ export default function HomeScreen() {
               <AnimatedPressable
                 key={item.id}
                 accessibilityRole="link"
-                accessibilityLabel={`Read article: ${item.title}`}
+                accessibilityLabel={tr('Read article: {title}', { title: tr(item.title) })}
                 onPress={() => {
                   Linking.openURL(item.url).catch(() => {
-                    Alert.alert('Unable to open link', item.url);
+                    Alert.alert(tr('Unable to open link'), item.url);
                   });
                 }}
                 style={{ width: 265 }}
@@ -375,7 +454,7 @@ export default function HomeScreen() {
                     className="text-xs font-black text-foreground leading-snug"
                     numberOfLines={2}
                   >
-                    {item.title}
+                    {tr(item.title)}
                   </Text>
 
                   <View className="mt-3 flex-row items-center justify-between pt-2.5 border-t border-border/50">
@@ -383,7 +462,7 @@ export default function HomeScreen() {
                       {item.source}
                     </Text>
                     <Text className="text-[10px] font-medium text-muted-foreground">
-                      {item.publishedDate}
+                      {tr(item.publishedDate)}
                     </Text>
                   </View>
                 </View>
@@ -397,11 +476,11 @@ export default function HomeScreen() {
           <View className="flex-row items-center gap-1.5">
             <Activity size={14} color="#5b7072" />
             <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Recent Activity
+              {tr('Recent Activity')}
             </Text>
           </View>
           <AnimatedPressable onPress={() => router.push('/(tabs)/activity')}>
-            <Text className="text-xs font-bold text-primary">View all</Text>
+            <Text className="text-xs font-bold text-primary">{tr('View all')}</Text>
           </AnimatedPressable>
         </View>
 
@@ -411,7 +490,7 @@ export default function HomeScreen() {
               <Animated.View key={scan.id} entering={appear(i + 4)}>
               <AnimatedPressable
                 accessibilityRole="button"
-                accessibilityLabel={`View scan from ${formatRecentDate(scan.created_at)}`}
+                accessibilityLabel={tr('View scan from {date}', { date: formatRecentDate(scan.created_at) })}
                 onPress={() => router.push('/(tabs)/activity')}
               >
                 <Card className="p-3.5 rounded-3xl border-border/80 bg-card flex-row items-center justify-between shadow-xs mt-2.5">
@@ -421,7 +500,7 @@ export default function HomeScreen() {
                     </View>
                     <View>
                       <Text className="text-sm font-black text-foreground tracking-tight">
-                        Waste Scan
+                        {tr('Waste Scan')}
                       </Text>
                       <Text className="text-xs font-medium text-muted-foreground mt-0.5">
                         {formatRecentDate(scan.created_at)}
@@ -445,7 +524,7 @@ export default function HomeScreen() {
         ) : (
           <Card className="p-4 rounded-3xl border border-dashed border-border/80 bg-card/60 items-center">
             <Text className="text-xs font-medium text-muted-foreground text-center">
-              No scans yet. Tap Scan Waste to check your first item.
+              {tr('No scans yet. Tap Scan Waste to check your first item.')}
             </Text>
           </Card>
         )}

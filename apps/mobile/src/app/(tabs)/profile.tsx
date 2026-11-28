@@ -16,6 +16,10 @@ import {
   RefreshCw,
   Trash2,
   X,
+  BarChart3,
+  ExternalLink,
+  Globe,
+  MessageSquare,
 } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/button';
@@ -35,6 +39,22 @@ import { ModelDownloadBanner, useModelDownload } from '@/components/ModelDownloa
 import { supabase } from '@/lib/supabase';
 import { formatRating } from '@/lib/pickup/rating';
 import { deleteOwnStoredFiles } from '@/lib/account/delete-stored-files';
+import { dateLocale, getLanguage, msg, tr } from '@/lib/i18n';
+import { chooseLanguage } from '@/lib/i18n/storage';
+import { openWebPage } from '@/lib/web';
+
+// Each language is named in itself, so it can be found whichever one is showing.
+const LANGUAGES = [
+  { id: 'en', label: 'English' },
+  { id: 'ms', label: 'Bahasa Melayu' },
+] as const;
+
+const WEB_LINKS = [
+  { page: 'dashboard', label: msg('Community dashboard'), icon: BarChart3 },
+  { page: 'home', label: msg('Website'), icon: Globe },
+  { page: 'feedback', label: msg('Give feedback'), icon: MessageSquare },
+  { page: 'privacy', label: msg('Privacy policy'), icon: Shield },
+] as const;
 
 export default function ProfileScreen() {
   const { profile, profileLoading, session, signOut, updateProfile } = useAuth();
@@ -76,11 +96,11 @@ export default function ProfileScreen() {
     const nextName = displayName.trim();
     const nextPhone = phone.trim();
     if (!nextName) {
-      setError('Enter a display name.');
+      setError(tr('Enter a display name.'));
       return;
     }
     if (nextPhone.length > 30) {
-      setError('Phone numbers must be 30 characters or fewer.');
+      setError(tr('Phone numbers must be 30 characters or fewer.'));
       return;
     }
     setSaving(true);
@@ -88,9 +108,9 @@ export default function ProfileScreen() {
     setNotice(null);
     try {
       await updateProfile({ display_name: nextName, phone: nextPhone || null });
-      setNotice('Profile updated.');
+      setNotice(tr('Profile updated.'));
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Could not save profile.');
+      setError(saveError instanceof Error ? saveError.message : tr('Could not save profile.'));
     } finally {
       setSaving(false);
     }
@@ -105,9 +125,9 @@ export default function ProfileScreen() {
         training_opt_in: value,
         training_opt_in_at: value ? new Date().toISOString() : null,
       });
-      setNotice(value ? 'Training contribution enabled.' : 'Training contribution disabled.');
+      setNotice(value ? tr('Training contribution enabled.') : tr('Training contribution disabled.'));
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Could not save privacy choice.');
+      setError(saveError instanceof Error ? saveError.message : tr('Could not save privacy choice.'));
     } finally {
       setTrainingSaving(false);
     }
@@ -125,11 +145,11 @@ export default function ProfileScreen() {
       });
       setNotice(
         value
-          ? 'Photo Backup turned on.'
-          : 'Photo Backup turned off. New photos stay on this phone.'
+          ? tr('Photo Backup turned on.')
+          : tr('Photo Backup turned off. New photos stay on this phone.')
       );
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Could not save privacy choice.');
+      setError(saveError instanceof Error ? saveError.message : tr('Could not save privacy choice.'));
     } finally {
       setStorageSaving(false);
     }
@@ -144,12 +164,12 @@ export default function ProfileScreen() {
       if (result.hasUpdate && result.remoteModel) {
         const targetVersion = result.remoteModel.version;
         Alert.alert(
-          'Better detector available',
-          `A newer version of the waste detector (${targetVersion}) is ready. Use it now?`,
+          tr('Better detector available'),
+          tr('A newer version of the waste detector ({version}) is ready. Use it now?', { version: targetVersion }),
           [
-            { text: 'Later', style: 'cancel' },
+            { text: tr('Later'), style: 'cancel' },
             {
-              text: 'Update Now',
+              text: tr('Update Now'),
               style: 'default',
               onPress: () => {
                 void (async () => {
@@ -157,9 +177,9 @@ export default function ProfileScreen() {
                   setActiveVersion(await getActiveModelVersion());
                   // An alert, not the notice at the top of the page: the user is looking at the button down here.
                   if (ok) {
-                    Alert.alert('Detector updated', `${targetVersion.toUpperCase()} is now used for your scans.`);
+                    Alert.alert(tr('Detector updated'), tr('{version} is now used for your scans.', { version: targetVersion.toUpperCase() }));
                   } else {
-                    Alert.alert('Update failed', 'Could not download the new detector. Your current detector is kept.');
+                    Alert.alert(tr('Update failed'), tr('Could not download the new detector. Your current detector is kept.'));
                   }
                 })();
               },
@@ -168,12 +188,12 @@ export default function ProfileScreen() {
         );
       } else {
         Alert.alert(
-          'Up to Date',
-          'You have the newest detector.'
+          tr('Up to Date'),
+          tr('You have the newest detector.')
         );
       }
     } catch (updateErr) {
-      setError(updateErr instanceof Error ? updateErr.message : 'Check for update failed.');
+      setError(updateErr instanceof Error ? updateErr.message : tr('Check for update failed.'));
     } finally {
       setCheckingModel(false);
     }
@@ -181,12 +201,12 @@ export default function ProfileScreen() {
 
   function promptDeleteAccount() {
     Alert.alert(
-      'Delete Account?',
-      'All your personal info, addresses, and saved scans will be permanently deleted. Anonymized waste images already compiled into past AI training datasets cannot be individually removed.',
+      tr('Delete Account?'),
+      tr('All your personal info, addresses, and saved scans will be permanently deleted. Anonymized waste images already compiled into past AI training datasets cannot be individually removed.'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: tr('Cancel'), style: 'cancel' },
         {
-          text: 'Delete Permanently',
+          text: tr('Delete Permanently'),
           style: 'destructive',
           onPress: () => void executeAccountDeletion(),
         },
@@ -209,7 +229,7 @@ export default function ProfileScreen() {
       setError(
         delError instanceof Error
           ? delError.message
-          : 'Could not complete account deletion. Please try again.'
+          : tr('Could not complete account deletion. Please try again.')
       );
       setDeletingAccount(false);
     }
@@ -218,12 +238,12 @@ export default function ProfileScreen() {
   const profileRating = formatRating(profile?.rating_avg, profile?.rating_count);
   const memberSince = React.useMemo(() => {
     const dateStr = profile?.created_at || session?.user?.created_at;
-    if (!dateStr) return 'Active Member';
+    if (!dateStr) return tr('Active Member');
     try {
       const d = new Date(dateStr);
-      return `Joined ${d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`;
+      return tr('Joined {date}', { date: d.toLocaleDateString(dateLocale() ?? 'en-GB', { month: 'short', year: 'numeric' }) });
     } catch {
-      return 'Active Member';
+      return tr('Active Member');
     }
   }, [profile?.created_at, session?.user?.created_at]);
 
@@ -248,7 +268,7 @@ export default function ProfileScreen() {
       >
         {/* Header */}
         <View className="mb-4">
-          <Text className="text-3xl font-black tracking-tight text-foreground">Profile</Text>
+          <Text className="text-3xl font-black tracking-tight text-foreground">{tr('Profile')}</Text>
         </View>
 
         {/* User Card */}
@@ -309,11 +329,11 @@ export default function ProfileScreen() {
               <View className="flex-1 justify-center">
                 <View className="flex-row items-center gap-2">
                   <Text className="text-lg font-black text-white tracking-tight" numberOfLines={1}>
-                    {profile.display_name || 'SnapPick Member'}
+                    {profile.display_name || tr('SnapPick Member')}
                   </Text>
                   {profile.is_admin && (
                     <View className="px-2 py-0.5 rounded-full bg-amber-400">
-                      <Text className="text-[10px] font-black text-amber-950 uppercase">Admin</Text>
+                      <Text className="text-[10px] font-black text-amber-950 uppercase">{tr('Admin')}</Text>
                     </View>
                   )}
                 </View>
@@ -321,7 +341,7 @@ export default function ProfileScreen() {
                 <View className="flex-row items-center gap-1.5 mt-0.5">
                   <Mail size={12} color="rgba(255, 255, 255, 0.75)" />
                   <Text className="text-xs text-white/80 font-medium" numberOfLines={1}>
-                    {session?.user.email ?? 'Signed-in user'}
+                    {session?.user.email ?? tr('Signed-in user')}
                   </Text>
                 </View>
               </View>
@@ -344,7 +364,7 @@ export default function ProfileScreen() {
                     </Text>
                   </>
                 ) : (
-                  <Text className="text-xs font-bold text-white/75">New collector</Text>
+                  <Text className="text-xs font-bold text-white/75">{tr('New collector')}</Text>
                 )}
               </View>
               <Text className="text-xs font-medium text-white/75">
@@ -364,7 +384,7 @@ export default function ProfileScreen() {
             <TouchableOpacity
               onPress={() => setError(null)}
               accessibilityRole="button"
-              accessibilityLabel="Dismiss error alert"
+              accessibilityLabel={tr('Dismiss error alert')}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               className="p-1"
             >
@@ -382,7 +402,7 @@ export default function ProfileScreen() {
             <TouchableOpacity
               onPress={() => setNotice(null)}
               accessibilityRole="button"
-              accessibilityLabel="Dismiss notice alert"
+              accessibilityLabel={tr('Dismiss notice alert')}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               className="p-1"
             >
@@ -393,14 +413,14 @@ export default function ProfileScreen() {
 
         {/* Personal Details Section */}
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 px-1">
-          ACCOUNT DETAILS
+          {tr('ACCOUNT DETAILS')}
         </Text>
         <Card className="p-4 border-border/70 bg-card rounded-2xl shadow-sm mb-6 space-y-3">
           <View className="relative justify-center">
             <Input
               autoCapitalize="words"
               onChangeText={setDisplayName}
-              placeholder="Display name"
+              placeholder={tr('Display name')}
               value={displayName}
               className="pl-11 h-12 rounded-2xl bg-secondary/30 border-border/60"
             />
@@ -414,7 +434,7 @@ export default function ProfileScreen() {
               autoComplete="tel"
               keyboardType="phone-pad"
               onChangeText={setPhone}
-              placeholder="Phone number (optional)"
+              placeholder={tr('Phone number (optional)')}
               value={phone}
               className="pl-11 h-12 rounded-2xl bg-secondary/30 border-border/60"
             />
@@ -433,7 +453,7 @@ export default function ProfileScreen() {
             ) : (
               <>
                 <Check size={18} color="#ffffff" strokeWidth={2.5} />
-                <Text className="text-base font-bold text-white">Save</Text>
+                <Text className="text-base font-bold text-white">{tr('Save')}</Text>
               </>
             )}
           </Button>
@@ -441,7 +461,7 @@ export default function ProfileScreen() {
 
         {/* Privacy & Settings Section */}
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 px-1">
-          PRIVACY & STORAGE
+          {tr('PRIVACY & STORAGE')}
         </Text>
         <Card className="p-4 border-border/70 bg-card rounded-2xl shadow-sm mb-6">
           {/* Photo Backup Toggle */}
@@ -449,14 +469,14 @@ export default function ProfileScreen() {
             <View className="flex-1 pr-4">
               <View className="flex-row items-center gap-1.5">
                 <Shield size={15} color="#19806d" />
-                <Text className="text-sm font-bold text-foreground">Photo Backup</Text>
+                <Text className="text-sm font-bold text-foreground">{tr('Photo Backup')}</Text>
               </View>
               <Text className="text-xs text-muted-foreground mt-0.5">
-                Scan photos upload only if AI Model Training is also on.
+                {tr('Scan photos upload only if AI Model Training is also on.')}
               </Text>
             </View>
             <Switch
-              accessibilityLabel="Photo backup"
+              accessibilityLabel={tr('Photo backup')}
               disabled={storageSaving}
               checked={profile.image_storage_consent}
               onCheckedChange={(value) => void toggleImageStorage(value)}
@@ -468,14 +488,14 @@ export default function ProfileScreen() {
             <View className="flex-1 pr-4">
               <View className="flex-row items-center gap-1.5">
                 <Sparkles size={15} color="#19806d" />
-                <Text className="text-sm font-bold text-foreground">AI Model Training</Text>
+                <Text className="text-sm font-bold text-foreground">{tr('AI Model Training')}</Text>
               </View>
               <Text className="text-xs text-muted-foreground mt-0.5">
-                Let your scan photos, without your name or location, help SnapPick recognise waste better.
+                {tr('Let your scan photos, without your name or location, help SnapPick recognise waste better.')}
               </Text>
             </View>
             <Switch
-              accessibilityLabel="Help improve SnapPick"
+              accessibilityLabel={tr('Help improve SnapPick')}
               disabled={trainingSaving}
               checked={profile.training_opt_in}
               onCheckedChange={(value) => void toggleTrainingOptIn(value)}
@@ -497,21 +517,61 @@ export default function ProfileScreen() {
                 <RefreshCw size={15} color="#19806d" />
               )}
               <Text className="text-xs font-bold text-primary">
-                {checkingModel ? 'Checking...' : modelDownloading ? 'Updating detector...' : 'Check for Detector Update'}
+                {checkingModel ? tr('Checking...') : modelDownloading ? tr('Updating detector...') : tr('Check for Detector Update')}
               </Text>
             </Button>
             {activeVersion && (
               <Text className="text-[11px] text-muted-foreground text-center mt-2">
-                Detector in use: {activeVersion.toUpperCase()}
-                {activeVersion === BUNDLED_FALLBACK_VERSION ? ' (built-in)' : ''}
+                {tr('Detector in use:')}{' '}{activeVersion.toUpperCase()}
+                {activeVersion === BUNDLED_FALLBACK_VERSION ? tr(' (built-in)') : ''}
               </Text>
             )}
           </View>
         </Card>
 
+        {/* Language */}
+        <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 px-1">
+          {tr('LANGUAGE / BAHASA')}
+        </Text>
+        <Card className="p-2 border-border/70 bg-card rounded-2xl shadow-sm mb-6 flex-row gap-2">
+          {LANGUAGES.map((option) => {
+            const selected = getLanguage() === option.id;
+            return (
+              <TouchableOpacity
+                key={option.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                onPress={() => void chooseLanguage(option.id)}
+                className={`flex-1 h-11 rounded-xl items-center justify-center ${selected ? 'bg-primary' : 'bg-secondary/60'}`}
+              >
+                <Text className={`text-sm font-bold ${selected ? 'text-white' : 'text-foreground'}`}>{option.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </Card>
+
+        {/* The website: dashboard, feedback form and privacy policy */}
+        <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 px-1">
+          {tr('SNAPPICK ON THE WEB')}
+        </Text>
+        <Card className="px-4 border-border/70 bg-card rounded-2xl shadow-sm mb-6">
+          {WEB_LINKS.map(({ page, label, icon: Icon }, i) => (
+            <TouchableOpacity
+              key={page}
+              accessibilityRole="link"
+              onPress={() => void openWebPage(page)}
+              className={`flex-row items-center gap-2.5 min-h-[48px] ${i > 0 ? 'border-t border-border/40' : ''}`}
+            >
+              <Icon size={16} color="#19806d" />
+              <Text className="flex-1 text-sm font-bold text-foreground">{tr(label)}</Text>
+              <ExternalLink size={14} color="#5b7072" />
+            </TouchableOpacity>
+          ))}
+        </Card>
+
         {/* Account & App Actions Section */}
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 px-1">
-          ACCOUNT ACTIONS
+          {tr('ACCOUNT ACTIONS')}
         </Text>
         <View className="gap-3">
           <Button
@@ -520,7 +580,7 @@ export default function ProfileScreen() {
             className="w-full h-12 rounded-2xl border-border/80 bg-card flex-row items-center justify-center gap-2"
           >
             <LogOut size={16} color="#5b7072" />
-            <Text className="text-base font-bold text-foreground">Sign Out</Text>
+            <Text className="text-base font-bold text-foreground">{tr('Sign Out')}</Text>
           </Button>
 
           <Button
@@ -535,7 +595,7 @@ export default function ProfileScreen() {
               <Trash2 size={16} color="#b42318" />
             )}
             <Text className="text-base font-bold text-destructive">
-              {deletingAccount ? 'Deleting Account...' : 'Delete Account'}
+              {deletingAccount ? tr('Deleting Account...') : tr('Delete Account')}
             </Text>
           </Button>
         </View>

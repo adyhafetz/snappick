@@ -1,5 +1,6 @@
 import { evaluateEligibility, type RuleSet } from '../detector/rules';
 import type { Condition, Eligibility } from '../detector/types';
+import { tr } from '../i18n';
 
 export type PickupItemDraft = {
   id: string;
@@ -33,7 +34,7 @@ export function evaluatePickupItems(items: PickupItemDraft[], ruleSet: RuleSet):
 }
 
 export function validatePickupForm(form: PickupForm): string | null {
-  if (!form.unitNumber.trim()) return 'Enter your house or unit number.';
-  if (!form.street.trim()) return 'Enter your street.';
+  if (!form.unitNumber.trim()) return tr('Enter your house or unit number.');
+  if (!form.street.trim()) return tr('Enter your street.');
   return null;
 }

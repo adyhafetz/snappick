@@ -36,11 +36,11 @@ flowchart TD
 | Sign-in and sign-up | `app/(auth)/*`, `components/AuthForm.tsx` | Email and password, or Google (`AuthProvider.signInWithGoogle`). |
 | Photo Backup choice | `app/(consent)/image-storage.tsx` | First consent screen (see below). |
 | Safety declaration | `app/(consent)/safety.tsx` | Second consent screen. |
-| **Home** | `app/(tabs)/index.tsx` | Impact numbers (cached offline), recent scans, a Perak eco-news list, shortcuts to scan and to SnapBot. Syncs offline scans and checks for a new detector when it comes into focus. |
+| **Home** | `app/(tabs)/index.tsx` | Impact numbers (cached offline), recent scans, a Perak eco-news list, shortcut cards for Scan Waste, Ask SnapBot and the **Community Dashboard** (opens the website). Syncs offline scans and checks for a new detector when it comes into focus. |
 | **Activity** | `app/(tabs)/activity.tsx` | Two lists: **My Requests** (requests I made: cancel, view proof, confirm and rate, dispute) and **Claimed Pickups** (pickups I claimed: start, release, open details). |
 | **Scan** | `app/(tabs)/scan.tsx` | Camera or gallery, review the detections, preparation guide, then scheduling a pickup. |
 | **Collect** | `app/(tabs)/collect.tsx` → `components/pickup/PickupCollect.tsx` | Live map of pending pickups for collectors. |
-| **Profile** | `app/(tabs)/profile.tsx` | Name and phone, the Photo Backup and AI Model Training switches, **Check for Detector Update**, sign out, delete account. |
+| **Profile** | `app/(tabs)/profile.tsx` | Name and phone, the Photo Backup and AI Model Training switches, **Check for Detector Update**, the language choice, **SnapPick on the web**, sign out, delete account. |
 | Pickup details | `app/pickup/[id].tsx` | One request, seen as requester or as collector (the role is worked out by which view returns the row). |
 
 The tab bar (`app/(tabs)/_layout.tsx`) also protects the tabs: no session redirects to sign-in, and a profile without the current safety declaration redirects to the consent screens.
@@ -63,6 +63,20 @@ Both Photo Backup **and** AI Model Training must be on for any scan photo to be 
 
 **Deleting an account** (Profile) removes the person's stored `scans` and `proofs` files first (`lib/account/delete-stored-files.ts`), then calls the `delete_user_account` database function, then signs out. The warning in the app says photos already compiled into past training sets cannot be individually removed.
 
+## Languages
+
+English (British) and Bahasa Melayu, chosen in Profile under **Language / Bahasa**. The choice is saved on the phone; before one is made the app uses Malay when the phone's locale is Malay, otherwise English.
+
+- Code is written in English and wrapped in `tr('…')`; the Malay is in `src/lib/i18n/ms.ts`, keyed by the English text, with `{name}` placeholders. A constant outside a function is marked `msg('…')` and translated where it is shown. A new text needs a Malay entry or `i18n.test.ts` fails.
+- Changing the language re-mounts the screens (the root layout keys them by language).
+- Stored data stays English (material keys, dispute reasons, pickup rules), so both languages and the admin read the same values.
+- Still English: SnapBot's online answers (from the server), error messages from the server or libraries, "min" and "hr" in the route estimate, and push notifications.
+- The Malay was written for this project and has **not been reviewed by a second Malay speaker**.
+
+## SnapPick on the web
+
+The Home card and the Profile rows (Community dashboard, Website, Give feedback, Privacy policy) open the website in the phone's browser with `?lang=` set to the app's language; the feedback link also sends `source=app`. The address comes from `EXPO_PUBLIC_WEB_URL` (`lib/web.ts`). While it is empty they say the website is not published yet. It is fixed when the app is built, so **publishing the website needs a new APK**.
+
 ## Code map
 
 | Folder | Holds |
@@ -73,6 +87,7 @@ Both Photo Backup **and** AI Model Training must be on for any scan photo to be 
 | `src/lib/pickup` | Pure pickup helpers (status labels, pickup windows, routing estimate, proof checks, navigation links). |
 | `src/lib/guidance` | The class guides, animation timelines and the SnapBot client. |
 | `src/lib/home`, `lib/news`, `lib/account` | Home numbers, the static news list, account deletion. |
+| `src/lib/i18n`, `lib/web.ts`, `lib/web-url.ts` | The two languages and the links to the website. |
 | `src/providers` | `AuthProvider`. |
 | `assets/models` | `waste_detector_v0.tflite` and `model_manifest.json` (see below). |
 

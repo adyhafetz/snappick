@@ -14,6 +14,7 @@ import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { supabase } from '@/lib/supabase';
+import { msg, tr } from '@/lib/i18n';
 
 type PickupRatingModalProps = {
   visible: boolean;
@@ -23,11 +24,11 @@ type PickupRatingModalProps = {
 };
 
 const RATING_LABELS: Record<number, string> = {
-  1: 'Poor pickup',
-  2: 'Needs improvement',
-  3: 'Satisfactory',
-  4: 'Great service',
-  5: 'Exceptional collector!',
+  1: msg('Poor pickup'),
+  2: msg('Needs improvement'),
+  3: msg('Satisfactory'),
+  4: msg('Great service'),
+  5: msg('Exceptional collector!'),
 };
 
 export function PickupRatingModal({
@@ -53,7 +54,7 @@ export function PickupRatingModal({
       });
 
       if (error) {
-        Alert.alert('Could not submit rating', error.message);
+        Alert.alert(tr('Could not submit rating'), error.message);
         return;
       }
 
@@ -63,8 +64,8 @@ export function PickupRatingModal({
       onClose();
     } catch (err) {
       Alert.alert(
-        'Submission error',
-        err instanceof Error ? err.message : 'Please check connection and retry.'
+        tr('Submission error'),
+        err instanceof Error ? err.message : tr('Please check connection and retry.')
       );
     } finally {
       setSubmitting(false);
@@ -94,14 +95,14 @@ export function PickupRatingModal({
               </View>
               <View>
                 <Text className="text-base font-bold text-foreground">
-                  Rate Experience
+                  {tr('Rate Experience')}
                 </Text>
               </View>
             </View>
             <AnimatedPressable
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Close rating dialog"
+              accessibilityLabel={tr('Close rating dialog')}
               className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-secondary/80"
             >
               <X size={16} color="#5b7072" />
@@ -129,17 +130,17 @@ export function PickupRatingModal({
               })}
             </View>
             <Text className="text-xs font-semibold text-primary mt-1">
-              {rating > 0 ? RATING_LABELS[rating] : 'Tap a star to rate'}
+              {tr(rating > 0 ? RATING_LABELS[rating] : msg('Tap a star to rate'))}
             </Text>
           </View>
 
           {/* Feedback Note Input */}
           <View className="mb-5">
             <Text className="text-xs font-bold text-foreground mb-1.5">
-              Note (Optional)
+              {tr('Note (Optional)')}
             </Text>
             <TextInput
-              placeholder="Share brief feedback for the collector..."
+              placeholder={tr('Share brief feedback for the collector...')}
               placeholderTextColor="#9ca3af"
               value={note}
               onChangeText={setNote}
@@ -161,7 +162,7 @@ export function PickupRatingModal({
               <>
                 <Star size={18} color="#ffffff" fill="#ffffff" />
                 <Text className="text-base font-bold text-white">
-                  Submit Rating
+                  {tr('Submit Rating')}
                 </Text>
               </>
             )}

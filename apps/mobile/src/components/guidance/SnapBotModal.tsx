@@ -14,6 +14,7 @@ import { Image } from 'expo-image';
 import { askSnapBot, type SnapBotMessage } from '@/lib/guidance/snapbot';
 import { Button } from '@/components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { msg, tr } from '@/lib/i18n';
 
 interface SnapBotModalProps {
   visible: boolean;
@@ -22,10 +23,10 @@ interface SnapBotModalProps {
 }
 
 const DEFAULT_SUGGESTIONS = [
-  'Can I recycle greasy pizza boxes?',
-  'How do I safely dispose of batteries?',
-  'Do plastic bottles need caps removed?',
-  'What items are accepted for community pickup?',
+  msg('Can I recycle greasy pizza boxes?'),
+  msg('How do I safely dispose of batteries?'),
+  msg('Do plastic bottles need caps removed?'),
+  msg('What items are accepted for community pickup?'),
 ];
 
 let messageSeq = 0;
@@ -44,8 +45,8 @@ function createMsg(role: 'user' | 'assistant', content: string): SnapBotMessage 
 
 function createInitialGreeting(itemClass: string): SnapBotMessage {
   const content = itemClass
-    ? `Hi! I'm SnapBot, your AI recycling assistant. I see you have questions about ${itemClass}. Ask me anything about sorting, cleaning, or recycling rules!`
-    : `Hi! I'm SnapBot, your AI recycling assistant. Ask me anything about waste sorting, recyclable materials, preparation tips, or community pickups!`;
+    ? tr("Hi! I'm SnapBot, your AI recycling assistant. I see you have questions about {item}. Ask me anything about sorting, cleaning, or recycling rules!", { item: itemClass })
+    : tr("Hi! I'm SnapBot, your AI recycling assistant. Ask me anything about waste sorting, recyclable materials, preparation tips, or community pickups!");
   return createMsg('assistant', content);
 }
 
@@ -83,7 +84,7 @@ function SnapBotModalContent({
     } catch {
       const errorMsg = createMsg(
         'assistant',
-        'SnapBot encountered a connection issue. Remember: always keep recyclables rinsed, clean, dry, and flattened!'
+        tr('SnapBot encountered a connection issue. Remember: always keep recyclables rinsed, clean, dry, and flattened!')
       );
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
@@ -105,11 +106,11 @@ function SnapBotModalContent({
                 source={require('../../../assets/images/snapbot-icon.svg')}
                 style={{ width: 36, height: 36 }}
                 contentFit="contain"
-                accessibilityLabel="SnapBot"
+                accessibilityLabel={tr('SnapBot')}
               />
             </View>
             <View>
-              <Text className="text-base font-bold text-foreground">SnapBot</Text>
+              <Text className="text-base font-bold text-foreground">{tr('SnapBot')}</Text>
             </View>
           </View>
 
@@ -139,18 +140,18 @@ function SnapBotModalContent({
               <View className="flex-row items-center gap-1.5 mb-2">
                 <Sparkles size={13} color="#19806d" />
                 <Text className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                  Frequently Asked Questions
+                  {tr('Frequently Asked Questions')}
                 </Text>
               </View>
               <View className="flex-row flex-wrap gap-2">
                 {DEFAULT_SUGGESTIONS.map((suggestion, idx) => (
                   <TouchableOpacity
                     key={idx}
-                    onPress={() => void handleSend(suggestion)}
+                    onPress={() => void handleSend(tr(suggestion))}
                     disabled={loading}
                     className="bg-card border border-primary/30 rounded-xl px-3 py-1.5 active:bg-primary/10 flex-row items-center gap-1.5 shadow-2xs"
                   >
-                    <Text className="text-xs text-foreground font-medium">{suggestion}</Text>
+                    <Text className="text-xs text-foreground font-medium">{tr(suggestion)}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -168,7 +169,7 @@ function SnapBotModalContent({
                     source={require('../../../assets/images/snapbot-icon.svg')}
                     style={{ width: 26, height: 26 }}
                     contentFit="contain"
-                    accessibilityLabel="SnapBot"
+                    accessibilityLabel={tr('SnapBot')}
                   />
                 </View>
               )}
@@ -201,7 +202,7 @@ function SnapBotModalContent({
           {loading && (
             <View className="flex-row items-center gap-2 bg-card border border-border rounded-2xl px-3.5 py-2.5 self-start">
               <ActivityIndicator size="small" color="#19806d" />
-              <Text className="text-xs text-muted-foreground font-medium">SnapBot is thinking…</Text>
+              <Text className="text-xs text-muted-foreground font-medium">{tr('SnapBot is thinking…')}</Text>
             </View>
           )}
         </ScrollView>
@@ -214,7 +215,7 @@ function SnapBotModalContent({
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder="Ask a question about recycling…"
+            placeholder={tr('Ask a question about recycling…')}
             placeholderTextColor="#94a3b8"
             multiline
             maxLength={400}

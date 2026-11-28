@@ -45,6 +45,7 @@ import {
   type ChecklistReason,
   type ChecklistRow,
 } from '@/lib/pickup/checklist';
+import { dateLocale, msg, tr } from '@/lib/i18n';
 
 type PrivateDetails = {
   longitude: number;
@@ -123,10 +124,10 @@ export default function PickupDetailsScreen() {
       activePickup = claimedData as SafePickup;
       setRole('collector');
       setPartner({
-        name: claimedData.requester_name ?? 'Resident',
+        name: claimedData.requester_name ?? tr('Resident'),
         rating: claimedData.requester_rating,
         ratingCount: claimedData.requester_rating_count,
-        roleLabel: 'Requester',
+        roleLabel: msg('Requester'),
       });
 
       // Collector: Only fetch private address & route details once the pickup has started
@@ -158,7 +159,7 @@ export default function PickupDetailsScreen() {
           name: requestData.collector_name ?? collectorPlaceholder(requestData.status),
           rating: requestData.collector_rating,
           ratingCount: requestData.collector_rating_count,
-          roleLabel: 'Collector',
+          roleLabel: msg('Collector'),
         });
 
         // Requester: Read own pickup address details
@@ -180,7 +181,7 @@ export default function PickupDetailsScreen() {
     }
 
     if (!activePickup) {
-      setError('This pickup was not found or is no longer active.');
+      setError(tr('This pickup was not found or is no longer active.'));
       setPickup(null);
       setDetails(null);
       setLoading(false);
@@ -250,8 +251,8 @@ export default function PickupDetailsScreen() {
     setBusy(false);
     if (actionError) {
       Alert.alert(
-        action === 'start_pickup' ? 'Could not start pickup' : 'Could not release pickup',
-        'State changed. Refresh and retry.'
+        action === 'start_pickup' ? tr('Could not start pickup') : tr('Could not release pickup'),
+        tr('State changed. Refresh and retry.')
       );
       await load();
       return;
@@ -274,12 +275,12 @@ export default function PickupDetailsScreen() {
     if (relistError) {
       const code = relistError.message.toLowerCase();
       Alert.alert(
-        'Could not request again',
+        tr('Could not request again'),
         code.includes('open_request_limit')
-          ? 'You already have 5 open pickups. Cancel one or wait until one is collected.'
+          ? tr('You already have 5 open pickups. Cancel one or wait until one is collected.')
           : code.includes('invalid_pickup_window')
-            ? 'That pickup time has passed. Choose a new time.'
-            : 'This pickup changed. Refresh and try again.'
+            ? tr('That pickup time has passed. Choose a new time.')
+            : tr('This pickup changed. Refresh and try again.')
       );
     }
     await load();
@@ -296,14 +297,14 @@ export default function PickupDetailsScreen() {
         openURL: (url) => Linking.openURL(url),
       });
     } catch {
-      Alert.alert('Maps unavailable', 'No navigation app could open this destination.');
+      Alert.alert(tr('Maps unavailable'), tr('No navigation app could open this destination.'));
     }
   };
 
   const takeProofWithCamera = async () => {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('Camera permission needed', 'Camera access is required to take proof photos.');
+      Alert.alert(tr('Camera permission needed'), tr('Camera access is required to take proof photos.'));
       return;
     }
     const result = await ImagePicker.launchCameraAsync({ quality: 1 });
@@ -323,11 +324,11 @@ export default function PickupDetailsScreen() {
     const asset = result.assets[0];
     const capturedAt = proofCapturedAt('gallery', asset.exif as Record<string, unknown> | null | undefined);
     if (!capturedAt) {
-      Alert.alert('Cannot verify photo', 'This photo has no capture time. Take a new photo with the camera.');
+      Alert.alert(tr('Cannot verify photo'), tr('This photo has no capture time. Take a new photo with the camera.'));
       return;
     }
     if (!isProofFresh(capturedAt)) {
-      Alert.alert('Photo is too old', 'Proof photos must be taken within the last 12 hours.');
+      Alert.alert(tr('Photo is too old'), tr('Proof photos must be taken within the last 12 hours.'));
       return;
     }
     setProof({
@@ -340,14 +341,14 @@ export default function PickupDetailsScreen() {
 
   const submitCollection = async (reason?: ChecklistReason) => {
     if (!id || !proof) {
-      Alert.alert('Proof photo required', 'Take a photo of the items before submitting.');
+      Alert.alert(tr('Proof photo required'), tr('Take a photo of the items before submitting.'));
       return;
     }
     setBusy(true);
     try {
       const image = await prepareProofImage(proof.uri, proof.width, proof.height);
       const userId = (await supabase.auth.getUser()).data.user?.id;
-      if (!userId) throw new Error('Sign in to upload proof.');
+      if (!userId) throw new Error(tr('Sign in to upload proof.'));
       const path = `${userId}/${id}/${Date.now()}.jpg`;
       const { error: uploadError } = await supabase.storage
         .from('proofs')
@@ -365,21 +366,21 @@ export default function PickupDetailsScreen() {
       });
       if (submitError) throw submitError;
       Alert.alert(
-        reason ? 'Pickup Updated' : 'Success',
+        reason ? tr('Pickup Updated') : tr('Success'),
         reason
-          ? 'Pickup marked as unable to collect.'
-          : 'Collection submitted for resident confirmation.'
+          ? tr('Pickup marked as unable to collect.')
+          : tr('Collection submitted for resident confirmation.')
       );
       router.replace({ pathname: '/(tabs)/activity', params: { tab: 'claimed' } });
     } catch (cause) {
       const detail = ((cause as { message?: string } | null)?.message ?? '').toLowerCase();
       Alert.alert(
-        'Error',
+        tr('Error'),
         detail.includes('proof_time_invalid')
-          ? 'Proof photos must be taken within the last 12 hours. Take a new photo.'
+          ? tr('Proof photos must be taken within the last 12 hours. Take a new photo.')
           : detail.includes('proof_file_invalid')
-            ? 'The proof photo did not upload correctly. Take a new photo and try again.'
-            : 'Could not submit collection. Try again.'
+            ? tr('The proof photo did not upload correctly. Take a new photo and try again.')
+            : tr('Could not submit collection. Try again.')
       );
     } finally {
       setBusy(false);
@@ -400,21 +401,21 @@ export default function PickupDetailsScreen() {
             <ArrowLeft size={18} color="#183e48" />
           </AnimatedPressable>
           <View className="flex-1">
-            <Text className="text-2xl font-black tracking-tight text-foreground">Pickup Details</Text>
+            <Text className="text-2xl font-black tracking-tight text-foreground">{tr('Pickup Details')}</Text>
           </View>
         </View>
 
         {loading ? (
           <View className="py-16 items-center">
             <ActivityIndicator color="#19806d" size="large" />
-            <Text className="mt-3 text-xs font-bold text-muted-foreground">Loading details...</Text>
+            <Text className="mt-3 text-xs font-bold text-muted-foreground">{tr('Loading details...')}</Text>
           </View>
         ) : error ? (
           <View className="py-8 items-center">
             <Text className="text-sm font-semibold text-destructive text-center mb-3">{error}</Text>
             <AnimatedPressable onPress={() => void load()}>
               <Button variant="outline" size="sm" className="rounded-2xl h-10 px-4">
-                <Text className="text-xs font-bold">Retry</Text>
+                <Text className="text-xs font-bold">{tr('Retry')}</Text>
               </Button>
             </AnimatedPressable>
           </View>
@@ -428,7 +429,7 @@ export default function PickupDetailsScreen() {
                 </View>
                 <View className="flex-1">
                   <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                    Pickup Time
+                    {tr('Pickup Time')}
                   </Text>
                   <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>
                     {formatWindow(pickup.pickup_window_start, pickup.pickup_window_end)}
@@ -447,7 +448,7 @@ export default function PickupDetailsScreen() {
                   </View>
                   <View className="flex-1">
                     <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                      {partner.roleLabel}
+                      {tr(partner.roleLabel)}
                     </Text>
                     <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>
                       {partner.name}
@@ -470,7 +471,7 @@ export default function PickupDetailsScreen() {
                           </Text>
                         </>
                       ) : (
-                        <Text className="text-xs font-bold text-muted-foreground">New</Text>
+                        <Text className="text-xs font-bold text-muted-foreground">{tr('New')}</Text>
                       )}
                     </View>
                   );
@@ -504,22 +505,22 @@ export default function PickupDetailsScreen() {
                       </View>
                       <View className="flex-1">
                         <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                          Pickup Area
+                          {tr('Pickup Area')}
                         </Text>
                         <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>
-                          {pickup.district_name ?? 'Service Area'}
+                          {pickup.district_name ?? tr('Service Area')}
                         </Text>
                       </View>
                     </View>
                     <View className="px-3 py-1 rounded-full bg-secondary/80 border border-border">
-                      <Text className="text-[11px] font-bold text-muted-foreground">Locked</Text>
+                      <Text className="text-[11px] font-bold text-muted-foreground">{tr('Locked')}</Text>
                     </View>
                   </View>
 
                   <View className="p-3.5 rounded-2xl bg-secondary/40 border border-border/60 flex-row items-start gap-2.5">
                     <Navigation size={15} color="#19806d" style={{ marginTop: 2 }} />
                     <Text className="text-xs text-muted-foreground flex-1 leading-5">
-                      You&apos;ll see the full address when you start the pickup.
+                      {tr("You'll see the full address when you start the pickup.")}
                     </Text>
                   </View>
                 </View>
@@ -534,7 +535,7 @@ export default function PickupDetailsScreen() {
                     </View>
                     <View className="flex-1">
                       <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                        Pickup Address
+                        {tr('Pickup Address')}
                       </Text>
                       <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={2}>
                         {[requesterAddress.unitNumber, requesterAddress.street].filter(Boolean).join(', ')}
@@ -543,7 +544,7 @@ export default function PickupDetailsScreen() {
                   </View>
                   {requesterAddress.landmark && (
                     <Text className="text-xs text-muted-foreground mt-1 pl-1">
-                      Landmark: {requesterAddress.landmark}
+                      {tr('Landmark:')}{' '}{requesterAddress.landmark}
                     </Text>
                   )}
                 </View>
@@ -558,10 +559,10 @@ export default function PickupDetailsScreen() {
                 </View>
                 <View className="flex-1">
                   <Text className="text-[10px] font-bold text-blue-700 uppercase tracking-wider">
-                    On the Way
+                    {tr('On the Way')}
                   </Text>
                   <Text className="text-xs font-semibold text-foreground mt-0.5">
-                    Your collector is on the way.
+                    {tr('Your collector is on the way.')}
                   </Text>
                 </View>
               </View>
@@ -576,10 +577,10 @@ export default function PickupDetailsScreen() {
                   </View>
                   <View className="flex-1">
                     <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                      Proof Photo
+                      {tr('Proof Photo')}
                     </Text>
                     <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>
-                      {proof ? 'Photo Attached' : 'Required'}
+                      {proof ? tr('Photo Attached') : tr('Required')}
                     </Text>
                   </View>
                 </View>
@@ -590,7 +591,7 @@ export default function PickupDetailsScreen() {
                       <Image source={{ uri: proof.uri }} style={{ width: '100%', height: 210 }} resizeMode="cover" />
                       <View className="absolute top-3 right-3 rounded-full bg-black/60 px-3 py-1 flex-row items-center gap-1.5 shadow-sm">
                         <Check size={12} color="#10b981" />
-                        <Text className="text-[11px] font-bold text-white">Attached</Text>
+                        <Text className="text-[11px] font-bold text-white">{tr('Attached')}</Text>
                       </View>
                     </View>
                     <View className="p-3 bg-card border-t border-border/60 flex-row gap-2.5">
@@ -601,7 +602,7 @@ export default function PickupDetailsScreen() {
                         className="flex-1 h-10 rounded-2xl flex-row items-center justify-center gap-2"
                       >
                         <Camera size={15} color="#19806d" />
-                        <Text className="text-xs font-bold text-primary">Retake</Text>
+                        <Text className="text-xs font-bold text-primary">{tr('Retake')}</Text>
                       </Button>
                       <Button
                         variant="outline"
@@ -610,7 +611,7 @@ export default function PickupDetailsScreen() {
                         className="flex-1 h-10 rounded-2xl flex-row items-center justify-center gap-2"
                       >
                         <ImageIcon size={15} color="#19806d" />
-                        <Text className="text-xs font-bold text-primary">Gallery</Text>
+                        <Text className="text-xs font-bold text-primary">{tr('Gallery')}</Text>
                       </Button>
                     </View>
                   </View>
@@ -623,8 +624,8 @@ export default function PickupDetailsScreen() {
                       <View className="h-11 w-11 rounded-2xl bg-primary/10 items-center justify-center mb-2">
                         <Camera size={22} color="#19806d" />
                       </View>
-                      <Text className="text-xs font-bold text-foreground text-center">Camera</Text>
-                      <Text className="text-[10px] text-muted-foreground text-center mt-0.5">Use camera</Text>
+                      <Text className="text-xs font-bold text-foreground text-center">{tr('Camera')}</Text>
+                      <Text className="text-[10px] text-muted-foreground text-center mt-0.5">{tr('Use camera')}</Text>
                     </AnimatedPressable>
 
                     <AnimatedPressable
@@ -634,8 +635,8 @@ export default function PickupDetailsScreen() {
                       <View className="h-11 w-11 rounded-2xl bg-secondary/80 items-center justify-center mb-2">
                         <ImageIcon size={22} color="#5b7072" />
                       </View>
-                      <Text className="text-xs font-bold text-foreground text-center">Gallery</Text>
-                      <Text className="text-[10px] text-muted-foreground text-center mt-0.5">Choose file</Text>
+                      <Text className="text-xs font-bold text-foreground text-center">{tr('Gallery')}</Text>
+                      <Text className="text-[10px] text-muted-foreground text-center mt-0.5">{tr('Choose file')}</Text>
                     </AnimatedPressable>
                   </View>
                 )}
@@ -652,7 +653,7 @@ export default function PickupDetailsScreen() {
                     <View className="h-8 w-8 rounded-xl bg-primary/10 border border-primary/20 items-center justify-center">
                       <Camera size={16} color="#19806d" />
                     </View>
-                    <Text className="text-sm font-bold text-foreground">Proof Photo</Text>
+                    <Text className="text-sm font-bold text-foreground">{tr('Proof Photo')}</Text>
                   </View>
                   <Badge
                     variant={pickup.status === 'completed' ? 'success' : 'secondary'}
@@ -667,10 +668,10 @@ export default function PickupDetailsScreen() {
                       }
                     >
                       {pickup.status === 'completed'
-                        ? 'Confirmed'
+                        ? tr('Confirmed')
                         : pickup.status === 'disputed'
-                          ? 'Disputed'
-                          : 'Awaiting confirmation'}
+                          ? tr('Disputed')
+                          : tr('Awaiting confirmation')}
                     </Text>
                   </Badge>
                 </View>
@@ -687,17 +688,17 @@ export default function PickupDetailsScreen() {
                     />
                     <View className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 flex-row items-center gap-1.5 shadow-sm">
                       <Maximize2 size={12} color="#ffffff" />
-                      <Text className="text-[10px] font-bold text-white">Tap to expand</Text>
+                      <Text className="text-[10px] font-bold text-white">{tr('Tap to expand')}</Text>
                     </View>
                   </AnimatedPressable>
                 ) : loadingProof ? (
                   <View className="h-44 rounded-2xl border border-border/80 bg-secondary/30 items-center justify-center">
                     <ActivityIndicator color="#19806d" size="small" />
-                    <Text className="text-xs text-muted-foreground mt-2 font-medium">Loading proof photo...</Text>
+                    <Text className="text-xs text-muted-foreground mt-2 font-medium">{tr('Loading proof photo...')}</Text>
                   </View>
                 ) : (
                   <View className="p-6 rounded-2xl border border-dashed border-border/80 bg-secondary/20 items-center justify-center">
-                    <Text className="text-xs text-muted-foreground font-medium">Proof photo unavailable</Text>
+                    <Text className="text-xs text-muted-foreground font-medium">{tr('Proof photo unavailable')}</Text>
                   </View>
                 )}
               </View>
@@ -714,11 +715,11 @@ export default function PickupDetailsScreen() {
                     const start = pickup.pickup_window_start ? new Date(pickup.pickup_window_start).getTime() : 0;
                     if (start - Date.now() > 2 * 60 * 60 * 1000) {
                       Alert.alert(
-                        'Start before the pickup time?',
-                        `This pickup is set for ${formatWindow(pickup.pickup_window_start, pickup.pickup_window_end)}. Only start if the requester expects you now.`,
+                        tr('Start before the pickup time?'),
+                        tr('This pickup is set for {window}. Only start if the requester expects you now.', { window: formatWindow(pickup.pickup_window_start, pickup.pickup_window_end) }),
                         [
-                          { text: 'Not Yet', style: 'cancel' },
-                          { text: 'Start Now', onPress: () => void transition('start_pickup') },
+                          { text: tr('Not Yet'), style: 'cancel' },
+                          { text: tr('Start Now'), onPress: () => void transition('start_pickup') },
                         ]
                       );
                       return;
@@ -728,22 +729,22 @@ export default function PickupDetailsScreen() {
                   className="w-full h-12 rounded-2xl bg-primary flex-row items-center justify-center gap-2 shadow-xs"
                 >
                   <Play size={16} color="#ffffff" />
-                  <Text className="text-base font-bold text-white">Start Pickup</Text>
+                  <Text className="text-base font-bold text-white">{tr('Start Pickup')}</Text>
                 </Button>
 
                 <Button
                   disabled={busy}
                   variant="outline"
                   onPress={() =>
-                    Alert.alert('Release this pickup?', 'It goes back on the map so another collector can claim it.', [
-                      { text: 'Keep Task', style: 'cancel' },
-                      { text: 'Release', style: 'destructive', onPress: () => void transition('release_pickup_request') },
+                    Alert.alert(tr('Release this pickup?'), tr('It goes back on the map so another collector can claim it.'), [
+                      { text: tr('Keep Task'), style: 'cancel' },
+                      { text: tr('Release'), style: 'destructive', onPress: () => void transition('release_pickup_request') },
                     ])
                   }
                   className="w-full h-12 rounded-2xl border-border/80 bg-card flex-row items-center justify-center gap-2"
                 >
                   <RotateCcw size={15} color="#5b7072" />
-                  <Text className="text-base font-bold text-foreground">Release Pickup</Text>
+                  <Text className="text-base font-bold text-foreground">{tr('Release Pickup')}</Text>
                 </Button>
               </View>
             )}
@@ -761,7 +762,7 @@ export default function PickupDetailsScreen() {
                   ) : (
                     <>
                       <Check size={16} color="#ffffff" strokeWidth={2.5} />
-                      <Text className="text-base font-bold text-white">Complete Pickup</Text>
+                      <Text className="text-base font-bold text-white">{tr('Complete Pickup')}</Text>
                     </>
                   )}
                 </Button>
@@ -773,7 +774,7 @@ export default function PickupDetailsScreen() {
                   className="w-full h-12 rounded-2xl border-amber-600/30 bg-card flex-row items-center justify-center gap-2"
                 >
                   <AlertTriangle size={15} color="#b45309" />
-                  <Text className="text-sm font-bold text-amber-800">Couldn&apos;t Collect</Text>
+                  <Text className="text-sm font-bold text-amber-800">{tr("Couldn't Collect")}</Text>
                 </Button>
               </View>
             )}
@@ -787,7 +788,7 @@ export default function PickupDetailsScreen() {
                   className="w-full h-12 rounded-2xl bg-primary flex-row items-center justify-center gap-2 shadow-xs"
                 >
                   <Check size={16} color="#ffffff" strokeWidth={2.5} />
-                  <Text className="text-base font-bold text-white">Confirm Collection</Text>
+                  <Text className="text-base font-bold text-white">{tr('Confirm Collection')}</Text>
                 </Button>
 
                 <Button
@@ -797,7 +798,7 @@ export default function PickupDetailsScreen() {
                   className="w-full h-12 rounded-2xl border-destructive/25 bg-destructive/5 flex-row items-center justify-center gap-2"
                 >
                   <ShieldAlert size={15} color="#b42318" />
-                  <Text className="text-sm font-bold text-destructive">Report Issue</Text>
+                  <Text className="text-sm font-bold text-destructive">{tr('Report Issue')}</Text>
                 </Button>
               </View>
             )}
@@ -820,10 +821,10 @@ export default function PickupDetailsScreen() {
                 </View>
                 <View className="flex-1">
                   <Text className="text-[10px] font-bold text-destructive uppercase tracking-wider">
-                    Disputed
+                    {tr('Disputed')}
                   </Text>
                   <Text className="text-xs font-semibold text-foreground mt-0.5 leading-snug">
-                    An admin is checking the proof photo. You&apos;ll be told the outcome.
+                    {tr("An admin is checking the proof photo. You'll be told the outcome.")}
                   </Text>
                 </View>
               </View>
@@ -836,10 +837,10 @@ export default function PickupDetailsScreen() {
                 </View>
                 <View className="flex-1">
                   <Text className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">
-                    Completed
+                    {tr('Completed')}
                   </Text>
                   <Text className="text-xs font-semibold text-foreground mt-0.5">
-                    Collected and confirmed.
+                    {tr('Collected and confirmed.')}
                   </Text>
                 </View>
               </View>
@@ -890,9 +891,9 @@ export default function PickupDetailsScreen() {
 /** The written address, so the collector can find the door: the map pin alone is not enough. */
 function CollectorAddressCard({ details }: { details: PrivateDetails }) {
   const notes = [
-    ['Landmark', details.landmark],
-    ['Access instructions', details.access_instructions],
-    ['Note from the resident', details.pickup_note],
+    [tr('Landmark'), details.landmark],
+    [tr('Access instructions'), details.access_instructions],
+    [tr('Note from the resident'), details.pickup_note],
   ].filter((entry): entry is [string, string] => !!entry[1]);
   return (
     <View className="p-4 rounded-3xl border border-border/80 bg-card shadow-xs mb-4">
@@ -901,7 +902,7 @@ function CollectorAddressCard({ details }: { details: PrivateDetails }) {
           <MapPin size={18} color="#19806d" strokeWidth={2.2} />
         </View>
         <View className="flex-1">
-          <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Pickup Address</Text>
+          <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{tr('Pickup Address')}</Text>
           <Text selectable className="text-sm font-bold text-foreground mt-0.5">
             {[details.unit_number, details.street].filter(Boolean).join(', ')}
           </Text>
@@ -924,7 +925,7 @@ function isDetails(value: unknown): value is PrivateDetails {
 }
 
 function formatWindow(start: string | null, end: string | null) {
-  if (!start || !end) return 'Pickup window unavailable';
+  if (!start || !end) return tr('Pickup window unavailable');
   const date = new Date(start);
-  return `${date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}, ${date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}-${new Date(end).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+  return `${date.toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' })}, ${date.toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit' })}-${new Date(end).toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit' })}`;
 }

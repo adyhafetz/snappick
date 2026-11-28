@@ -14,6 +14,7 @@ import {
   type DayChoice,
   type TimeChoice,
 } from '@/lib/pickup/window';
+import { tr } from '@/lib/i18n';
 
 /**
  * "Request Again" for a pickup that was not collected or expired. When the old pickup time has not started yet it
@@ -31,17 +32,17 @@ export function RequestAgain(props: {
 
   const message =
     props.status === 'expired'
-      ? 'No collector claimed this pickup in time.'
-      : 'This pickup was not collected.';
+      ? tr('No collector claimed this pickup in time.')
+      : tr('This pickup was not collected.');
 
   return (
     <View className="gap-2.5 mt-2 mb-4 p-4 rounded-3xl border border-border/80 bg-card">
       <Text className="text-sm font-bold text-foreground">{message}</Text>
       {reuse ? (
-        <Text className="text-xs text-muted-foreground">Ask another collector for the same pickup time.</Text>
+        <Text className="text-xs text-muted-foreground">{tr('Ask another collector for the same pickup time.')}</Text>
       ) : (
         <>
-          <Text className="text-xs text-muted-foreground">Choose a new pickup time.</Text>
+          <Text className="text-xs text-muted-foreground">{tr('Choose a new pickup time.')}</Text>
           <View className="flex-row gap-2">
             {DATE_CHOICES.map((choice) => (
               <Chip key={choice} label={dayLabel(choice)} selected={day === choice} onPress={() => setDay(choice)} />
@@ -51,7 +52,7 @@ export function RequestAgain(props: {
             {TIME_CHOICES.map((choice) => (
               <Chip
                 key={choice.id}
-                label={choice.id === 'morning' ? 'Morning, 9am – 12pm' : 'Afternoon, 1pm – 4pm'}
+                label={choice.id === 'morning' ? tr('Morning, 9am – 12pm') : tr('Afternoon, 1pm – 4pm')}
                 selected={time === choice.id}
                 onPress={() => setTime(choice.id)}
               />
@@ -68,7 +69,7 @@ export function RequestAgain(props: {
         }}
         className="w-full h-12 rounded-2xl bg-primary flex-row items-center justify-center gap-2 shadow-xs"
       >
-        <Text className="text-base font-bold text-white">Request Again</Text>
+        <Text className="text-base font-bold text-white">{tr('Request Again')}</Text>
       </Button>
     </View>
   );

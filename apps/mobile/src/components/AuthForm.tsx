@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { useAuth } from '@/providers/AuthProvider';
+import { tr } from '@/lib/i18n';
 
 type AuthFormProps = { mode: 'sign-in' | 'sign-up' };
 
@@ -46,11 +47,11 @@ export function AuthForm({ mode }: AuthFormProps) {
     setNotice(null);
     const trimmedEmail = email.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
-      setError('Enter a valid email address.');
+      setError(tr('Enter a valid email address.'));
       return;
     }
     if (password.length < 6) {
-      setError('Use a password with at least 6 characters.');
+      setError(tr('Use a password with at least 6 characters.'));
       return;
     }
     setBusy(true);
@@ -60,11 +61,11 @@ export function AuthForm({ mode }: AuthFormProps) {
       } else {
         const result = await signUp(trimmedEmail, password);
         if (result.needsEmailConfirmation) {
-          setNotice('Account created! Please check your email to confirm.');
+          setNotice(tr('Account created! Please check your email to confirm.'));
         }
       }
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Authentication failed. Try again.');
+      setError(submitError instanceof Error ? submitError.message : tr('Authentication failed. Try again.'));
     } finally {
       setBusy(false);
     }
@@ -78,7 +79,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     try {
       await signInWithGoogle();
     } catch (googleError) {
-      setError(googleError instanceof Error ? googleError.message : 'Google sign-in failed. Try again.');
+      setError(googleError instanceof Error ? googleError.message : tr('Google sign-in failed. Try again.'));
     } finally {
       setBusy(false);
     }
@@ -101,10 +102,10 @@ export function AuthForm({ mode }: AuthFormProps) {
                 source={require('../../assets/images/logo.png')}
                 style={{ width: 72, height: 72, marginBottom: 20 }}
                 contentFit="contain"
-                accessibilityLabel="SnapPick Logo"
+                accessibilityLabel={tr('SnapPick Logo')}
               />
               <Text className="text-3xl font-black tracking-tight text-foreground text-center">
-                {isSignIn ? 'Welcome Back' : 'Get Started'}
+                {isSignIn ? tr('Welcome Back') : tr('Get Started')}
               </Text>
             </View>
 
@@ -134,12 +135,12 @@ export function AuthForm({ mode }: AuthFormProps) {
                   {/* Email Field */}
                   <View className="relative justify-center">
                     <Input
-                      accessibilityLabel="Email"
+                      accessibilityLabel={tr('Email')}
                       autoCapitalize="none"
                       autoComplete="email"
                       keyboardType="email-address"
                       onChangeText={setEmail}
-                      placeholder="Email address"
+                      placeholder={tr('Email address')}
                       value={email}
                       className="pl-11 h-12 rounded-2xl bg-secondary/40 border-border/60"
                     />
@@ -151,11 +152,11 @@ export function AuthForm({ mode }: AuthFormProps) {
                   {/* Password Field */}
                   <View className="relative justify-center">
                     <Input
-                      accessibilityLabel="Password"
+                      accessibilityLabel={tr('Password')}
                       autoCapitalize="none"
                       autoComplete={isSignIn ? 'current-password' : 'new-password'}
                       onChangeText={setPassword}
-                      placeholder="Password (6+ chars)"
+                      placeholder={tr('Password (6+ chars)')}
                       secureTextEntry
                       value={password}
                       className="pl-11 h-12 rounded-2xl bg-secondary/40 border-border/60"
@@ -176,7 +177,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                     <ActivityIndicator color="#ffffff" />
                   ) : (
                     <Text className="text-base font-bold text-white">
-                      {isSignIn ? 'Sign In' : 'Get Started'}
+                      {isSignIn ? tr('Sign In') : tr('Get Started')}
                     </Text>
                   )}
                 </Button>
@@ -184,7 +185,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                 {/* Divider */}
                 <View className="flex-row items-center gap-3 my-3">
                   <Separator className="flex-1" />
-                  <Text className="text-[11px] font-bold text-muted-foreground uppercase">or</Text>
+                  <Text className="text-[11px] font-bold text-muted-foreground uppercase">{tr('or')}</Text>
                   <Separator className="flex-1" />
                 </View>
 
@@ -199,7 +200,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                     <ActivityIndicator color="#183e48" />
                   ) : (
                     <Text className="text-base font-bold text-foreground">
-                      Continue with Google
+                      {tr('Continue with Google')}
                     </Text>
                   )}
                 </Button>
@@ -209,17 +210,17 @@ export function AuthForm({ mode }: AuthFormProps) {
             {/* Toggle Mode Link with Accessible Touch Target */}
             <View className="mt-6 flex-row justify-center items-center">
               <Text className="text-sm text-muted-foreground">
-                {isSignIn ? "Don't have an account? " : 'Already registered? '}
+                {isSignIn ? tr("Don't have an account? ") : tr('Already registered? ')}
               </Text>
               <Link href={isSignIn ? '/(auth)/sign-up' : '/(auth)/sign-in'} asChild>
                 <TouchableOpacity
                   accessibilityRole="button"
-                  accessibilityLabel={isSignIn ? 'Sign up' : 'Sign in'}
+                  accessibilityLabel={isSignIn ? tr('Sign up') : tr('Sign in')}
                   activeOpacity={0.7}
                   className="min-h-[48px] justify-center px-1.5 py-2"
                 >
                   <Text className="text-sm font-bold text-primary">
-                    {isSignIn ? 'Sign up' : 'Sign in'}
+                    {isSignIn ? tr('Sign up') : tr('Sign in')}
                   </Text>
                 </TouchableOpacity>
               </Link>

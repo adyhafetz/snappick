@@ -1,3 +1,4 @@
+import { msg, tr } from '../i18n';
 export type RecyclingGuideClass =
   | 'plastic'
   | 'glass'
@@ -34,105 +35,116 @@ export interface RecyclingClassGuide {
 export const RECYCLING_GUIDES: Record<RecyclingGuideClass, RecyclingClassGuide> = {
   plastic: {
     className: 'plastic',
-    displayName: 'Plastic',
-    shortName: 'Plastic',
-    includes: 'Bottles, containers, cups, clean bags and film',
-    category: 'Recyclable',
+    displayName: msg('Plastic'),
+    shortName: msg('Plastic'),
+    includes: msg('Bottles, containers, cups, clean bags and film'),
+    category: msg('Recyclable'),
     isRecyclable: true,
-    quickSummary: 'Empty, squash and bag it together',
+    quickSummary: msg('Empty, squash and bag it together'),
     steps: [
-      { stepNumber: 1, title: 'Empty it', detail: 'Pour out drinks and scrape out food. Caps can stay with the bottle.' },
-      { stepNumber: 2, title: 'Squash it', detail: 'Flatten bottles, tubs and cups to save space.' },
-      { stepNumber: 3, title: 'Bag it together', detail: 'Bottles, containers, cups and clean plastic bags go in the recycling bag.' },
+      { stepNumber: 1, title: msg('Empty it'), detail: msg('Pour out drinks and scrape out food. Caps can stay with the bottle.') },
+      { stepNumber: 2, title: msg('Squash it'), detail: msg('Flatten bottles, tubs and cups to save space.') },
+      { stepNumber: 3, title: msg('Bag it together'), detail: msg('Bottles, containers, cups and clean plastic bags go in the recycling bag.') },
     ],
-    importantNote: 'Bottles that held pesticide, motor oil or other chemicals are not accepted.',
+    importantNote: msg('Bottles that held pesticide, motor oil or other chemicals are not accepted.'),
   },
 
   glass: {
     className: 'glass',
-    displayName: 'Glass',
-    shortName: 'Glass',
-    includes: 'Bottles and jars',
-    category: 'Recyclable',
+    displayName: msg('Glass'),
+    shortName: msg('Glass'),
+    includes: msg('Bottles and jars'),
+    category: msg('Recyclable'),
     isRecyclable: true,
-    quickSummary: 'Lid off, empty, keep it whole and upright',
+    quickSummary: msg('Lid off, empty, keep it whole and upright'),
     steps: [
-      { stepNumber: 1, title: 'Lid off, empty it', detail: 'Take off caps and lids (they go with their own material) and pour out drinks and sauce.' },
-      { stepNumber: 2, title: 'Keep it whole', detail: 'Never break bottles or jars. Broken glass is not accepted.' },
-      { stepNumber: 3, title: 'Stand it upright', detail: 'Put bottles and jars upright in a sturdy box or basin.' },
+      { stepNumber: 1, title: msg('Lid off, empty it'), detail: msg('Take off caps and lids (they go with their own material) and pour out drinks and sauce.') },
+      { stepNumber: 2, title: msg('Keep it whole'), detail: msg('Never break bottles or jars. Broken glass is not accepted.') },
+      { stepNumber: 3, title: msg('Stand it upright'), detail: msg('Put bottles and jars upright in a sturdy box or basin.') },
     ],
-    importantNote: 'Broken glass, mirrors, bulbs, ceramics and oven glass are not accepted.',
+    importantNote: msg('Broken glass, mirrors, bulbs, ceramics and oven glass are not accepted.'),
   },
 
   metal: {
     className: 'metal',
-    displayName: 'Metal',
-    shortName: 'Metal',
-    includes: 'Drink cans, food tins and foil trays',
-    category: 'Recyclable',
+    displayName: msg('Metal'),
+    shortName: msg('Metal'),
+    includes: msg('Drink cans, food tins and foil trays'),
+    category: msg('Recyclable'),
     isRecyclable: true,
-    quickSummary: 'Empty, crush and bag it',
+    quickSummary: msg('Empty, crush and bag it'),
     steps: [
-      { stepNumber: 1, title: 'Empty it', detail: 'Pour out drinks, soup and sauce from cans, tins and foil trays.' },
-      { stepNumber: 2, title: 'Crush it', detail: 'Squash cans and tins and scrunch foil to save space. Tuck sharp lids inside.' },
-      { stepNumber: 3, title: 'Bag it', detail: 'Cans, tins and foil go in the recycling bag together.' },
+      { stepNumber: 1, title: msg('Empty it'), detail: msg('Pour out drinks, soup and sauce from cans, tins and foil trays.') },
+      { stepNumber: 2, title: msg('Crush it'), detail: msg('Squash cans and tins and scrunch foil to save space. Tuck sharp lids inside.') },
+      { stepNumber: 3, title: msg('Bag it'), detail: msg('Cans, tins and foil go in the recycling bag together.') },
     ],
-    importantNote: 'Aerosol cans and chemical containers are not accepted for pickup.',
+    importantNote: msg('Aerosol cans and chemical containers are not accepted for pickup.'),
   },
 
   paper: {
     className: 'paper',
-    displayName: 'Paper & cardboard',
-    shortName: 'Paper',
-    includes: 'Paper, newspaper, boxes and cardboard',
-    category: 'Recyclable',
+    displayName: msg('Paper & cardboard'),
+    shortName: msg('Paper'),
+    includes: msg('Paper, newspaper, boxes and cardboard'),
+    category: msg('Recyclable'),
     isRecyclable: true,
-    quickSummary: 'Keep it dry, fold boxes flat, stack it',
+    quickSummary: msg('Keep it dry, fold boxes flat, stack it'),
     steps: [
-      { stepNumber: 1, title: 'Keep it dry and clean', detail: 'Newspaper, office paper and magazines must be dry. Wet or dirty paper goes to general waste.' },
-      { stepNumber: 2, title: 'Fold boxes flat', detail: 'Fold cardboard boxes completely flat.' },
-      { stepNumber: 3, title: 'Stack it', detail: 'Stack paper and flat cardboard in two separate, neat piles.' },
+      { stepNumber: 1, title: msg('Keep it dry and clean'), detail: msg('Newspaper, office paper and magazines must be dry. Wet or dirty paper goes to general waste.') },
+      { stepNumber: 2, title: msg('Fold boxes flat'), detail: msg('Fold cardboard boxes completely flat.') },
+      { stepNumber: 3, title: msg('Stack it'), detail: msg('Stack paper and flat cardboard in two separate, neat piles.') },
     ],
-    importantNote: 'Wet, mouldy or greasy paper and cardboard (like the bottom of a pizza box) go to general waste.',
+    importantNote: msg('Wet, mouldy or greasy paper and cardboard (like the bottom of a pizza box) go to general waste.'),
   },
 
   food_waste: {
     className: 'food_waste',
-    displayName: 'Food waste',
-    shortName: 'Food waste',
-    includes: 'Leftovers, peels, bones and other scraps',
-    category: 'Not for pickup',
+    displayName: msg('Food waste'),
+    shortName: msg('Food waste'),
+    includes: msg('Leftovers, peels, bones and other scraps'),
+    category: msg('Not for pickup'),
     isRecyclable: false,
-    quickSummary: 'Collect scraps in a compost bag',
+    quickSummary: msg('Collect scraps in a compost bag'),
     steps: [
-      { stepNumber: 1, title: 'Collect the scraps', detail: 'Peels, cores, bones, eggshells and leftovers, without any packaging.' },
-      { stepNumber: 2, title: 'Into the compost bag', detail: 'Drop them into a compost bag or bin, one kind after another.' },
-      { stepNumber: 3, title: 'Keep it apart', detail: 'Never mix food scraps with your recycling bag.' },
+      { stepNumber: 1, title: msg('Collect the scraps'), detail: msg('Peels, cores, bones, eggshells and leftovers, without any packaging.') },
+      { stepNumber: 2, title: msg('Into the compost bag'), detail: msg('Drop them into a compost bag or bin, one kind after another.') },
+      { stepNumber: 3, title: msg('Keep it apart'), detail: msg('Never mix food scraps with your recycling bag.') },
     ],
-    importantNote: 'Food waste is not collected for recycling pickup. Never mix it with dry recyclables.',
+    importantNote: msg('Food waste is not collected for recycling pickup. Never mix it with dry recyclables.'),
   },
 
   general_waste: {
     className: 'general_waste',
-    displayName: 'General waste',
-    shortName: 'General waste',
-    includes: 'Dirty wrappers, tissues, nappies and mixed-material items',
-    category: 'Not for pickup',
+    displayName: msg('General waste'),
+    shortName: msg('General waste'),
+    includes: msg('Dirty wrappers, tissues, nappies and mixed-material items'),
+    category: msg('Not for pickup'),
     isRecyclable: false,
-    quickSummary: 'Bag it, tie it, into the council bin',
+    quickSummary: msg('Bag it, tie it, into the council bin'),
     steps: [
-      { stepNumber: 1, title: 'Into a rubbish bag', detail: 'Dirty, wet or mixed-material items like tissues, snack packets and nappies go in a black rubbish bag.' },
-      { stepNumber: 2, title: 'Tie it', detail: 'Tie the bag tightly closed when it is full.' },
-      { stepNumber: 3, title: 'Into the council bin', detail: 'Put the tied bag in your council bin for the usual collection.' },
+      { stepNumber: 1, title: msg('Into a rubbish bag'), detail: msg('Dirty, wet or mixed-material items like tissues, snack packets and nappies go in a black rubbish bag.') },
+      { stepNumber: 2, title: msg('Tie it'), detail: msg('Tie the bag tightly closed when it is full.') },
+      { stepNumber: 3, title: msg('Into the council bin'), detail: msg('Put the tied bag in your council bin for the usual collection.') },
     ],
-    importantNote: 'Batteries, e-waste and chemicals are hazardous: take them to an approved drop-off point.',
+    importantNote: msg('Batteries, e-waste and chemicals are hazardous: take them to an approved drop-off point.'),
   },
 };
 
 export function getRecyclingGuide(className: string): RecyclingClassGuide {
   const normalized = className.toLowerCase().trim() as RecyclingGuideClass;
-  if (normalized in RECYCLING_GUIDES) {
-    return RECYCLING_GUIDES[normalized];
-  }
-  return RECYCLING_GUIDES.general_waste;
+  return translated(RECYCLING_GUIDES[normalized in RECYCLING_GUIDES ? normalized : 'general_waste']);
+}
+
+/** The guide with its texts in the chosen language. */
+function translated(g: RecyclingClassGuide): RecyclingClassGuide {
+  return {
+    ...g,
+    displayName: tr(g.displayName),
+    shortName: tr(g.shortName),
+    includes: tr(g.includes),
+    category: tr(g.category) as RecyclingClassGuide['category'],
+    quickSummary: tr(g.quickSummary),
+    steps: g.steps.map((s) => ({ ...s, title: tr(s.title), detail: tr(s.detail) })) as RecyclingClassGuide['steps'],
+    importantNote: tr(g.importantNote),
+  };
 }

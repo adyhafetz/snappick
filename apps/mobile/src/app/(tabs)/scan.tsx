@@ -69,6 +69,7 @@ import { queuePendingScanSession } from '@/lib/detector/pending-sessions';
 import { enqueueScanUpload, flushOfflineUploadQueue } from '@/lib/detector/upload-queue';
 import Animated from 'react-native-reanimated';
 import { appear } from '@/lib/motion';
+import { tr } from '@/lib/i18n';
 
 function generateUUID(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -193,7 +194,7 @@ export default function ScanScreen() {
         setItems(initialItems);
         setSelectedId(initialItems[0]?.id);
       } catch (scanError) {
-        setError(scanError instanceof Error ? scanError.message : 'Scan failed. Please retry.');
+        setError(scanError instanceof Error ? scanError.message : tr('Scan failed. Please retry.'));
       } finally {
         setBusy(false);
       }
@@ -213,7 +214,7 @@ export default function ScanScreen() {
       setPhoto(nextPhoto);
       await processPhoto(nextPhoto);
     } catch (captureError) {
-      setError(captureError instanceof Error ? captureError.message : 'Capture failed');
+      setError(captureError instanceof Error ? captureError.message : tr('Capture failed'));
     }
   };
 
@@ -234,15 +235,15 @@ export default function ScanScreen() {
         width = info.width;
         height = info.height;
       }
-      if (!width || !height) throw new Error('The size of that photo could not be read.');
+      if (!width || !height) throw new Error(tr('The size of that photo could not be read.'));
       const nextPhoto: Photo = { uri: asset.uri, width, height };
       setPhoto(nextPhoto);
       await processPhoto(nextPhoto);
     } catch (pickError) {
       setError(
         pickError instanceof Error
-          ? `Could not use that photo: ${pickError.message}`
-          : 'Could not open that photo. Please try another one.'
+          ? tr('Could not use that photo: {error}', { error: pickError.message })
+          : tr('Could not open that photo. Please try another one.')
       );
     }
   };
@@ -457,16 +458,16 @@ export default function ScanScreen() {
           <Camera size={30} color="#19806d" />
         </View>
         <Text className="text-2xl font-black text-foreground text-center">
-          Camera Access Needed
+          {tr('Camera Access Needed')}
         </Text>
         <Text className="text-sm text-muted-foreground text-center mt-2 mb-6 max-w-xs leading-relaxed">
-          SnapPick needs the camera to check your waste. The check happens on your phone.
+          {tr('SnapPick needs the camera to check your waste. The check happens on your phone.')}
         </Text>
         <Button onPress={() => void requestPermission()} className="w-full h-12 rounded-2xl bg-primary mb-3">
-          <Text className="text-base font-bold text-white">Enable Camera</Text>
+          <Text className="text-base font-bold text-white">{tr('Enable Camera')}</Text>
         </Button>
         <Button variant="outline" onPress={() => void pick()} className="w-full h-12 rounded-2xl">
-          <Text className="text-base font-bold text-foreground">Open Gallery</Text>
+          <Text className="text-base font-bold text-foreground">{tr('Open Gallery')}</Text>
         </Button>
       </View>
     );
@@ -500,7 +501,7 @@ export default function ScanScreen() {
             className="absolute self-center px-4 py-2 rounded-full bg-black/60 border border-white/15 flex-row items-center gap-2 shadow-sm"
           >
             <Sparkles size={14} color="#19806d" />
-            <Text className="text-xs font-bold text-white">Center Item in Frame</Text>
+            <Text className="text-xs font-bold text-white">{tr('Center Item in Frame')}</Text>
           </View>
 
           {error && (
@@ -518,7 +519,7 @@ export default function ScanScreen() {
             <View className="flex-1 items-start">
               <AnimatedPressable
                 accessibilityRole="button"
-                accessibilityLabel="Choose a photo"
+                accessibilityLabel={tr('Choose a photo')}
                 onPress={() => void pick()}
                 className="h-12 w-12 rounded-2xl bg-white/20 border border-white/30 items-center justify-center shadow-lg"
               >
@@ -532,7 +533,7 @@ export default function ScanScreen() {
                 scaleTo={0.92}
                 disabled={busy}
                 accessibilityRole="button"
-                accessibilityLabel="Take photo"
+                accessibilityLabel={tr('Take photo')}
                 onPress={() => void capture()}
                 className="h-20 w-20 rounded-full border-4 border-white items-center justify-center shadow-xl"
               >
@@ -545,7 +546,7 @@ export default function ScanScreen() {
             <View className="flex-1 items-end">
               <AnimatedPressable
                 accessibilityRole="button"
-                accessibilityLabel={torch ? 'Turn off flash' : 'Turn on flash'}
+                accessibilityLabel={torch ? tr('Turn off flash') : tr('Turn on flash')}
                 onPress={() => setTorch((prev) => !prev)}
                 className={`h-12 w-12 rounded-2xl items-center justify-center shadow-lg border ${
                   torch
@@ -656,19 +657,19 @@ export default function ScanScreen() {
           <View className="flex-row items-center justify-between px-6 py-3">
             <AnimatedPressable
               accessibilityRole="button"
-              accessibilityLabel="Retake photo"
+              accessibilityLabel={tr('Retake photo')}
               onPress={resetScan}
             >
               <View className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary/80 border border-border/80">
                 <RotateCcw size={13} color="#183e48" />
-                <Text className="text-xs font-bold text-foreground">Retake</Text>
+                <Text className="text-xs font-bold text-foreground">{tr('Retake')}</Text>
               </View>
             </AnimatedPressable>
 
             {busy && (
               <View className="flex-row items-center gap-2">
                 <ActivityIndicator color="#19806d" size="small" />
-                <Text className="text-xs font-medium text-muted-foreground">Checking your photo...</Text>
+                <Text className="text-xs font-medium text-muted-foreground">{tr('Checking your photo...')}</Text>
               </View>
             )}
           </View>
@@ -689,10 +690,10 @@ export default function ScanScreen() {
           >
             {/* Header with status pill */}
             <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-2xl font-black tracking-tight text-foreground">What We Found</Text>
+              <Text className="text-2xl font-black tracking-tight text-foreground">{tr('What We Found')}</Text>
               <Badge variant={eligibleCount > 0 ? 'success' : 'secondary'} className="px-3 py-1 rounded-full">
                 <Text className={`text-[11px] font-bold ${eligibleCount > 0 ? 'text-primary' : 'text-muted-foreground'}`}>
-                  {eligibleCount} eligible
+                  {tr('{n} eligible', { n: eligibleCount })}
                 </Text>
               </Badge>
             </View>
@@ -702,7 +703,7 @@ export default function ScanScreen() {
             {items.length === 0 && (
               <View className="py-6 items-center">
                 <Text className="text-xs font-medium text-muted-foreground text-center">
-                  Nothing found. If you can see an item, add it below.
+                  {tr('Nothing found. If you can see an item, add it below.')}
                 </Text>
               </View>
             )}
@@ -723,12 +724,12 @@ export default function ScanScreen() {
                     : 'destructive';
 
                 const statusLabel = item.removed
-                  ? 'Removed'
+                  ? tr('Removed')
                   : decision.eligibility === 'eligible'
-                  ? 'Recyclable'
+                  ? tr('Recyclable')
                   : decision.eligibility === 'needs_confirmation'
-                  ? 'Confirm'
-                  : 'Non-recyclable';
+                  ? tr('Confirm')
+                  : tr('Non-recyclable');
 
                 return (
                   <Animated.View
@@ -751,7 +752,7 @@ export default function ScanScreen() {
                       {/* Left: Material Icon & Name (press to focus bounding box) */}
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={`Focus ${displayLabel(presentation.label)}`}
+                        accessibilityLabel={tr('Focus {item}', { item: displayLabel(presentation.label) })}
                         onPress={() => setSelectedId(item.id)}
                         className="flex-row items-center gap-3 flex-1 mr-2"
                       >
@@ -780,7 +781,7 @@ export default function ScanScreen() {
                           </Text>
                           {item.detection?.confidence === 'uncertain' && !item.confirmed && !item.removed && (
                             <Text className="text-[11px] font-medium text-amber-700">
-                              Low confidence · {Math.round(item.detection.score * 100)}% sure
+                              {tr('Low confidence · {percent}% sure', { percent: Math.round(item.detection.score * 100) })}
                             </Text>
                           )}
                         </View>
@@ -792,7 +793,7 @@ export default function ScanScreen() {
                           accessibilityRole="button"
                           accessibilityLabel={
                             !item.confirmed && !item.removed
-                              ? 'Tap to confirm material as recyclable'
+                              ? tr('Tap to confirm material as recyclable')
                               : statusLabel
                           }
                           disabled={item.confirmed || item.removed}
@@ -819,7 +820,7 @@ export default function ScanScreen() {
                                   style={{ includeFontPadding: false, textAlignVertical: 'center' }}
                                   className="text-[11px] font-bold text-amber-800 dark:text-amber-300"
                                 >
-                                  Confirm
+                                  {tr('Confirm')}
                                 </Text>
                               </>
                             ) : (
@@ -845,7 +846,7 @@ export default function ScanScreen() {
                         {!item.removed && (
                           <AnimatedPressable
                             accessibilityRole="button"
-                            accessibilityLabel="Change material"
+                            accessibilityLabel={tr('Change material')}
                             onPress={() => changeLabel(item)}
                             className="p-2 rounded-xl bg-secondary/50 active:bg-secondary"
                           >
@@ -854,7 +855,7 @@ export default function ScanScreen() {
                         )}
                         <AnimatedPressable
                           accessibilityRole="button"
-                          accessibilityLabel={item.removed ? 'Undo remove item' : 'Remove item'}
+                          accessibilityLabel={item.removed ? tr('Undo remove item') : tr('Remove item')}
                           onPress={() => updateItem(item.id, { removed: !item.removed })}
                           className="p-2 rounded-xl bg-secondary/50 active:bg-secondary"
                         >
@@ -876,7 +877,7 @@ export default function ScanScreen() {
             <AnimatedPressable onPress={addItem} className="mt-3.5">
               <View className="w-full min-h-[44px] py-3 px-4 rounded-2xl border border-dashed border-primary/50 bg-primary/5 flex-row items-center justify-center gap-2">
                 <Plus size={16} color="#19806d" />
-                <Text className="text-xs font-bold text-primary">Add Item</Text>
+                <Text className="text-xs font-bold text-primary">{tr('Add Item')}</Text>
               </View>
             </AnimatedPressable>
 
@@ -895,7 +896,7 @@ export default function ScanScreen() {
                   <AnimatedPressable
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: safetyConfirmed }}
-                    accessibilityLabel="Items are safe for collection"
+                    accessibilityLabel={tr('Items are safe for collection')}
                     onPress={() => setSafetyConfirmed((prev) => !prev)}
                     className="flex-row items-center justify-between gap-3"
                   >
@@ -915,10 +916,10 @@ export default function ScanScreen() {
                       </View>
                       <View className="flex-1">
                         <Text className="text-sm font-bold text-foreground">
-                          Safe for collection
+                          {tr('Safe for collection')}
                         </Text>
                         <Text className="text-xs text-muted-foreground mt-0.5 leading-snug">
-                          Items are clean, dry & hazard-free
+                          {tr('Items are clean, dry & hazard-free')}
                         </Text>
                       </View>
                     </View>
@@ -952,10 +953,10 @@ export default function ScanScreen() {
                     </View>
                     <View className="flex-1">
                       <Text className="text-sm font-bold text-foreground">
-                        Not Recyclable
+                        {tr('Not Recyclable')}
                       </Text>
                       <Text className="text-xs text-muted-foreground mt-0.5 leading-snug">
-                        These items can&apos;t be collected. See how to throw them away safely.
+                        {tr("These items can't be collected. See how to throw them away safely.")}
                       </Text>
                     </View>
                   </View>
@@ -977,18 +978,18 @@ export default function ScanScreen() {
                   }`}
                 >
                   <Text className="text-base font-bold text-white mr-2">
-                    {eligibleCount > 0 ? 'Continue' : 'View Disposal Guide'}
+                    {eligibleCount > 0 ? tr('Continue') : tr('View Disposal Guide')}
                   </Text>
                   <ArrowRight size={18} color="#ffffff" />
                 </Button>
 
                 {activeItems.length === 0 ? (
                   <Text className="mt-2.5 text-center text-xs text-muted-foreground font-medium">
-                    Add or keep at least one item to continue
+                    {tr('Add or keep at least one item to continue')}
                   </Text>
                 ) : eligibleCount > 0 && !safetyConfirmed ? (
                   <Text className="mt-2.5 text-center text-xs text-muted-foreground font-medium">
-                    Confirm items are safe to continue
+                    {tr('Confirm items are safe to continue')}
                   </Text>
                 ) : null}
               </View>
@@ -1007,14 +1008,14 @@ export default function ScanScreen() {
           <View className="flex-row items-center gap-3">
             <AnimatedPressable
               accessibilityRole="button"
-              accessibilityLabel="Back to review items"
+              accessibilityLabel={tr('Back to review items')}
               onPress={() => setStep('review')}
               className="h-10 w-10 rounded-2xl bg-secondary/80 border border-border items-center justify-center"
             >
               <ArrowLeft size={18} color="#183e48" />
             </AnimatedPressable>
             <View>
-              <Text className="text-2xl font-black tracking-tight text-foreground">Preparation Guide</Text>
+              <Text className="text-2xl font-black tracking-tight text-foreground">{tr('Preparation Guide')}</Text>
             </View>
           </View>
 
@@ -1053,8 +1054,8 @@ export default function ScanScreen() {
             const isVisiblePage = pageIndex === currentGuideIndex;
             const isRecyclable = guide.isRecyclable;
             const headerTitle = isRecyclable
-              ? `How to prepare ${guide.shortName}`
-              : `How to dispose ${guide.shortName}`;
+              ? tr('How to prepare {item}', { item: guide.shortName })
+              : tr('How to dispose {item}', { item: guide.shortName });
 
             return (
               <ScrollView
@@ -1133,7 +1134,7 @@ export default function ScanScreen() {
                         <AlertTriangle size={16} color="#d97706" style={{ marginTop: 2 }} />
                         <View className="flex-1">
                           <Text className="text-xs font-bold text-amber-900 dark:text-amber-200">
-                            Important Note
+                            {tr('Important Note')}
                           </Text>
                           <Text className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5 leading-snug">
                             {guide.importantNote}
@@ -1169,7 +1170,7 @@ export default function ScanScreen() {
                   }}
                   className="w-full h-12 rounded-2xl bg-primary flex-row items-center justify-center gap-2 shadow-sm"
                 >
-                  <Text className="text-base font-bold text-white">Next Guide</Text>
+                  <Text className="text-base font-bold text-white">{tr('Next Guide')}</Text>
                   <ArrowRight size={18} color="#ffffff" />
                 </Button>
               );
@@ -1184,7 +1185,7 @@ export default function ScanScreen() {
                     !hasViewedAll ? 'opacity-50' : ''
                   }`}
                 >
-                  <Text className="text-base font-bold text-white mr-2">Done</Text>
+                  <Text className="text-base font-bold text-white mr-2">{tr('Done')}</Text>
                   <Check size={18} color="#ffffff" />
                 </Button>
               );
@@ -1199,7 +1200,7 @@ export default function ScanScreen() {
                     !hasViewedAll ? 'opacity-50' : ''
                   }`}
                 >
-                  <Text className="text-base font-bold text-white">Choose a Pickup Time</Text>
+                  <Text className="text-base font-bold text-white">{tr('Choose a Pickup Time')}</Text>
                   <ArrowRight size={18} color="#ffffff" />
                 </Button>
                 <Button
@@ -1208,7 +1209,7 @@ export default function ScanScreen() {
                   className="w-full h-12 rounded-2xl border border-border bg-white active:bg-secondary/40 flex-row items-center justify-center gap-2 shadow-xs"
                 >
                   <Recycle size={18} color="#183e48" />
-                  <Text className="text-base font-bold text-foreground">Recycle Myself</Text>
+                  <Text className="text-base font-bold text-foreground">{tr('Recycle Myself')}</Text>
                 </Button>
               </View>
             );
@@ -1226,14 +1227,14 @@ export default function ScanScreen() {
           <View className="flex-row items-center gap-3">
             <AnimatedPressable
               accessibilityRole="button"
-              accessibilityLabel="Back to guidance"
+              accessibilityLabel={tr('Back to guidance')}
               onPress={() => setStep('guidance')}
               className="h-10 w-10 rounded-2xl bg-secondary/80 border border-border items-center justify-center"
             >
               <ArrowLeft size={18} color="#183e48" />
             </AnimatedPressable>
             <View>
-              <Text className="text-2xl font-black tracking-tight text-foreground">Schedule Pickup</Text>
+              <Text className="text-2xl font-black tracking-tight text-foreground">{tr('Schedule Pickup')}</Text>
             </View>
           </View>
         </View>
@@ -1268,10 +1269,10 @@ export default function ScanScreen() {
             <View className="flex-row items-center justify-between mb-4">
               <View>
                 <Text className="text-lg font-black text-foreground">
-                  Select Material
+                  {tr('Select Material')}
                 </Text>
                 <Text className="text-xs text-muted-foreground mt-0.5">
-                  Choose the correct recyclable category.
+                  {tr('Choose the correct recyclable category.')}
                 </Text>
               </View>
               <AnimatedPressable
@@ -1316,7 +1317,7 @@ export default function ScanScreen() {
                         className="px-2.5 py-0.5 rounded-full"
                       >
                         <Text className="text-[11px] font-bold">
-                          {isRecyclable ? 'Recyclable' : isNotRecyclable ? 'Non-recyclable' : 'Unsure'}
+                          {isRecyclable ? tr('Recyclable') : isNotRecyclable ? tr('Non-recyclable') : tr('Unsure')}
                         </Text>
                       </Badge>
                     </AnimatedPressable>

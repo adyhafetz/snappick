@@ -9,6 +9,7 @@ import {
   subscribeModelDownload,
   type ModelDownloadState,
 } from '@/lib/detector/model-download-status';
+import { tr } from '@/lib/i18n';
 
 /** The current detector download, shared by every screen. */
 export function useModelDownload(): ModelDownloadState {
@@ -38,7 +39,7 @@ export function ModelDownloadBanner({ className = '' }: { className?: string }) 
         )}
       </View>
       <Text className="text-[11px] text-muted-foreground mt-2">
-        Keep SnapPick open. Scans use the current detector until this finishes.
+        {tr('Keep SnapPick open. Scans use the current detector until this finishes.')}
       </Text>
     </View>
   );

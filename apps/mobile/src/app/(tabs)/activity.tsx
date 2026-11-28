@@ -28,6 +28,7 @@ import { subscribeMarketplace } from '@/lib/pickup/marketplace-channel';
 import { supabase } from '@/lib/supabase';
 import { formatPickupWindow } from '@/lib/pickup/collect';
 import { isStatusActive } from '@/lib/pickup/status';
+import { tr } from '@/lib/i18n';
 
 type MyRequest = MyRequestItem;
 type ClaimedPickup = MyRequestItem;
@@ -76,7 +77,7 @@ export default function ActivityScreen() {
       .order('created_at', { ascending: false });
 
     if (error) {
-      setLoadError('Your requests could not be loaded. Check connection.');
+      setLoadError(tr('Your requests could not be loaded. Check connection.'));
       setRequests([]);
     } else {
       setRequests((data ?? []) as MyRequest[]);
@@ -88,7 +89,7 @@ export default function ActivityScreen() {
       .order('updated_at', { ascending: false });
 
     if (claimedError) {
-      setClaimedLoadError('Claimed pickups could not be loaded.');
+      setClaimedLoadError(tr('Claimed pickups could not be loaded.'));
       setClaimed([]);
     } else {
       setClaimedLoadError('');
@@ -111,7 +112,7 @@ export default function ActivityScreen() {
     try {
       const { error } = await supabase.rpc('start_pickup', { request_id: requestId });
       if (error) {
-        Alert.alert('Could not start pickup', 'Pickup state may have changed. Please refresh.');
+        Alert.alert(tr('Could not start pickup'), tr('Pickup state may have changed. Please refresh.'));
         await loadRequests();
         return;
       }
@@ -124,12 +125,12 @@ export default function ActivityScreen() {
 
   const handleReleaseClaimedPickup = useCallback((requestId: string) => {
     Alert.alert(
-      'Release pickup?',
-      'This task will be returned to the community marketplace for other collectors.',
+      tr('Release pickup?'),
+      tr('This task will be returned to the community marketplace for other collectors.'),
       [
-        { text: 'Keep', style: 'cancel' },
+        { text: tr('Keep'), style: 'cancel' },
         {
-          text: 'Release',
+          text: tr('Release'),
           style: 'destructive',
           onPress: () => {
             setReleasingClaimedId(requestId);
@@ -137,7 +138,7 @@ export default function ActivityScreen() {
               try {
                 const { error } = await supabase.rpc('release_pickup_request', { request_id: requestId });
                 if (error) {
-                  Alert.alert('Could not release', 'Pickup state may have changed.');
+                  Alert.alert(tr('Could not release'), tr('Pickup state may have changed.'));
                   return;
                 }
                 setSelectedClaimed(null);
@@ -153,10 +154,10 @@ export default function ActivityScreen() {
   }, [loadRequests]);
 
   const cancelRequest = useCallback((requestId: string) => {
-    Alert.alert('Cancel pickup?', 'This pending request will be cancelled.', [
-      { text: 'Keep', style: 'cancel' },
+    Alert.alert(tr('Cancel pickup?'), tr('This pending request will be cancelled.'), [
+      { text: tr('Keep'), style: 'cancel' },
       {
-        text: 'Cancel',
+        text: tr('Cancel'),
         style: 'destructive',
         onPress: () => {
           setCancelling(requestId);
@@ -164,7 +165,7 @@ export default function ActivityScreen() {
             try {
               const { error } = await supabase.rpc('cancel_pickup_request', { request_id: requestId });
               if (error) {
-                Alert.alert('Could not cancel', 'This request may no longer be cancellable.');
+                Alert.alert(tr('Could not cancel'), tr('This request may no longer be cancellable.'));
                 return;
               }
               await loadRequests();
@@ -221,7 +222,7 @@ export default function ActivityScreen() {
           <TouchableOpacity
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel={`Pickup request in ${request.district_name ?? 'Perak area'}`}
+            accessibilityLabel={tr('Pickup request in {district}', { district: request.district_name ?? tr('Perak area') })}
             onPress={() => {
               if (request.status === 'pending') {
                 setSelectedRequest(request);
@@ -238,7 +239,7 @@ export default function ActivityScreen() {
               </View>
               <View className="flex-1">
                 <Text className="text-base font-bold text-foreground" numberOfLines={1}>
-                  {request.district_name ?? 'Perak area'}
+                  {request.district_name ?? tr('Perak area')}
                 </Text>
                 <Text className="mt-0.5 text-xs text-muted-foreground font-medium" numberOfLines={1}>
                   {formatPickupWindow(request.pickup_window_start, request.pickup_window_end)}
@@ -255,7 +256,7 @@ export default function ActivityScreen() {
         <TouchableOpacity
           activeOpacity={0.7}
           accessibilityRole="button"
-          accessibilityLabel={`Open claimed pickup for ${pickup.district_name ?? 'Perak area'}`}
+          accessibilityLabel={tr('Open claimed pickup for {district}', { district: pickup.district_name ?? tr('Perak area') })}
           onPress={() => {
             if (pickup.status === 'accepted') {
               setSelectedClaimed(pickup);
@@ -272,7 +273,7 @@ export default function ActivityScreen() {
             </View>
             <View className="flex-1">
               <Text className="text-base font-bold text-foreground" numberOfLines={1}>
-                {pickup.district_name ?? 'Perak area'}
+                {pickup.district_name ?? tr('Perak area')}
               </Text>
               <Text className="mt-0.5 text-xs text-muted-foreground font-medium" numberOfLines={1}>
                 {formatPickupWindow(pickup.pickup_window_start, pickup.pickup_window_end)}
@@ -291,7 +292,7 @@ export default function ActivityScreen() {
       {/* Sticky Header with Title, Segmented Tabs & Filter Chips */}
       <View className="px-6 pt-4 pb-3">
         <View className="mb-3.5">
-          <Text className="text-3xl font-black tracking-tight text-foreground">Activity</Text>
+          <Text className="text-3xl font-black tracking-tight text-foreground">{tr('Activity')}</Text>
         </View>
 
         {/* Primary Segmented Tabs: My Requests vs Claimed */}
@@ -322,7 +323,7 @@ export default function ActivityScreen() {
                   : 'font-semibold text-muted-foreground'
               }`}
             >
-              My Requests
+              {tr('My Requests')}
             </Text>
             <View
               className={`px-2 py-0.5 rounded-full ${
@@ -341,7 +342,7 @@ export default function ActivityScreen() {
 
           <TouchableOpacity
             accessibilityRole="tab"
-            accessibilityLabel={`Claimed Pickups, ${claimed.length} total`}
+            accessibilityLabel={tr('Claimed Pickups, {n} total', { n: claimed.length })}
             activeOpacity={0.7}
             onPress={() => {
               setActiveTab('claimed');
@@ -365,7 +366,7 @@ export default function ActivityScreen() {
                   : 'font-semibold text-muted-foreground'
               }`}
             >
-              Claimed Pickups
+              {tr('Claimed Pickups')}
             </Text>
             <View
               className={`px-2 py-0.5 rounded-full ${
@@ -388,12 +389,12 @@ export default function ActivityScreen() {
           {(['all', 'active', 'completed'] as FilterType[]).map((tabFilter) => {
             const isActive = filter === tabFilter;
             const count = tabFilter === 'all' ? currentTotal : tabFilter === 'active' ? currentActive : currentCompleted;
-            const label = tabFilter === 'all' ? 'All' : tabFilter === 'active' ? 'Active' : 'Past';
+            const label = tabFilter === 'all' ? tr('All') : tabFilter === 'active' ? tr('Active') : tr('Past');
             return (
               <TouchableOpacity
                 key={tabFilter}
                 accessibilityRole="button"
-                accessibilityLabel={`Filter ${label}, ${count} items`}
+                accessibilityLabel={tr('Filter {name}, {n} items', { name: label, n: count })}
                 activeOpacity={0.7}
                 onPress={() => setFilter(tabFilter)}
                 className={`px-3.5 py-1.5 rounded-full flex-row items-center gap-1.5 border ${
@@ -446,7 +447,7 @@ export default function ActivityScreen() {
           isListLoading ? (
             <View className="py-14 items-center">
               <ActivityIndicator color="#19806d" size="small" />
-              <Text className="mt-2 text-xs font-bold text-muted-foreground">Loading activity...</Text>
+              <Text className="mt-2 text-xs font-bold text-muted-foreground">{tr('Loading activity...')}</Text>
             </View>
           ) : activeError ? (
             <View className="py-8 items-center">
@@ -458,7 +459,7 @@ export default function ActivityScreen() {
                 className="rounded-2xl gap-2 mt-3.5 h-10 px-4"
               >
                 <RefreshCw size={14} color="#19806d" />
-                <Text className="text-xs font-bold">Retry</Text>
+                <Text className="text-xs font-bold">{tr('Retry')}</Text>
               </Button>
             </View>
           ) : activeTab === 'requests' ? (
@@ -468,22 +469,22 @@ export default function ActivityScreen() {
               </View>
               <Text className="text-base font-bold text-foreground text-center">
                 {filter === 'active'
-                  ? 'No active requests'
+                  ? tr('No active requests')
                   : filter === 'completed'
-                    ? 'No completed requests'
-                    : 'No Active Requests'}
+                    ? tr('No completed requests')
+                    : tr('No Active Requests')}
               </Text>
               <Text className="text-xs text-muted-foreground text-center mt-1 max-w-[260px] leading-relaxed">
                 {filter === 'active' || filter === 'all'
-                  ? 'Scan items to schedule your first free pickup.'
-                  : 'Past completed or cancelled requests will appear here.'}
+                  ? tr('Scan items to schedule your first free pickup.')
+                  : tr('Past completed or cancelled requests will appear here.')}
               </Text>
               {(filter === 'active' || filter === 'all') && (
                 <Button
                   onPress={() => router.push('/(tabs)/scan')}
                   className="h-11 px-5 rounded-2xl bg-primary flex-row items-center gap-2 shadow-xs mt-4"
                 >
-                  <Text className="text-sm font-bold text-white">Scan Waste</Text>
+                  <Text className="text-sm font-bold text-white">{tr('Scan Waste')}</Text>
                   <ArrowRight size={15} color="#ffffff" />
                 </Button>
               )}
@@ -495,22 +496,22 @@ export default function ActivityScreen() {
               </View>
               <Text className="text-base font-bold text-foreground text-center">
                 {filter === 'active'
-                  ? 'No pickups in progress'
+                  ? tr('No pickups in progress')
                   : filter === 'completed'
-                    ? 'No finished pickups yet'
-                    : 'No Claimed Pickups'}
+                    ? tr('No finished pickups yet')
+                    : tr('No Claimed Pickups')}
               </Text>
               <Text className="text-xs text-muted-foreground text-center mt-1 max-w-[260px] leading-relaxed">
                 {filter === 'active' || filter === 'all'
-                  ? 'Explore nearby pickups on the map to collect.'
-                  : 'Your completed collection tasks will appear here.'}
+                  ? tr('Explore nearby pickups on the map to collect.')
+                  : tr('Your completed collection tasks will appear here.')}
               </Text>
               {(filter === 'active' || filter === 'all') && (
                 <Button
                   onPress={() => router.push('/(tabs)/collect')}
                   className="h-11 px-5 rounded-2xl bg-primary flex-row items-center gap-2 shadow-xs mt-4"
                 >
-                  <Text className="text-sm font-bold text-white">Find Pickups</Text>
+                  <Text className="text-sm font-bold text-white">{tr('Find Pickups')}</Text>
                   <ArrowRight size={15} color="#ffffff" />
                 </Button>
               )}

@@ -15,6 +15,7 @@ import { Text } from '@/components/ui/text';
 import { groupMarketplaceRequests, formatPickupSummary, formatPickupWindow, type MarketplaceRequest } from '@/lib/pickup/collect';
 import { subscribeMarketplace } from '@/lib/pickup/marketplace-channel';
 import { supabase } from '@/lib/supabase';
+import { tr } from '@/lib/i18n';
 
 const MAP_STYLE = process.env.EXPO_PUBLIC_MAP_STYLE_URL?.trim() || 'https://tiles.openfreemap.org/styles/liberty';
 const INITIAL_POINT: [number, number] = [101.0901, 4.5975];
@@ -37,7 +38,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (permission.status !== 'granted') {
-        Alert.alert('Location required', 'Please enable location permissions to find pickups near you.');
+        Alert.alert(tr('Location required'), tr('Please enable location permissions to find pickups near you.'));
         return;
       }
       const current = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -47,7 +48,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
         duration: 750,
       });
     } catch {
-      Alert.alert('Location unavailable', 'Could not detect your current location.');
+      Alert.alert(tr('Location unavailable'), tr('Could not detect your current location.'));
     } finally {
       setLocating(false);
     }
@@ -59,7 +60,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
     const { data, error } = await supabase.from('pending_pickup_marketplace')
       .select('id,district_name,material_summary,pickup_window_start,pickup_window_end,longitude,latitude,cell_count,is_mine');
     if (error) {
-      setLoadError('Nearby requests could not be loaded. Please check your connection.');
+      setLoadError(tr('Nearby requests could not be loaded. Please check your connection.'));
       setRequests([]);
     } else {
       setRequests((data ?? []) as MarketplaceRequest[]);
@@ -96,7 +97,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
       {/* Sleek Header */}
       <View className="px-6 pt-4 pb-2 flex-row items-center justify-between">
-        <Text className="text-3xl font-black tracking-tight text-foreground">Collect</Text>
+        <Text className="text-3xl font-black tracking-tight text-foreground">{tr('Collect')}</Text>
         <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/80 border border-border/80">
           {realtime === 'offline' ? (
             <WifiOff size={12} color="#b45309" />
@@ -104,7 +105,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
             <View className={`h-2 w-2 rounded-full ${realtime === 'live' ? 'bg-primary' : 'bg-amber-500'}`} />
           )}
           <Text className="text-[11px] font-bold text-foreground capitalize">
-            {realtime === 'live' ? 'Live' : realtime}
+            {realtime === 'live' ? tr('Live') : tr(realtime)}
           </Text>
         </View>
       </View>
@@ -214,14 +215,14 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
         {!mapReady && !mapError && (
           <View pointerEvents="none" className="absolute top-4 left-4 flex-row items-center gap-2 rounded-2xl bg-card/90 px-3 py-2 border border-border shadow-sm">
             <ActivityIndicator size="small" color="#19806d" />
-            <Text className="text-xs font-bold text-foreground">Loading map...</Text>
+            <Text className="text-xs font-bold text-foreground">{tr('Loading map...')}</Text>
           </View>
         )}
 
         {mapError && (
           <View className="absolute top-4 left-4 right-4 rounded-2xl bg-card p-3 border border-destructive/20 shadow-sm">
-            <Text className="text-xs font-bold text-destructive">Map unavailable</Text>
-            <Text className="mt-0.5 text-[11px] text-muted-foreground">Check connection to view live map tiles.</Text>
+            <Text className="text-xs font-bold text-destructive">{tr('Map unavailable')}</Text>
+            <Text className="mt-0.5 text-[11px] text-muted-foreground">{tr('Check connection to view live map tiles.')}</Text>
           </View>
         )}
 
@@ -229,7 +230,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
         <View className="absolute top-4 right-4 gap-2.5">
           <AnimatedPressable
             accessibilityRole="button"
-            accessibilityLabel="Center map on your location"
+            accessibilityLabel={tr('Center map on your location')}
             disabled={locating}
             onPress={() => void locateCollector()}
             className="h-10 w-10 items-center justify-center rounded-2xl bg-card shadow-md border border-border/80"
@@ -239,7 +240,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
 
           <AnimatedPressable
             accessibilityRole="button"
-            accessibilityLabel="Refresh nearby pickups"
+            accessibilityLabel={tr('Refresh nearby pickups')}
             disabled={loading}
             onPress={() => {
               setLoading(true);
@@ -258,11 +259,11 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
               <View className="flex-1">
                 <View className="flex-row items-center gap-2">
                   <Text className="text-base font-black text-foreground">
-                    {selected.district_name ?? 'Perak area'}
+                    {selected.district_name ?? tr('Perak area')}
                   </Text>
                   {selected.is_mine && (
                     <View className="rounded-full bg-amber-500/10 px-2 py-0.5 border border-amber-500/20">
-                      <Text className="text-[10px] font-bold text-amber-800">Your Request</Text>
+                      <Text className="text-[10px] font-bold text-amber-800">{tr('Your Request')}</Text>
                     </View>
                   )}
                 </View>
@@ -276,7 +277,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
 
               <AnimatedPressable
                 accessibilityRole="button"
-                accessibilityLabel="Close request details"
+                accessibilityLabel={tr('Close request details')}
                 onPress={() => setSelected(null)}
                 className="h-8 w-8 items-center justify-center rounded-full bg-secondary/80"
               >
@@ -302,7 +303,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
                       >
                         <View className="flex-1 mr-2">
                           <Text className={`text-xs font-bold ${isItemActive ? 'text-primary' : 'text-foreground'}`}>
-                            Pickup #{index + 1} · {formatPickupSummary(request.material_summary)}
+                            {tr('Pickup #{n}', { n: index + 1 })} · {formatPickupSummary(request.material_summary)}
                           </Text>
                         </View>
                       </AnimatedPressable>
@@ -315,7 +316,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
             {selected.is_mine ? (
               <View className="mt-3 rounded-2xl border border-amber-200/80 bg-amber-50 p-2.5">
                 <Text className="text-xs font-semibold text-amber-800 text-center">
-                  Your pickup is active and waiting for a collector.
+                  {tr('Your pickup is active and waiting for a collector.')}
                 </Text>
               </View>
             ) : (
@@ -326,7 +327,7 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
               >
                 <PackageCheck size={18} color="#ffffff" />
                 <Text className="text-base font-bold text-white">
-                  {online ? 'Claim Pickup' : 'Offline'}
+                  {online ? tr('Claim Pickup') : tr('Offline')}
                 </Text>
               </Button>
             )}
@@ -336,14 +337,14 @@ export function PickupCollect({ onCreateRequest }: { onCreateRequest?: () => voi
         {loading && (
           <View className="absolute inset-0 items-center justify-center bg-background/80">
             <ActivityIndicator color="#19806d" size="large" />
-            <Text className="mt-2 text-xs font-bold text-muted-foreground">Finding pickups...</Text>
+            <Text className="mt-2 text-xs font-bold text-muted-foreground">{tr('Finding pickups...')}</Text>
           </View>
         )}
 
         {!loading && requests.length === 0 && !loadError && (
           <View className="absolute bottom-8 left-6 right-6 rounded-3xl bg-card p-4 border border-border/80 shadow-md">
-            <Text className="text-sm font-bold text-foreground text-center">No pending pickups nearby</Text>
-            <Text className="text-xs text-muted-foreground text-center mt-0.5">Check back later or scan waste to request one.</Text>
+            <Text className="text-sm font-bold text-foreground text-center">{tr('No pending pickups nearby')}</Text>
+            <Text className="text-xs text-muted-foreground text-center mt-0.5">{tr('Check back later or scan waste to request one.')}</Text>
           </View>
         )}
 
@@ -364,16 +365,16 @@ async function claim(requestId: string, refresh: () => Promise<void>) {
   const { error } = await supabase.rpc('claim_pickup_request', { request_id: requestId });
   if (error) {
     const message = error.message.toLowerCase();
-    Alert.alert('Could not claim pickup', message.includes('active_claim_limit')
-      ? 'You are already collecting 3 pickups. Finish one before claiming another.'
+    Alert.alert(tr('Could not claim pickup'), message.includes('active_claim_limit')
+      ? tr('You are already collecting 3 pickups. Finish one before claiming another.')
       : message.includes('claim_repeat_blocked')
-        ? 'You released this pickup earlier. You can claim it again after 24 hours.'
+        ? tr('You released this pickup earlier. You can claim it again after 24 hours.')
         : message.includes('claim_rate_limited')
-          ? 'You have claimed 10 pickups in the last 24 hours. Try again later.'
+          ? tr('You have claimed 10 pickups in the last 24 hours. Try again later.')
           : message.includes('cannot_claim_own')
-        ? 'You cannot claim your own request.'
+        ? tr('You cannot claim your own request.')
         : message.includes('request_') || message.includes('unavailable')
-          ? 'This pickup is no longer available.'
+          ? tr('This pickup is no longer available.')
           : error.message);
     await refresh();
     return;

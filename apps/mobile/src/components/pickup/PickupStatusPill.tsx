@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { getStatusConfig, type PickupRole } from '@/lib/pickup/status';
 import { cn } from '@/lib/utils';
+import { tr } from '@/lib/i18n';
 
 export interface PickupStatusPillProps {
   status: string;
@@ -29,7 +30,7 @@ export function PickupStatusPill({
         className
       )}
       accessibilityRole="text"
-      accessibilityLabel={`Status: ${config.label}`}
+      accessibilityLabel={tr('Status: {label}', { label: config.label })}
     >
       <Text
         className={cn(

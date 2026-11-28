@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 /**
  * Shared progress of a detector download, so every screen shows the same state whichever screen started it
  * (the Home screen's update prompt or the Profile button). Plain module state: no React in here.
@@ -60,8 +61,10 @@ function formatMb(bytes: number): string {
 export function describeModelDownload(s: ModelDownloadState): string {
   if (s.phase === 'idle') return '';
   const name = s.version.toUpperCase();
-  if (s.phase === 'verifying') return `Checking ${name}...`;
-  if (s.fraction === null) return `Downloading ${name}...`;
-  const size = s.totalBytes && s.totalBytes > 0 ? ` of ${formatMb(s.totalBytes)}` : '';
-  return `Downloading ${name} · ${percent(s.fraction)}%${size}`;
+  if (s.phase === 'verifying') return tr('Checking {version}...', { version: name });
+  if (s.fraction === null) return tr('Downloading {version}...', { version: name });
+  const values = { version: name, percent: percent(s.fraction) ?? 0 };
+  return s.totalBytes && s.totalBytes > 0
+    ? tr('Downloading {version} · {percent}% of {size}', { ...values, size: formatMb(s.totalBytes) })
+    : tr('Downloading {version} · {percent}%', values);
 }

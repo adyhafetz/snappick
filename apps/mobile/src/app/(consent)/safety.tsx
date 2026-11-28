@@ -11,13 +11,14 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { CONSENT_VERSION, hasRequiredConsents } from '@/lib/consent';
 import { useAuth } from '@/providers/AuthProvider';
+import { tr } from '@/lib/i18n';
 
 export default function SafetyConsentScreen() {
   const { profile, profileLoading, profileError, updateProfile } = useAuth();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  if (profileLoading) return <LoadingScreen message="Loading profile..." />;
+  if (profileLoading) return <LoadingScreen message={tr('Loading profile...')} />;
   if (profile?.image_storage_consent_version !== CONSENT_VERSION) return <Redirect href="/(consent)/image-storage" />;
   if (hasRequiredConsents(profile)) return <Redirect href="/(tabs)" />;
 
@@ -32,7 +33,7 @@ export default function SafetyConsentScreen() {
       });
       router.replace('/(tabs)');
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not save choice. Try again.');
+      setMessage(error instanceof Error ? error.message : tr('Could not save choice. Try again.'));
     } finally {
       setBusy(false);
     }
@@ -57,10 +58,10 @@ export default function SafetyConsentScreen() {
           </View>
 
           <Text className="text-3xl font-black tracking-tight text-foreground leading-tight">
-            Safety Declaration
+            {tr('Safety Declaration')}
           </Text>
           <Text className="text-sm text-muted-foreground mt-2 leading-relaxed">
-            Keep community collectors safe from hazards.
+            {tr('Keep community collectors safe from hazards.')}
           </Text>
 
           {/* Safety Chips */}
@@ -70,8 +71,8 @@ export default function SafetyConsentScreen() {
                 <AlertTriangle size={18} color="#b42318" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-foreground">No hazardous materials</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">Batteries, chemicals & sharps excluded</Text>
+                <Text className="text-sm font-bold text-foreground">{tr('No hazardous materials')}</Text>
+                <Text className="text-xs text-muted-foreground mt-0.5">{tr('Batteries, chemicals & sharps excluded')}</Text>
               </View>
             </Card>
 
@@ -80,8 +81,8 @@ export default function SafetyConsentScreen() {
                 <MapPin size={18} color="#19806d" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-foreground">Safe, accessible meetup</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">Clear access instructions & daytime hours</Text>
+                <Text className="text-sm font-bold text-foreground">{tr('Safe, accessible meetup')}</Text>
+                <Text className="text-xs text-muted-foreground mt-0.5">{tr('Clear access instructions & daytime hours')}</Text>
               </View>
             </Card>
 
@@ -90,8 +91,8 @@ export default function SafetyConsentScreen() {
                 <Users size={18} color="#2563eb" />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-foreground">Community respect</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">Accurate item counts & prompt handoffs</Text>
+                <Text className="text-sm font-bold text-foreground">{tr('Community respect')}</Text>
+                <Text className="text-xs text-muted-foreground mt-0.5">{tr('Accurate item counts & prompt handoffs')}</Text>
               </View>
             </Card>
           </View>
@@ -117,7 +118,7 @@ export default function SafetyConsentScreen() {
             ) : (
               <>
                 <ShieldCheck size={18} color="#ffffff" />
-                <Text className="text-base font-bold text-white">I Agree</Text>
+                <Text className="text-base font-bold text-white">{tr('I Agree')}</Text>
               </>
             )}
           </Button>

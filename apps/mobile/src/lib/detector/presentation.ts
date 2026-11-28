@@ -1,5 +1,6 @@
 import { BUNDLED_RULE_SET, evaluateEligibility, type RuleSet } from './rules';
 import type { Condition, RuleDecision } from './types';
+import { tr } from '../i18n';
 
 export type MaterialPresentation = {
   label: string;
@@ -22,7 +23,7 @@ export function materialPresentation(label: string, uncertain: boolean, confirme
 
 export function pickupDecision(label: string, condition: Condition, uncertain: boolean, confirmed: boolean, ruleSet: RuleSet = BUNDLED_RULE_SET): RuleDecision {
   if (uncertain && !confirmed) {
-    return { eligibility: 'needs_confirmation', reason: 'Confirm what this item is first, then we can tell you if it can be collected.' };
+    return { eligibility: 'needs_confirmation', reason: tr('Confirm what this item is first, then we can tell you if it can be collected.') };
   }
   return evaluateEligibility(label, condition, ruleSet);
 }
@@ -31,5 +32,5 @@ export function pickupDecision(label: string, condition: Condition, uncertain: b
 export function displayLabel(label: string): string {
   const key = label.toLowerCase().trim();
   const words = key.replace(/_/g, ' ');
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return tr(words.charAt(0).toUpperCase() + words.slice(1));
 }

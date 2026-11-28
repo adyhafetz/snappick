@@ -14,6 +14,7 @@ import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { supabase } from '@/lib/supabase';
+import { msg, tr } from '@/lib/i18n';
 
 type PickupDisputeModalProps = {
   visible: boolean;
@@ -23,10 +24,10 @@ type PickupDisputeModalProps = {
 };
 
 const COMMON_REASONS = [
-  'Waste was not picked up',
-  'Fake or invalid proof photo',
-  'Incomplete collection (items left behind)',
-  'Collector was disrespectful or caused damage',
+  msg('Waste was not picked up'),
+  msg('Fake or invalid proof photo'),
+  msg('Incomplete collection (items left behind)'),
+  msg('Collector was disrespectful or caused damage'),
 ];
 
 export function PickupDisputeModal({
@@ -55,20 +56,20 @@ export function PickupDisputeModal({
       });
 
       if (error) {
-        Alert.alert('Could not submit report', error.message);
+        Alert.alert(tr('Could not submit report'), error.message);
         return;
       }
 
       Alert.alert(
-        'Dispute Submitted',
-        'Our admin team will review this pickup proof and take corrective action.'
+        tr('Dispute Submitted'),
+        tr('Our admin team will review this pickup proof and take corrective action.')
       );
       onSuccess();
       onClose();
     } catch (err) {
       Alert.alert(
-        'Submission error',
-        err instanceof Error ? err.message : 'Please check connection and retry.'
+        tr('Submission error'),
+        err instanceof Error ? err.message : tr('Please check connection and retry.')
       );
     } finally {
       setSubmitting(false);
@@ -98,14 +99,14 @@ export function PickupDisputeModal({
               </View>
               <View>
                 <Text className="text-base font-bold text-foreground">
-                  Report Issue
+                  {tr('Report Issue')}
                 </Text>
               </View>
             </View>
             <AnimatedPressable
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Close dispute dialog"
+              accessibilityLabel={tr('Close dispute dialog')}
               className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-secondary/80"
             >
               <X size={16} color="#5b7072" />
@@ -115,7 +116,7 @@ export function PickupDisputeModal({
           {/* Reason Options */}
           <View className="py-4 space-y-2">
             <Text className="text-xs font-bold text-foreground mb-1">
-              Reason for Issue
+              {tr('Reason for Issue')}
             </Text>
             {COMMON_REASONS.map((reason) => {
               const isSelected = selectedReason === reason;
@@ -134,7 +135,7 @@ export function PickupDisputeModal({
                       isSelected ? 'text-destructive' : 'text-foreground'
                     }`}
                   >
-                    {reason}
+                    {tr(reason)}
                   </Text>
                 </Pressable>
               );
@@ -144,10 +145,10 @@ export function PickupDisputeModal({
           {/* Additional details */}
           <View className="mb-5">
             <Text className="text-xs font-bold text-foreground mb-1.5">
-              Details (Optional)
+              {tr('Details (Optional)')}
             </Text>
             <TextInput
-              placeholder="Explain what happened at the location..."
+              placeholder={tr('Explain what happened at the location...')}
               placeholderTextColor="#9ca3af"
               value={customDetails}
               onChangeText={setCustomDetails}
@@ -169,7 +170,7 @@ export function PickupDisputeModal({
               <>
                 <ShieldAlert size={18} color="#ffffff" />
               <Text className="text-base font-bold text-white">
-                Submit Dispute
+                {tr('Submit Dispute')}
               </Text>
               </>
             )}
