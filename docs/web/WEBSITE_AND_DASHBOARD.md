@@ -68,7 +68,7 @@ npm test                          # unit tests
 
 ## The feedback form (UAT and SUS)
 
-One anonymous form at `/feedback` for residents, collectors and dashboard viewers, in both languages: consent tick-box, a participant code (not a name), role, optional gender, age group, phone model (filled in when opened from the app) and Android use, the tasks for that role (done / with help / not done, ease 1 to 5), acceptance statements, the ten System Usability Scale (SUS) items for the app (residents and collectors) or the dashboard (dashboard viewers), with the other optional, and two comment boxes. `?source=app` records that it was opened from the app. Questions are in `src/content/uat.ts`; the admin app keeps a copy of the ids and English text (`apps/admin/src/lib/evaluation.ts`), so change both together and never reuse an id. The English SUS items are the standard wording; the Malay ones are a translation made for this project, **not the validated Malay SUS**. Answers go to the `uat_responses` table and are read in the admin **Evaluation** section.
+One anonymous form at `/feedback` for residents, collectors and dashboard viewers, in both languages: after consent and "about you", two marked parts: **1 User acceptance (UAT)** (tasks, statements, comments) and **2 System usability (SUS)**. It asks for the consent tick-box, a participant code (not a name), role, optional gender, age group, phone model (filled in when opened from the app) and Android use, the tasks for that role (done / with help / not done, ease 1 to 5), acceptance statements, the ten System Usability Scale (SUS) items for the app (residents and collectors) or the dashboard (dashboard viewers), with the other optional, and two comment boxes. `?source=app` records that it was opened from the app. Questions are in `src/content/uat.ts`; the admin app keeps a copy of the ids and English text (`apps/admin/src/lib/evaluation.ts`), so change both together and never reuse an id. The English SUS items are the standard wording; the Malay ones are a translation made for this project, **not the validated Malay SUS**. Answers go to the `uat_responses` table and are read in the admin **Evaluation** section.
 
 ## Data and privacy
 
@@ -115,7 +115,7 @@ Several instances count separately, so production needs a shared limiter in fron
 ## Tests and status
 
 - `npm test` in `apps/web`: 20 tests in 5 files, all passing on 2026-11-28. `npm run typecheck` and `npm run build` also exist.
-- Checked in a browser on 2026-11-28: the dashboard in both languages, a card explanation, a SnapBot answer in Malay, the report preview and the feedback page. **Not checked:** submitting the feedback form from the page (the database function was tested in a rolled-back transaction).
+- Checked in a browser on 2026-11-28: the dashboard in both languages, a card explanation, a SnapBot answer in Malay, the report preview and the feedback page. One practice feedback response was later submitted through the live form, checked in the admin and deleted.
 - Checked in a browser earlier: dashboard, filters, custom range (matched the database), map, charts, the "?" guide, SnapBot chat, report preview.
 - **Not verified:** the report's page layout, the PDF preview in a browser with a viewer, phone-sized screens, accessibility (keyboard, contrast, screen reader), playing the film on a real phone, hosting, a release APK, and the in-memory limiter across instances. Search results and link previews can only be checked once the site is online.
 

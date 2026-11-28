@@ -30,9 +30,15 @@ const T = {
     easeEnds: ['Very hard', 'Very easy'],
     acceptTitle: 'What do you think?',
     agreeEnds: ['Strongly disagree', 'Strongly agree'],
+    part: 'Part',
+    uatTitle: 'User acceptance (UAT)',
+    uatHint: 'The tasks you tried and what you think of SnapPick.',
+    susTitle: 'System usability (SUS)',
+    susIntro: 'Ten standard statements about how easy it is to use. Answer with your first impression.',
     susApp: 'The SnapPick app',
     susDash: 'The SnapPick dashboard (website)',
-    susHint: 'In these ten statements, “the system” means',
+    susAppMeans: 'In these ten statements, “the system” means the SnapPick app.',
+    susDashMeans: 'In these ten statements, “the system” means the SnapPick dashboard (website).',
     alsoDash: 'I also used the dashboard',
     alsoApp: 'I also used the app',
     commentsTitle: 'Your comments',
@@ -70,9 +76,15 @@ const T = {
     easeEnds: ['Sangat sukar', 'Sangat mudah'],
     acceptTitle: 'Apa pendapat anda?',
     agreeEnds: ['Sangat tidak setuju', 'Sangat setuju'],
+    part: 'Bahagian',
+    uatTitle: 'Penerimaan pengguna (UAT)',
+    uatHint: 'Tugasan yang anda cuba dan pendapat anda tentang SnapPick.',
+    susTitle: 'Kebolehgunaan sistem (SUS)',
+    susIntro: 'Sepuluh pernyataan piawai tentang betapa mudahnya ia digunakan. Jawab mengikut tanggapan pertama anda.',
     susApp: 'Aplikasi SnapPick',
     susDash: 'Papan pemuka SnapPick (laman web)',
-    susHint: 'Dalam sepuluh pernyataan ini, “sistem” bermaksud',
+    susAppMeans: 'Dalam sepuluh pernyataan ini, “sistem” bermaksud aplikasi SnapPick.',
+    susDashMeans: 'Dalam sepuluh pernyataan ini, “sistem” bermaksud papan pemuka SnapPick (laman web).',
     alsoDash: 'Saya juga menggunakan papan pemuka',
     alsoApp: 'Saya juga menggunakan aplikasi',
     commentsTitle: 'Komen anda',
@@ -124,11 +136,22 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   );
 }
 
+/** The heading that separates the two parts of the one form. */
+function Part({ n, label, title, hint }: { n: number; label: string; title: string; hint: string }) {
+  return (
+    <div className="rounded-3xl bg-primary px-6 py-5 text-white sm:px-8">
+      <p className="text-xs font-bold uppercase tracking-wider text-white/80">{label} {n} / 2</p>
+      <h2 className="mt-1 text-2xl font-bold">{title}</h2>
+      <p className="mt-1 text-sm text-white/85">{hint}</p>
+    </div>
+  );
+}
+
 function Sus({ title, hint, answers, onChange }: { title: string; hint: string; answers: number[]; onChange: (i: number, v: number) => void }) {
   const lang = useLang();
   const t = T[lang];
   return (
-    <Section title={`SUS: ${title}`} hint={`${hint} ${title.toLowerCase()}.`}>
+    <Section title={`SUS: ${title}`} hint={hint}>
       {SUS_ITEMS.map((item, i) => (
         <div key={i} className="flex flex-col gap-3 border-b border-border pb-5 last:border-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
           <p className="max-w-md">
@@ -285,6 +308,7 @@ export function FeedbackForm({ source, device = '' }: { source: 'web' | 'app'; d
 
       {role && (
         <>
+          <Part n={1} label={t.part} title={t.uatTitle} hint={t.uatHint} />
           <Section title={t.tasksTitle} hint={t.tasksHint}>
             {myTasks.map((x) => (
               <div key={x.id} className="flex flex-col gap-3 border-b border-border pb-5 last:border-0 last:pb-0 lg:flex-row lg:items-start lg:justify-between">
@@ -318,14 +342,6 @@ export function FeedbackForm({ source, device = '' }: { source: 'web' | 'app'; d
             ))}
           </Section>
 
-          <label className="flex items-center gap-3 rounded-2xl bg-secondary/60 px-5 py-4">
-            <input type="checkbox" checked={alsoOther} onChange={(e) => setAlsoOther(e.target.checked)} className="h-5 w-5 accent-[#19806d]" />
-            <span className="font-medium">{role === 'dashboard_viewer' ? t.alsoApp : t.alsoDash}</span>
-          </label>
-
-          {usesApp && <Sus title={t.susApp} hint={t.susHint} answers={susApp} onChange={(i, v) => setSusApp((a) => a.map((x, j) => (j === i ? v : x)))} />}
-          {usesDash && <Sus title={t.susDash} hint={t.susHint} answers={susDash} onChange={(i, v) => setSusDash((a) => a.map((x, j) => (j === i ? v : x)))} />}
-
           <Section title={t.commentsTitle}>
             <label className="block">
               <span className="font-medium">{t.liked}</span>
@@ -336,6 +352,15 @@ export function FeedbackForm({ source, device = '' }: { source: 'web' | 'app'; d
               <textarea value={improve} onChange={(e) => setImprove(e.target.value)} maxLength={1000} rows={3} className={select} />
             </label>
           </Section>
+
+          <Part n={2} label={t.part} title={t.susTitle} hint={t.susIntro} />
+          <label className="flex items-center gap-3 rounded-2xl bg-secondary/60 px-5 py-4">
+            <input type="checkbox" checked={alsoOther} onChange={(e) => setAlsoOther(e.target.checked)} className="h-5 w-5 accent-[#19806d]" />
+            <span className="font-medium">{role === 'dashboard_viewer' ? t.alsoApp : t.alsoDash}</span>
+          </label>
+
+          {usesApp && <Sus title={t.susApp} hint={t.susAppMeans} answers={susApp} onChange={(i, v) => setSusApp((a) => a.map((x, j) => (j === i ? v : x)))} />}
+          {usesDash && <Sus title={t.susDash} hint={t.susDashMeans} answers={susDash} onChange={(i, v) => setSusDash((a) => a.map((x, j) => (j === i ? v : x)))} />}
         </>
       )}
 

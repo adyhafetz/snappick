@@ -106,7 +106,7 @@ Promoting, rolling back and deleting a model are SQL functions that check `is_ad
 ## 2026-11-28: evaluation records and two languages
 
 - **One feedback form** for all roles, at the website's `/feedback`, in English and Bahasa Melayu, anonymous. **Why:** one link to share and one place to read results. Migration `20261128000100`.
-- **Black-box cases and results live in the admin Evaluation section**, next to the ML metrics and UAT + SUS answers, with CSV export for the report.
+- **Black-box cases and results live in the admin Evaluation section**, next to the ML metrics and UAT + SUS answers, with CSV export for the report. UAT and SUS have **separate admin tabs and CSV files** but stay **one form** with two marked parts, so a participant answers once.
 - **Website and dashboard offer English | Bahasa Melayu** through a cookie, not separate addresses. The PDF report stays in English.
 - **The Android app offers the same two languages** (Profile), with a Community Dashboard card on Home and website links in Profile, taken from `EXPO_PUBLIC_WEB_URL`.
 

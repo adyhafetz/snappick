@@ -42,15 +42,16 @@ The Overview, Disputes and Release pages work from the database alone. The Detec
 
 ## Evaluation
 
-Three tabs for the project's evaluation (accuracy, function and usability):
+Four tabs for the project's evaluation (accuracy, function and usability):
 
 | Tab | Shows | Source |
 |---|---|---|
 | ML metrics | mAP50, mAP50-95, size and phone speed per run; per class scores; precision, recall, F1 and the confusion matrix from the `detection_metrics` key of a results file (the four study runs have it; a new run needs `ml/baseline/detection_metrics.py`) | `ml/baseline/experiments/*.json`, so it needs the repository on the same computer |
-| Black-box tests | The test cases with expected and actual result, pass / fail / blocked, date and tester; add, edit, delete | `test_cases` table (53 starting cases, all not run) |
-| UAT + SUS | Responses by role and gender, task completion and ease, acceptance statements, mean, median, range and standard deviation of SUS for the app and the dashboard, comments; delete a response | `uat_responses` table, filled by the website's `/feedback` |
+| Black-box tests | The test cases with expected and actual result, pass / fail / blocked, date and tester; add, edit, delete | `test_cases` table (141 cases in 23 groups, in testing order: app, website, admin including retraining; all start as not run) |
+| UAT | Responses by role and gender, task completion and ease, acceptance statements, comments; delete a response (removes its UAT and SUS answers) | `uat_responses` table, filled by the website's `/feedback` |
+| SUS | Mean, median, range and standard deviation of SUS for the app and the dashboard, the mean answer per statement, and each participant's answers and score | the same responses |
 
-A SUS score is: odd items (answer − 1), even items (5 − answer), summed and multiplied by 2.5. 68 is the commonly cited average. The CSV files open in Excel.
+A SUS score is: odd items (answer − 1), even items (5 − answer), summed and multiplied by 2.5. 68 is the commonly cited average. The CSV files open in Excel. UAT and SUS each have their own CSV (matched by participant code). Both write every choice in English whatever language the participant used (`response_language` shows which); typed comments (UAT file) stay as written, for translating by hand. The form itself stays one form with two marked parts: 1 UAT (tasks, statements, comments) and 2 SUS.
 
 ## Google Drive (your own photos)
 

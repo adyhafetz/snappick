@@ -36,6 +36,20 @@ export const ACCEPTANCE: { id: string; text: string }[] = [
   { id: 'A7', text: 'I would recommend SnapPick to others.' },
 ];
 
+/** The standard SUS wording (Brooke, 1996), as on the form. */
+export const SUS_ITEMS: string[] = [
+  'I think that I would like to use this system frequently.',
+  'I found the system unnecessarily complex.',
+  'I thought the system was easy to use.',
+  'I think that I would need the support of a technical person to be able to use this system.',
+  'I found the various functions in this system were well integrated.',
+  'I thought there was too much inconsistency in this system.',
+  'I would imagine that most people would learn to use this system very quickly.',
+  'I found the system very cumbersome to use.',
+  'I felt very confident using the system.',
+  'I needed to learn a lot of things before I could get going with this system.',
+];
+
 export const GENDER_LABEL: Record<string, string> = { male: 'Male', female: 'Female', prefer_not_to_say: 'Prefer not to say' };
 
 export interface UatResponse {
@@ -112,6 +126,13 @@ export function susSpread(rows: UatResponse[], which: 'sus_app' | 'sus_dashboard
   return spread(rows.map((r) => susScore(r[which])).filter((v): v is number => v !== null));
 }
 
+/** The mean answer (1 to 5) to each SUS statement, for the app and for the dashboard. */
+export function susItemSummary(rows: UatResponse[]) {
+  const mean = (which: 'sus_app' | 'sus_dashboard', i: number) =>
+    spread(rows.filter((r) => susScore(r[which]) !== null).map((r) => r[which]![i]))?.mean ?? null;
+  return SUS_ITEMS.map((text, i) => ({ no: i + 1, text, app: mean('sus_app', i), dashboard: mean('sus_dashboard', i) }));
+}
+
 /** Per task: how many finished it alone, with help or not at all, and the mean ease (1 to 5). */
 export function taskSummary(rows: UatResponse[]) {
   return TASKS.map((t) => {
@@ -156,29 +177,47 @@ export function toCsv(head: string[], rows: unknown[][]): string {
   return [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 
-/** One row per participant, with every task, statement and SUS answer in its own column. */
+/**
+ * The stored answers are codes, the same whichever language the form was filled in. These are their English names for
+ * the export, so a report reads the same for everyone. Typed comments are left exactly as written (they are never sent
+ * to a translation service); the response_language column shows which ones need translating by hand.
+ */
+export const AGE_LABEL: Record<string, string> = { under_18: 'Under 18', '18_24': '18 to 24', '25_34': '25 to 34', '35_44': '35 to 44', '45_54': '45 to 54', '55_plus': '55 or older' };
+export const ANDROID_LABEL: Record<string, string> = { daily: 'Every day', weekly: 'Every week', rarely: 'Rarely' };
+export const DONE_LABEL: Record<string, string> = { yes: 'Finished', help: 'With help', no: 'Not finished' };
+export const LANGUAGE_LABEL: Record<string, string> = { en: 'English', ms: 'Bahasa Melayu' };
+export const SOURCE_LABEL: Record<string, string> = { web: 'Website', app: 'Mobile app' };
+
+/** The English name of a code; an unknown value is kept as it is. */
+export const english = (labels: Record<string, string>, code: string | null | undefined): string | null =>
+  code === null || code === undefined ? null : Object.hasOwn(labels, code) ? labels[code] : code;
+
+/** The participant columns both exports start with, so the two files can be matched by participant. */
+const WHO = ['participant', 'submitted', 'role', 'gender', 'device_model', 'age_group', 'android_use', 'response_language', 'source'];
+const who = (r: UatResponse) => [
+  r.participant_code, r.created_at, english(ROLE_LABEL, r.role), english(GENDER_LABEL, r.gender), r.device_model, english(AGE_LABEL, r.age_group),
+  english(ANDROID_LABEL, r.android_use), english(LANGUAGE_LABEL, r.language), english(SOURCE_LABEL, r.source),
+];
+
+/** User acceptance: one row per participant, with every task, statement and comment in its own column. */
 export function uatCsv(rows: UatResponse[]): string {
-  const sus = (p: string) => Array.from({ length: 10 }, (_, i) => `${p}_q${i + 1}`);
-  const head = [
-    'participant', 'submitted', 'role', 'gender', 'device_model', 'age_group', 'android_use', 'language', 'source',
-    ...TASKS.flatMap((t) => [`${t.id}_done`, `${t.id}_ease`]),
-    ...ACCEPTANCE.map((a) => a.id),
-    ...sus('sus_app'), 'sus_app_score',
-    ...sus('sus_dashboard'), 'sus_dashboard_score',
-    'liked', 'improve',
-  ];
-  const ten = (a: number[] | null) => Array.from({ length: 10 }, (_, i) => a?.[i] ?? null);
+  const head = [...WHO, ...TASKS.flatMap((t) => [`${t.id}_done`, `${t.id}_ease`]), ...ACCEPTANCE.map((a) => a.id), 'liked', 'improve'];
   return toCsv(head, rows.map((r) => [
-    r.participant_code, r.created_at, r.role, r.gender, r.device_model, r.age_group, r.android_use, r.language, r.source,
+    ...who(r),
     ...TASKS.flatMap((t) => {
       const a = r.tasks.find((x) => x.id === t.id);
-      return [a?.done ?? null, a?.ease ?? null];
+      return [english(DONE_LABEL, a?.done), a?.ease ?? null];
     }),
     ...ACCEPTANCE.map((a) => r.acceptance[a.id] ?? null),
-    ...ten(r.sus_app), susScore(r.sus_app),
-    ...ten(r.sus_dashboard), susScore(r.sus_dashboard),
     r.liked, r.improve,
   ]));
+}
+
+/** System Usability Scale: one row per participant, with the ten answers and the score for each system. */
+export function susCsv(rows: UatResponse[]): string {
+  const sus = (p: string) => [...Array.from({ length: 10 }, (_, i) => `${p}_q${i + 1}`), `${p}_score`];
+  const ten = (a: number[] | null) => [...Array.from({ length: 10 }, (_, i) => a?.[i] ?? null), susScore(a)];
+  return toCsv([...WHO, ...sus('sus_app'), ...sus('sus_dashboard')], rows.map((r) => [...who(r), ...ten(r.sus_app), ...ten(r.sus_dashboard)]));
 }
 
 export function testCasesCsv(rows: TestCase[]): string {

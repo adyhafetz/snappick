@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { ClipboardList, Gauge, Users } from 'lucide-react';
+import { ClipboardList, Gauge, Star, Users } from 'lucide-react';
 import { AdminShell } from '@/components/AdminShell';
 import { MlTab } from '@/components/evaluation/MlTab';
+import { SusTab } from '@/components/evaluation/SusTab';
 import { TestsTab } from '@/components/evaluation/TestsTab';
 import { UatTab } from '@/components/evaluation/UatTab';
 import { cn } from '@/lib/utils';
@@ -11,7 +12,8 @@ import { cn } from '@/lib/utils';
 const TABS = [
   { id: 'ml', label: 'ML metrics', icon: Gauge, Panel: MlTab },
   { id: 'tests', label: 'Black-box tests', icon: ClipboardList, Panel: TestsTab },
-  { id: 'uat', label: 'UAT + SUS', icon: Users, Panel: UatTab },
+  { id: 'uat', label: 'UAT', icon: Users, Panel: UatTab },
+  { id: 'sus', label: 'SUS', icon: Star, Panel: SusTab },
 ] as const;
 
 export default function EvaluationPage() {

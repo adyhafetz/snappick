@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptanceSummary, genderCounts, spread, susScore, taskSummary, testSummary, toCsv, uatCsv, type TestCase, type UatResponse } from './evaluation';
+import { acceptanceSummary, genderCounts, spread, susCsv, susItemSummary, susScore, taskSummary, testSummary, toCsv, uatCsv, type TestCase, type UatResponse } from './evaluation';
 
 const response = (over: Partial<UatResponse> = {}): UatResponse => ({
   id: '1', created_at: '2026-11-28T00:00:00Z', participant_code: 'P01', role: 'resident', gender: null, device_model: null, age_group: null, android_use: null,
@@ -52,9 +52,33 @@ describe('CSV', () => {
     expect(toCsv(['a'], [[-3]])).toBe('a\r\n-3\r\n');
   });
   it('writes one row per participant with matching columns', () => {
-    const [head, row] = uatCsv([response()]).trim().split('\r\n');
-    expect(row.split(',')).toHaveLength(head.split(',').length);
-    expect(head).toContain('sus_app_score');
-    expect(row).toContain(',100,');
+    for (const csv of [uatCsv([response()]), susCsv([response()])]) {
+      const [head, row] = csv.trim().split(/\r?\n/);
+      expect(row.split(',')).toHaveLength(head.split(',').length);
+    }
+  });
+  it('keeps acceptance answers and SUS answers in separate files', () => {
+    expect(uatCsv([response()])).toContain('R1_done');
+    expect(uatCsv([response()])).not.toContain('sus_');
+    const [head, row] = susCsv([response()]).trim().split(/\r?\n/);
+    expect(row.split(',')[head.split(',').indexOf('sus_app_score')]).toBe('100');
+    expect(head).not.toContain('R1_done');
+  });
+  it('averages each SUS statement over complete answers only', () => {
+    const items = susItemSummary([response(), response({ id: '2', sus_app: Array(10).fill(3) })]);
+    expect(items[0]).toMatchObject({ no: 1, app: 4, dashboard: null });
+    expect(items[1].app).toBe(2);
+  });
+  it('writes the codes in English whatever language was used, and leaves comments as typed', () => {
+    const [head, row] = uatCsv([response({ language: 'ms', gender: 'female', age_group: '18_24', android_use: 'daily', source: 'app', liked: 'Sangat mudah' })]).trim().split(/\r?\n/);
+    const cell = (name: string) => row.split(',')[head.split(',').indexOf(name)];
+    expect(cell('role')).toBe('Resident');
+    expect(cell('gender')).toBe('Female');
+    expect(cell('age_group')).toBe('18 to 24');
+    expect(cell('android_use')).toBe('Every day');
+    expect(cell('response_language')).toBe('Bahasa Melayu');
+    expect(cell('source')).toBe('Mobile app');
+    expect(cell('R1_done')).toBe('Finished');
+    expect(cell('liked')).toBe('Sangat mudah');
   });
 });

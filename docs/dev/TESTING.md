@@ -85,7 +85,7 @@ Accuracy comes from the training notebook (mAP50 on the shared test photos, `ml/
 
 Records are kept in the admin **Evaluation** section ([ADMIN_OVERVIEW.md](../admin/ADMIN_OVERVIEW.md)).
 
-**Black-box tests:** run each case on the release build or the website, using only what a user can see. Open the case, write the actual result, set Pass, Fail or Blocked, and your tester name. Check that each expected result still matches the app before running it: the cases were written from the code and docs and have not been run. Export the CSV for the report.
+**Black-box tests:** 141 cases in 23 numbered groups, meant to be run from top to bottom. Some need a second account or phone (claiming, notifications), a 48-hour wait (`CONF-06`) or a finished Kaggle run (`TRN-05`); mark a case Blocked if you cannot set it up. Run each case on the release build or the website, using only what a user can see. Open the case, write the actual result, set Pass, Fail or Blocked, and your tester name. Check that each expected result still matches the app before running it: the cases were written from the code and docs and have not been run. Export the CSV for the report.
 
 **UAT and SUS session**, one participant at a time:
 
@@ -93,7 +93,7 @@ Records are kept in the admin **Evaluation** section ([ADMIN_OVERVIEW.md](../adm
 2. Prepare the phone or browser and test accounts; a collector needs a pickup to claim, a resident needs a claimed one to confirm.
 3. Let them try the tasks for their role without help; help only when they are stuck, so that "with help" means something.
 4. Straight afterwards they open `/feedback` (or **Give feedback** in the app's Profile), choose their language and answer before any discussion.
-5. Check the response arrived in Evaluation, UAT + SUS. Delete practice entries before collecting real ones.
+5. Check the response arrived in Evaluation, in both the UAT and the SUS tab. Delete practice entries before collecting real ones.
 
 Report the number of participants by role, and the SUS mean with its spread. A small group gives only an indication.
 
