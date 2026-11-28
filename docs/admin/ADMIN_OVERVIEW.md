@@ -81,4 +81,4 @@ flowchart LR
 ## Known limits
 
 - The admin app has no role levels: an admin can do everything an admin can do. There is no per-action approval.
-- Nothing here has been checked against a hosted deployment; it is only run on `localhost:3001`.
+- Since 2026-11-28 it also runs at `https://snappick-admin.adyhafetz.dev` ([deploy/README.md](../../deploy/README.md)); Google sign-in was checked there by the owner. The Detector pages are not usable on the server.

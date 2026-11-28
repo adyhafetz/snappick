@@ -1,0 +1,11 @@
+# Server images (deploy/) are built from the repository root; keep local builds, secrets and large data out.
+.git
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+!**/.env.example
+**/*.tsbuildinfo
+ml/data
+apps/video
+apps/mobile/android

@@ -1,0 +1,48 @@
+# SnapPick on a server: the website, the admin and a Cloudflare Tunnel. Run from this folder; values come from .env
+# (see .env.example and README.md).
+name: snappick
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set it in deploy/.env}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set it in deploy/.env}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?set it in deploy/.env}
+        NEXT_PUBLIC_APK_URL: ${NEXT_PUBLIC_APK_URL:-}
+        NEXT_PUBLIC_APK_VERSION: ${NEXT_PUBLIC_APK_VERSION:-}
+        NEXT_PUBLIC_APK_SIZE: ${NEXT_PUBLIC_APK_SIZE:-}
+        NEXT_PUBLIC_APK_SHA256: ${NEXT_PUBLIC_APK_SHA256:-}
+    environment:
+      DASHBOARD_AI_SECRET: ${DASHBOARD_AI_SECRET:-}
+      # One address is added in front of the site (by Cloudflare), so the visitor is the last one in x-forwarded-for.
+      TRUSTED_PROXY_HOPS: "1"
+    ports:
+      - "127.0.0.1:3002:3002" # this computer only, for checks; visitors arrive through the tunnel
+    restart: unless-stopped
+    mem_limit: 512m
+
+  admin:
+    build:
+      context: ..
+      dockerfile: deploy/admin.Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set it in deploy/.env}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set it in deploy/.env}
+    ports:
+      - "127.0.0.1:3001:3001"
+    restart: unless-stopped
+    mem_limit: 512m
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"] # start once TUNNEL_TOKEN is in .env: docker compose --profile tunnel up -d
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - web
+      - admin
+    restart: unless-stopped

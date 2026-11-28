@@ -122,7 +122,7 @@ Several instances count separately, so production needs a shared limiter in fron
 
 | # | Question | Default |
 |---|---|---|
-| D1 | Domain and hosting (on hold) | Host default URL via `NEXT_PUBLIC_SITE_URL` |
+| D1 | Domain and hosting: **decided 2026-11-28**, `https://snappick.adyhafetz.dev` on a VPS through a Cloudflare Tunnel ([deploy/README.md](../../deploy/README.md)) | Done |
 | D3 | Verified wording and sources for Act 672 and Perak's status | Neutral wording |
 | D4 | Public contact address on the About page | Placeholder |
 | D5 | Review AI text before it is public? | Auto-publish with the "generated from real data" line |

@@ -110,6 +110,10 @@ Promoting, rolling back and deleting a model are SQL functions that check `is_ad
 - **Website and dashboard offer English | Bahasa Melayu** through a cookie, not separate addresses. The PDF report stays in English.
 - **The Android app offers the same two languages** (Profile), with a Community Dashboard card on Home and website links in Profile, taken from `EXPO_PUBLIC_WEB_URL`.
 
+## 2026-11-28: hosting
+
+- The website and admin run in Docker on the owner's server, published through a **Cloudflare Tunnel** (`deploy/`), at `snappick.adyhafetz.dev` and `snappick-admin.adyhafetz.dev`. **Why:** the server already runs other sites this way, and it needs no open web ports or certificates.
+
 ## How to add an entry
 
 Newest first, under its date: what was decided, **why**, and where it shows up (file, migration or doc). If a decision reverses an older one, say so in both places.

@@ -54,6 +54,7 @@ SnapPick compared four detectors on identical settings (YOLO11 Nano, YOLO11 Smal
 | [dev/SETUP_AND_ENVIRONMENT.md](./dev/SETUP_AND_ENVIRONMENT.md) | Installs, versions, test phone |
 | [dev/TESTING.md](./dev/TESTING.md) | Test commands and remote checks |
 | [dev/RELEASE_CHECKLIST.md](./dev/RELEASE_CHECKLIST.md) | Build, bundle the model, verify |
+| [../deploy/README.md](../deploy/README.md) | Running the website and admin on a server |
 | [dev/DECISIONS.md](./dev/DECISIONS.md) | Dated decision log |
 
 Also: [BRAND_IDENTITY.md](./BRAND_IDENTITY.md) (colours, type, tone), [../PRODUCT.md](../PRODUCT.md), [../AGENTS.md](../AGENTS.md), and the project status table in [../README.md](../README.md#status).
