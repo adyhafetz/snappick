@@ -2,6 +2,8 @@
 
 import { Check, ChevronDown, MapPin } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useLang } from '@/i18n/client';
+import { DASHBOARD } from '@/content/dashboard';
 
 interface Option {
   key: string;
@@ -10,6 +12,7 @@ interface Option {
 
 /** A styled dropdown for choosing a district (the browser's own select list cannot be styled to match the site). */
 export function DistrictSelect({ value, options, onChange }: { value: string; options: Option[]; onChange: (key: string) => void }) {
+  const t = DASHBOARD[useLang()];
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -56,7 +59,7 @@ export function DistrictSelect({ value, options, onChange }: { value: string; op
         onClick={toggle}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`District: ${selected.label}`}
+        aria-label={`${t.district}: ${selected.label}`}
         className={`flex h-10 items-center gap-2 rounded-full border bg-card pl-3.5 pr-3 text-sm font-medium transition-colors hover:border-primary/50 ${open ? 'border-primary' : 'border-border'}`}
       >
         <MapPin size={16} className="text-primary" />
@@ -67,7 +70,7 @@ export function DistrictSelect({ value, options, onChange }: { value: string; op
         <ul
           ref={list}
           role="listbox"
-          aria-label="District"
+          aria-label={t.district}
           className="absolute left-0 z-30 mt-2 max-h-72 w-60 overflow-y-auto rounded-2xl border border-border bg-card p-1.5 shadow-xl"
         >
           {options.map((o, i) => (

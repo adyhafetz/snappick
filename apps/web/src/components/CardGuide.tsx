@@ -2,7 +2,9 @@
 
 import { HelpCircle, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { contactsFor, NOT_COLLECTED_ACTIONS, OFFICE_NOTE, RECYCLERS_NOTE } from '@/content/recyclers';
+import { contactsFor, recyclerNotes } from '@/content/recyclers';
+import { useLang } from '@/i18n/client';
+import { DASHBOARD } from '@/content/dashboard';
 import { setupGsap } from '@/lib/motion';
 
 const BOT = 72;
@@ -14,12 +16,13 @@ const TOP_GAP = 130; // clears the sticky header and filter bar
 
 /** The small "?" button on a card. */
 export function HelpButton({ label, onClick, dark = false }: { label: string; onClick: () => void; dark?: boolean }) {
+  const t = DASHBOARD[useLang()];
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={`Ask SnapBot about ${label}`}
-      title="Ask SnapBot about this"
+      aria-label={t.guide.help(label)}
+      title={t.guide.helpTitle}
       className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${dark ? 'text-white/70 hover:bg-white/15 hover:text-white' : 'text-muted-foreground hover:bg-secondary hover:text-primary'}`}
     >
       <HelpCircle size={18} />
@@ -41,6 +44,7 @@ type Phase = 'flying' | 'thinking' | 'talking';
  * shows for a moment, then the explanation is typed into a square speech bubble.
  */
 export function CardGuide({ target, text, district, onClose }: { target: string; text: string; district: string; onClose: () => void }) {
+  const t = DASHBOARD[useLang()];
   const withContacts = target === 'unclaimed';
   const [rect, setRect] = useState<Rect | null>(null);
   const [armed, setArmed] = useState(false);
@@ -147,7 +151,7 @@ export function CardGuide({ target, text, district, onClose }: { target: string;
   const bubbleVisible = phase !== 'flying';
 
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-label="SnapBot explains this card">
+    <div className="fixed inset-0 z-50" role="dialog" aria-label={t.guide.dialog}>
       {/* Dark but see-through layer; a click anywhere on it closes the guide. */}
       <div className="absolute inset-0" onClick={onClose} />
       {rect && (
@@ -175,18 +179,18 @@ export function CardGuide({ target, text, district, onClose }: { target: string;
           className={`relative min-w-0 flex-1 rounded-md bg-white p-4 text-sm shadow-xl transition-opacity duration-200 ${bubbleVisible ? 'opacity-100' : 'opacity-0'}`}
         >
           <span aria-hidden className="absolute -left-1.5 bottom-6 h-3 w-3 rotate-45 bg-white" />
-          <button type="button" onClick={onClose} aria-label="Close" className="absolute right-1.5 top-1.5 rounded-full p-1 text-muted-foreground hover:bg-secondary">
+          <button type="button" onClick={onClose} aria-label={t.guide.close} className="absolute right-1.5 top-1.5 rounded-full p-1 text-muted-foreground hover:bg-secondary">
             <X size={14} />
           </button>
           {/* The full text is always laid out (invisible) so the bubble never changes size while typing. */}
           <div className="grid pr-4">
             <p className="invisible col-start-1 row-start-1" aria-hidden>{text}</p>
             {phase === 'thinking' ? (
-              <p className="col-start-1 row-start-1 flex items-center gap-1.5 text-muted-foreground" aria-label="SnapBot is thinking">
+              <p className="col-start-1 row-start-1 flex items-center gap-1.5 text-muted-foreground" aria-label={t.guide.thinking}>
                 {[0, 1, 2].map((i) => (
                   <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-primary/70" style={{ animationDelay: `${i * 140}ms` }} />
                 ))}
-                <span className="ml-1 text-xs">SnapBot is thinking…</span>
+                <span className="ml-1 text-xs">{t.guide.thinking}</span>
               </p>
             ) : (
               <p className="col-start-1 row-start-1" aria-hidden>
@@ -206,39 +210,42 @@ export function CardGuide({ target, text, district, onClose }: { target: string;
 
 /** What can be done about requests that were not collected, with recyclers to call. */
 function Contacts({ district, visible }: { district: string; visible: boolean }) {
+  const lang = useLang();
+  const t = DASHBOARD[lang];
+  const notes = recyclerNotes(lang);
   const contacts = contactsFor(district);
   return (
     <div className={`mt-3 max-h-[38vh] overflow-y-auto border-t border-border pt-3 ${visible ? 'visible' : 'invisible'}`}>
-      <p className="font-bold text-ink">What you can do</p>
+      <p className="font-bold text-ink">{t.guide.whatYouCanDo}</p>
       <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-ink/80">
-        {NOT_COLLECTED_ACTIONS.map((a) => (
+        {notes.actions.map((a) => (
           <li key={a}>{a}</li>
         ))}
       </ul>
-      <p className="mt-3 font-bold text-ink">{contacts.length === 1 ? `Where to turn in ${contacts[0].districtName}` : 'Where to turn in each district'}</p>
+      <p className="mt-3 font-bold text-ink">{contacts.length === 1 ? t.guide.whereOne(contacts[0].districtName) : t.guide.whereAll}</p>
       <ul className="mt-1 space-y-2">
         {contacts.map((c) => (
           <li key={c.district} className="rounded-md bg-secondary/60 p-2 text-xs">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              {c.districtName} · {c.kind === 'recycler' ? 'Recycler' : 'Council or district office'}
+              {c.districtName} · {c.kind === 'recycler' ? t.guide.recycler : t.guide.office}
             </span>
             <a href={c.url} target="_blank" rel="noopener noreferrer" className="font-bold text-primary underline">
               {c.name}
             </a>
             {c.address && <span className="block text-ink/80">{c.address}</span>}
-            {c.accepts && <span className="block text-ink/80">Accepts: {c.accepts}</span>}
+            {c.accepts && <span className="block text-ink/80">{t.guide.accepts}: {c.accepts}</span>}
             {c.phone && (
               <a href={`tel:${c.tel}`} className="block font-medium text-primary hover:underline">
                 {c.phone}
               </a>
             )}
             <span className="block text-[11px] text-muted-foreground">
-              Source: {c.source.toLowerCase()}.{c.kind === 'office' ? ` ${OFFICE_NOTE}` : ''}
+              {t.guide.source}: {c.source.toLowerCase()}.{c.kind === 'office' ? ` ${notes.office}` : ''}
             </span>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[11px] text-muted-foreground">{RECYCLERS_NOTE}</p>
+      <p className="mt-2 text-[11px] text-muted-foreground">{notes.note}</p>
     </div>
   );
 }

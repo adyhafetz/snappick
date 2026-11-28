@@ -3,10 +3,11 @@
 import { Loader2, Send, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { DateRange, Period } from '@/lib/snapshot';
+import { useLang } from '@/i18n/client';
+import { DASHBOARD } from '@/content/dashboard';
 
 // Same look as the SnapBot chat in the mobile app: icon header, card-style bubbles with a time, a small FAQ box,
 // and a "SnapBot is thinking…" row with a spinner.
-const SUGGESTIONS = ['Which district recycles the most?', 'What materials are recycled most?', 'Where are requests left uncollected?', 'What does "n/a" mean?'];
 
 interface Msg {
   id: number;
@@ -29,7 +30,9 @@ function Icon({ size }: { size: number }) {
 
 export function SnapBot({ period, district, range = null, hidden = false }: { period: Period; district: string; range?: DateRange | null; hidden?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>(() => [msg('bot', "Hi! I'm SnapBot. Ask me anything about the numbers on this dashboard.")]);
+  const lang = useLang();
+  const t = DASHBOARD[lang];
+  const [messages, setMessages] = useState<Msg[]>(() => [msg('bot', DASHBOARD[lang].bot.greeting)]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
@@ -48,12 +51,12 @@ export function SnapBot({ period, district, range = null, hidden = false }: { pe
       const res = await fetch('/api/snapbot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, period, district, ...(range ? { from: range.from, to: range.to } : {}) }),
+        body: JSON.stringify({ question, period, district, lang, ...(range ? { from: range.from, to: range.to } : {}) }),
       });
       const body = (await res.json()) as { answer?: string; error?: string };
-      setMessages((m) => [...m, msg('bot', body.answer ?? body.error ?? 'Sorry, I could not answer that.')]);
+      setMessages((m) => [...m, msg('bot', body.answer ?? body.error ?? t.bot.couldNot)]);
     } catch {
-      setMessages((m) => [...m, msg('bot', 'I could not reach the server. Please try again.')]);
+      setMessages((m) => [...m, msg('bot', t.bot.offline)]);
     } finally {
       setBusy(false);
     }
@@ -62,13 +65,13 @@ export function SnapBot({ period, district, range = null, hidden = false }: { pe
   return (
     <div className={`fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3 ${hidden ? 'invisible' : ''}`}>
       {open && (
-        <section className="flex h-[30rem] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl" aria-label="SnapBot chat">
+        <section className="flex h-[30rem] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl" aria-label={t.bot.chat}>
           <header className="flex items-center justify-between border-b border-border bg-card px-5 py-3.5">
             <div className="flex items-center gap-3">
               <Icon size={36} />
               <span className="text-base font-bold">SnapBot</span>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close chat" className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary/70 text-muted-foreground hover:bg-secondary">
+            <button type="button" onClick={() => setOpen(false)} aria-label={t.bot.close} className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary/70 text-muted-foreground hover:bg-secondary">
               <X size={20} />
             </button>
           </header>
@@ -77,10 +80,10 @@ export function SnapBot({ period, district, range = null, hidden = false }: { pe
             {messages.length <= 1 && (
               <div className="rounded-2xl border border-border/60 bg-secondary/40 p-3">
                 <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  <Sparkles size={13} className="text-primary" /> Frequently asked questions
+                  <Sparkles size={13} className="text-primary" /> {t.bot.faq}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {SUGGESTIONS.map((c) => (
+                  {t.bot.suggestions.map((c) => (
                     <button key={c} type="button" onClick={() => ask(c)} disabled={busy} className="rounded-xl border border-primary/30 bg-card px-3 py-1.5 text-left text-xs font-medium hover:bg-primary/10">
                       {c}
                     </button>
@@ -104,7 +107,7 @@ export function SnapBot({ period, district, range = null, hidden = false }: { pe
             {busy && (
               <div className="flex w-fit items-center gap-2 rounded-2xl border border-border bg-card px-3.5 py-2.5">
                 <Loader2 size={16} className="animate-spin text-primary" />
-                <span className="text-xs font-medium text-muted-foreground">SnapBot is thinking…</span>
+                <span className="text-xs font-medium text-muted-foreground">{t.bot.thinking}</span>
               </div>
             )}
             <div ref={end} />
@@ -121,12 +124,12 @@ export function SnapBot({ period, district, range = null, hidden = false }: { pe
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={300}
-              placeholder="Ask about these numbers…"
-              aria-label="Your question"
+              placeholder={t.bot.placeholder}
+              aria-label={t.bot.question}
               disabled={busy}
               className="h-11 flex-1 rounded-2xl border border-border bg-background px-4 text-sm"
             />
-            <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white shadow-sm disabled:opacity-40">
+            <button type="submit" disabled={busy || !input.trim()} aria-label={t.bot.send} className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white shadow-sm disabled:opacity-40">
               <Send size={18} />
             </button>
           </form>
@@ -137,8 +140,8 @@ export function SnapBot({ period, district, range = null, hidden = false }: { pe
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Ask SnapBot for help with these numbers"
-          title="Ask SnapBot"
+          aria-label={t.bot.open}
+          title={t.bot.openTitle}
           className="animate-bounce-calm rounded-full motion-reduce:animate-none"
         >
           <Icon size={60} />

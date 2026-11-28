@@ -19,7 +19,7 @@ Rules:
 export async function POST(req: Request) {
   if (limited(req)) return NextResponse.json({ error: 'Too many questions. Please wait a few minutes.' }, { status: 429 });
 
-  let body: { question?: unknown; period?: unknown; district?: unknown };
+  let body: { question?: unknown; period?: unknown; district?: unknown; lang?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -29,13 +29,14 @@ export async function POST(req: Request) {
   const range = body.period === 'custom' ? parseRange((body as { from?: unknown }).from, (body as { to?: unknown }).to) : null;
   const period: Period = body.period === '30d' || body.period === '90d' ? body.period : range ? 'custom' : 'all';
   const district = typeof body.district === 'string' && /^[a-z0-9-]{1,40}$/.test(body.district) ? body.district : 'state';
-  if (!question) return NextResponse.json({ error: 'Please type a question.' }, { status: 400 });
+  const malay = body.lang === 'ms';
+  if (!question) return NextResponse.json({ error: malay ? 'Sila taip soalan.' : 'Please type a question.' }, { status: 400 });
 
   try {
     const snapshot = await fetchSnapshot(range);
     if (!llmConfigured()) return NextResponse.json({ answer: ruleAnswer(question, snapshot, period, district) });
     const answer = await askLlm({
-      system: SYSTEM,
+      system: malay ? `${SYSTEM}\n- Answer entirely in Bahasa Melayu (Malaysia), translating English words that appear in the data (for example "hidden").` : SYSTEM,
       user: `Facts:
 ${JSON.stringify(buildFacts(snapshot, period, district))}
 

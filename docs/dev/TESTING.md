@@ -10,13 +10,13 @@ Rule 8 of AGENTS.md applies to every piece of work: end by listing which checks 
 
 | What | Folder | Command | Latest result |
 |---|---|---|---|
-| Mobile unit tests | `apps/mobile` | `npm test` (`vitest run`) | 182 tests in 24 files passed (2026-11-26) |
-| Mobile typecheck | `apps/mobile` | `npm run typecheck` | passed (2026-11-26) |
-| Mobile lint | `apps/mobile` | `npm run lint` (`expo lint`) | passed (2026-11-26) |
-| Admin unit tests | `apps/admin` | `npm test` (`vitest run`) | 57 tests in 4 files passed (2026-11-26) |
-| Admin typecheck | `apps/admin` | `npm run typecheck` | passed (2026-11-26) |
+| Mobile unit tests | `apps/mobile` | `npm test` (`vitest run`) | 189 tests in 26 files passed (2026-11-28) |
+| Mobile typecheck | `apps/mobile` | `npm run typecheck` | passed (2026-11-28) |
+| Mobile lint | `apps/mobile` | `npm run lint` (`expo lint`) | passed (2026-11-28) |
+| Admin unit tests | `apps/admin` | `npm test` (`vitest run`) | 64 tests in 5 files passed (2026-11-28) |
+| Admin typecheck | `apps/admin` | `npm run typecheck` | passed (2026-11-28) |
 | Admin lint | `apps/admin` | `npm run lint` (`next lint`) | not set up: it opens an interactive setup prompt |
-| Website unit tests | `apps/web` | `npm test` | 17 tests in 4 files passed (2026-11-26) |
+| Website unit tests | `apps/web` | `npm test` | 20 tests in 5 files passed (2026-11-28) |
 | Website typecheck / build | `apps/web` | `npm run typecheck`, `npm run build` | passed (2026-11-26) |
 | Backend checks (remote) | `supabase/tests` | `npm run test:remote` | see section 3; not run |
 
@@ -75,13 +75,29 @@ These cannot be automated here and need a phone or a browser.
 | Pickup flow | Request → claim → start → proof → confirm and rate; dispute; Request Again; expiry. Two phones or one phone plus the e2e script. |
 | Push | Notifications on status change (Xiaomi battery and Autostart settings, see setup). |
 | Admin | Sign-in refuses a non-admin; Disputes and Release actions; the Detector flow in the browser. |
-| Website | Dashboard filters, custom range, "?" explanations, SnapBot, report preview; phone-size layout and accessibility are **not verified**. |
+| Website | Both languages, the feedback form, dashboard filters, custom range, "?" explanations, SnapBot, report preview; phone-size layout and accessibility are **not verified**. |
 
 ## 5. Model measurements
 
 Accuracy comes from the training notebook (mAP50 on the shared test photos, `ml/baseline/experiments/*.json`). Phone speed is measured separately with the TensorFlow Lite `benchmark_model` binary over `adb`, CPU with 4 threads, because the app loads models with delegates `[]` (CPU). Measure every pipeline stage (centre crop, resize, JPEG decode, tensor creation, inference, decode, NMS) on its own; do not reuse timings from another model. Method and results: [EXPORT_AND_DEPLOYMENT.md](../ml/EXPORT_AND_DEPLOYMENT.md) and [MODEL_SELECTION_STUDY.md](../ml/MODEL_SELECTION_STUDY.md).
 
-## 6. Before you say it is done
+## 6. Black-box testing, UAT and SUS
+
+Records are kept in the admin **Evaluation** section ([ADMIN_OVERVIEW.md](../admin/ADMIN_OVERVIEW.md)).
+
+**Black-box tests:** run each case on the release build or the website, using only what a user can see. Open the case, write the actual result, set Pass, Fail or Blocked, and your tester name. Check that each expected result still matches the app before running it: the cases were written from the code and docs and have not been run. Export the CSV for the report.
+
+**UAT and SUS session**, one participant at a time:
+
+1. Give the participant a code (P01, P02, ...) and keep any list linking codes to people away from this project.
+2. Prepare the phone or browser and test accounts; a collector needs a pickup to claim, a resident needs a claimed one to confirm.
+3. Let them try the tasks for their role without help; help only when they are stuck, so that "with help" means something.
+4. Straight afterwards they open `/feedback` (or **Give feedback** in the app's Profile), choose their language and answer before any discussion.
+5. Check the response arrived in Evaluation, UAT + SUS. Delete practice entries before collecting real ones.
+
+Report the number of participants by role, and the SUS mean with its spread. A small group gives only an indication.
+
+## 7. Before you say it is done
 
 1. Typecheck and unit tests for every app you touched.
 2. If you changed a migration or function: dry-run, apply only after confirmation, then the remote checks.

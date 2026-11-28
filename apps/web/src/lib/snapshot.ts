@@ -44,16 +44,17 @@ export function parseRange(from: unknown, to: unknown): DateRange | null {
   return { from, to };
 }
 
-function shortDate(iso: string, withYear: boolean): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+function shortDate(iso: string, withYear: boolean, lang: 'en' | 'ms'): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-GB', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 }
 
 /** Human text for the chosen period, e.g. "All time" or "1 Oct to 31 Oct 2026". */
-export function periodText(period: Period, range?: DateRange | null): string {
+export function periodText(period: Period, range?: DateRange | null, lang: 'en' | 'ms' = 'en'): string {
   if (period === 'custom' && range) {
     const sameYear = range.from.slice(0, 4) === range.to.slice(0, 4);
-    return `${shortDate(range.from, !sameYear)} to ${shortDate(range.to, true)}`;
+    return `${shortDate(range.from, !sameYear, lang)} ${lang === 'ms' ? 'hingga' : 'to'} ${shortDate(range.to, true, lang)}`;
   }
+  if (lang === 'ms') return { '30d': '30 hari', '90d': '90 hari', all: 'Sepanjang masa', custom: 'Sepanjang masa' }[period];
   return PERIODS.find((p) => p.id === period)?.label ?? 'All time';
 }
 

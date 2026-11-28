@@ -1,5 +1,6 @@
 import type { DistrictSummary, KeyNumbers } from './selectors';
 import { formatPct, titleCase } from './selectors';
+import { materialName } from '@/i18n/core';
 
 /** Everything an explanation may mention. All of it is already published, aggregate and suppression-checked. */
 export interface HelpContext {
@@ -16,7 +17,8 @@ export type HelpId = 'completed' | 'households' | 'items' | 'rate' | 'map' | 'si
 
 const HIDDEN = 'Fewer than 5 households took part here, so the figure is hidden to protect privacy.';
 
-export function explainCard(id: HelpId, c: HelpContext): string {
+export function explainCard(id: HelpId, c: HelpContext, lang: 'en' | 'ms' = 'en'): string {
+  if (lang === 'ms') return explainMalay(id, c);
   const { k, where } = c;
   const span = c.periodLabel.toLowerCase();
   switch (id) {
@@ -59,6 +61,55 @@ export function explainCard(id: HelpId, c: HelpContext): string {
     case 'unclaimed': {
       const worst = [...c.summaries].filter((s) => !s.suppressed && s.unclaimedShare !== null).sort((a, b) => (b.unclaimedShare ?? 0) - (a.unclaimedShare ?? 0))[0];
       return `This is the share of requests that were not collected: they expired, or the collector could not collect them. Requests the resident cancelled are not counted here. A high share suggests the area needs more collectors. Below are things that can be done and where to turn in the district.${worst && worst.unclaimedShare ? ` Highest now: ${worst.name} at ${formatPct(worst.unclaimedShare)} (${worst.unclaimed} of ${worst.requested}).` : ''}`;
+    }
+  }
+}
+
+const HIDDEN_MS = 'Kurang daripada 5 isi rumah menyertai di sini, jadi angka disembunyikan untuk melindungi privasi.';
+
+function explainMalay(id: HelpId, c: HelpContext): string {
+  const { k, where } = c;
+  const span = c.periodLabel.toLowerCase();
+  switch (id) {
+    case 'completed':
+      return k.suppressed
+        ? `Ini mengira kutipan yang selesai. ${HIDDEN_MS}`
+        : `Ini mengira kutipan yang selesai di ${where} (${span}): pengutip telah menghantar foto bukti dan kutipan disahkan atau selesai sendiri. Sekarang ${k.completed} daripada ${k.requested} permintaan yang sudah berakhir.`;
+    case 'households':
+      return k.suppressed
+        ? `Ini mengira isi rumah berbeza yang meminta kutipan. ${HIDDEN_MS}`
+        : `Ini bilangan isi rumah berbeza yang meminta kutipan di ${where} (${span}). Satu isi rumah dikira sekali, tidak kira berapa kali ia meminta. Sekarang: ${k.households}.`;
+    case 'items':
+      return k.suppressed
+        ? `Ini mengira item dalam kutipan yang selesai. ${HIDDEN_MS}`
+        : `Ini jumlah item yang disenaraikan dalam kutipan selesai di ${where} (${span}), seperti botol, kotak dan tin. Sekarang: ${k.items.toLocaleString('ms-MY')}. Ini bilangan daripada permintaan, bukan berat.`;
+    case 'rate':
+      return k.suppressed
+        ? `Ini membandingkan kutipan selesai dengan semua permintaan. ${HIDDEN_MS}`
+        : `Daripada permintaan yang berakhir di ${where} (${span}), ${formatPct(k.rate)} telah selesai. Selebihnya tamat tempoh, tidak dapat dikutip, atau dibatalkan oleh penduduk.${k.medianHours !== null ? ` Separuh daripada kutipan yang dituntut telah dituntut dalam ${k.medianHours} jam.` : ''}`;
+    case 'map':
+      return 'Setiap daerah diwarnakan mengikut kutipan selesai: warna cerah bermaksud lebih sedikit, warna gelap lebih banyak. Klik satu daerah untuk menapis seluruh halaman kepadanya. Daerah dengan kurang daripada 5 isi rumah kekal berwarna neutral kerana angkanya disembunyikan.';
+    case 'side': {
+      if (c.isState) {
+        const top = c.summaries.find((s) => !s.suppressed && s.completed > 0);
+        return `Ini menyusun daerah dengan kutipan selesai terbanyak (${span}).${top ? ` ${top.name} mendahului dengan ${top.completed}.` : ''} Klik nama untuk melihat daerah itu.`;
+      }
+      return `Ini ringkasan untuk ${where} (${span}): permintaan, kutipan selesai, permintaan yang tidak dikutip dan isi rumah yang menyertai.`;
+    }
+    case 'monthly': {
+      const shown = c.series.filter((s) => s.completed !== null);
+      const best = shown.reduce<{ label: string; completed: number | null } | null>((b, s) => (b === null || (s.completed ?? 0) > (b.completed ?? 0) ? s : b), null);
+      return `Garisan ini menunjukkan kutipan selesai di ${where} bagi setiap bulan (sentiasa bulan penuh), supaya anda dapat melihat sama ada penyertaan meningkat.${best && best.completed ? ` Bulan paling sibuk ialah ${best.label} dengan ${best.completed}.` : ''} Bulan terkini ditanda "setakat ini" kerana ia belum tamat.`;
+    }
+    case 'materials': {
+      const top = c.materials[0];
+      return `Ini menunjukkan bahan dalam kutipan selesai di ${where} (${span}), dibahagikan mengikut bilangan item.${top ? ` ${materialName('ms', top.name)} paling banyak, iaitu ${formatPct(top.share)}.` : ''} Ia membantu pengutip dan majlis mengetahui apa yang dijangka.`;
+    }
+    case 'districts':
+      return `Susunan yang sama seperti peta, dalam bentuk bar: kutipan selesai bagi setiap daerah (${span}). Baris "Data tidak mencukupi" mempunyai kurang daripada 5 isi rumah, jadi angkanya disembunyikan. Klik bar untuk menumpukan halaman pada daerah itu.`;
+    case 'unclaimed': {
+      const worst = [...c.summaries].filter((s) => !s.suppressed && s.unclaimedShare !== null).sort((a, b) => (b.unclaimedShare ?? 0) - (a.unclaimedShare ?? 0))[0];
+      return `Ini bahagian permintaan yang tidak dikutip: ia tamat tempoh, atau pengutip tidak dapat mengutipnya. Permintaan yang dibatalkan penduduk tidak dikira. Bahagian yang tinggi menunjukkan kawasan itu memerlukan lebih ramai pengutip. Di bawah ialah perkara yang boleh dibuat dan tempat dirujuk di daerah itu.${worst && worst.unclaimedShare ? ` Tertinggi sekarang: ${worst.name} pada ${formatPct(worst.unclaimedShare)} (${worst.unclaimed} daripada ${worst.requested}).` : ''}`;
     }
   }
 }

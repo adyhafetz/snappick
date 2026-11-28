@@ -33,14 +33,20 @@ npm test                          # unit tests
 
 | Route | Content |
 |---|---|
-| `/` | Hero, **How it works** (six steps with screen recordings in a phone frame, plus SnapBot and privacy), **Who it's for**, dashboard teaser, news, questions, closing call to action. |
+| `/` | Hero (the line on the left, the app's home screen in a phone on the right, rendered from `apps/video` composition `phone-home` with sample values and the app's own camera and SnapBot icons), **Why SnapPick** (54% and 82.5%), **How it works** (the **SnapPick film**, `public/film/snappick-film.mp4`, 38 s with voice-over; it downloads only when played), **Who it's for**, **Community dashboard** (heading and button; on the right a framed preview with the three key figures and the real district map from `/dashboard`, fed by the same published snapshot: `DashboardPreview.tsx`), news, questions, closing call to action. |
 | `/dashboard` | The public dashboard. |
-| `/download` | APK button, version, size, SHA-256, install steps. |
-| `/about` | Why SnapPick exists, four pillars, pilot status. |
-| `/privacy` | Privacy and community rules, written from the app's behaviour. It is a plain-language description, **not reviewed legal terms**. |
+| `/download` | APK button with version, size and SHA-256 (or a “coming soon” note), what you need, four install steps, the permissions the app asks for, and how to install, check, update and remove it safely. |
+| `/about` | Mission, why it matters (54% and 82.5%), how it works, principles, technology, pilot status and data credits. |
+| `/privacy` | Last-updated date, contents list, a short summary, what is collected, how it is used, who can see what (table), services used, retention, the user's choices, security, the community policy, and changes. Written from the app's behaviour ([../architecture/PRIVACY.md](../architecture/PRIVACY.md)); a plain-language description, **not reviewed legal terms**. Update the date when it changes. |
+| `/feedback` | The evaluation form (below). Not indexed by search engines. |
 | `/api/range`, `/api/report`, `/api/snapbot` | Server routes used by the dashboard (below). |
+| `/api/feedback` | Checks a feedback submission and stores it with `submit_uat_response`. |
 
-`/how-it-works` redirects to `/#how`. The home page news is the same three Perak articles as the app's Home tab (`src/content/site.ts`, copied from `apps/mobile/src/lib/news/perakNews.ts`); it is a curated list, not a live feed, and the two copies must be kept in sync.
+`/how-it-works` redirects to `/#how`. The film, its poster and the hero phone screen come from `apps/video` (see [MARKETING_VIDEO_PLAN.md](./MARKETING_VIDEO_PLAN.md)); re-render and replace the files in `public/film` when the film changes. The earlier phone screen recordings were removed on 2026-11-27.
+
+**Languages:** English (British) and Bahasa Melayu. The **EN | BM** switch in the header stores the choice in the `snappick_lang` cookie; a link with `?lang=ms` or `?lang=en` sets it too (`src/middleware.ts`). Page text lives in `src/content/*.ts` and `src/i18n/`. Still in English in both languages: the PDF report, recycler contact details as published, server error messages replaced by a general Malay one, and SnapBot's keyword answers when no AI is configured. The Malay text was written for this project and has **not been reviewed by a second Malay speaker**. Both languages share one address, so search engines see English.
+
+**Search and sharing:** English is the default (`lang="en-GB"`, `ms-MY` when Bahasa Melayu is chosen). Every page has its own title, description and canonical address; the site sets Open Graph and Twitter card data with `public/og/snappick.jpg`. `/sitemap.xml` and `/robots.txt` are generated (`src/app/sitemap.ts`, `robots.ts`; `/api/` is excluded), and the home page carries JSON-LD for the app, the film and the questions. Shared values are in `src/lib/seo.ts`; addresses use `NEXT_PUBLIC_SITE_URL`, so set it before launch. The home page news (with our Malay headlines and summaries; the linked articles are English) is the same three Perak articles as the app's Home tab (`src/content/site.ts`, copied from `apps/mobile/src/lib/news/perakNews.ts`); it is a curated list, not a live feed, and the two copies must be kept in sync.
 
 ## The dashboard
 
@@ -58,6 +64,10 @@ npm test                          # unit tests
 **"?" on every card:** SnapBot flies to the card and types an explanation written by the page from the published figures (`src/lib/cardHelp.ts`). There is no AI call. The phone's reduce-motion setting skips the animation.
 
 **Report:** Preview report builds a PDF through `/api/report` (PDFKit, A4, about 4 pages: cover, summary, method and data notes, participation, materials, districts, service gaps, recommendations, appendix; no logo or map).
+
+## The feedback form (UAT and SUS)
+
+One anonymous form at `/feedback` for residents, collectors and dashboard viewers, in both languages: consent tick-box, a participant code (not a name), role, optional gender, age group and Android use, the tasks for that role (done / with help / not done, ease 1 to 5), acceptance statements, the ten System Usability Scale (SUS) items for the app (residents and collectors) or the dashboard (dashboard viewers), with the other optional, and two comment boxes. `?source=app` records that it was opened from the app. Questions are in `src/content/uat.ts`; the admin app keeps a copy of the ids and English text (`apps/admin/src/lib/evaluation.ts`), so change both together and never reuse an id. The English SUS items are the standard wording; the Malay ones are a translation made for this project, **not the validated Malay SUS**. Answers go to the `uat_responses` table and are read in the admin **Evaluation** section.
 
 ## Data and privacy
 
@@ -77,7 +87,7 @@ The web app never reads private tables. With the public (anon) key it reads only
 - **Not collected** means a request expired or the collector could not collect it. Requests a resident cancelled are counted as requested only.
 - No user ids, names, notes, addresses, photos, exact coordinates or timestamps finer than a day leave the database. None reach AI prompts, caches or logs (AGENTS.md rule 6).
 - **Known limit:** because any dates can be chosen, comparing two ranges that differ by a few days could reveal what a few households did in those days, even though each range alone has 5 or more households. The 7-day minimum limits this; restricting the picker to whole months would remove it.
-- The service-role and AI keys are server-only. The site sets no cookies and uses no analytics.
+- The service-role and AI keys are server-only. The site sets one cookie, the language choice, and uses no analytics. The only data a visitor can send is a feedback form (no name, email or address).
 
 More on the data zones: [PRIVACY.md](../architecture/PRIVACY.md).
 
@@ -97,14 +107,16 @@ The website holds no OpenAI key. SnapBot answers and the report's suggestions go
 | `/api/report` | 10 per visitor per 10 minutes |
 | `/api/snapbot` | 20 per visitor per 10 minutes |
 | `/api/range` | 60 per visitor per 10 minutes |
+| `/api/feedback` | 5 per visitor per 10 minutes (the database also stops at 300 responses an hour) |
 
 Several instances count separately, so production needs a shared limiter in front (for example the host's own).
 
 ## Tests and status
 
-- `npm test` in `apps/web`: 15 tests in 3 files, all passing on 2026-11-25 (selectors, small-count hiding, range rules, rate limiter). `npm run typecheck` and `npm run build` also exist.
+- `npm test` in `apps/web`: 20 tests in 5 files, all passing on 2026-11-28. `npm run typecheck` and `npm run build` also exist.
+- Checked in a browser on 2026-11-28: the dashboard in both languages, a card explanation, a SnapBot answer in Malay, the report preview and the feedback page. **Not checked:** submitting the feedback form from the page (the database function was tested in a rolled-back transaction).
 - Checked in a browser earlier: dashboard, filters, custom range (matched the database), map, charts, the "?" guide, SnapBot chat, report preview.
-- **Not verified:** the report's page layout, the PDF preview in a browser with a viewer, phone-sized screens, accessibility (keyboard, contrast, screen reader), the demo videos on a phone, hosting, a release APK, and the in-memory limiter across instances. The videos show the demo account's name and email and Ipoh map areas; check them before launch.
+- **Not verified:** the report's page layout, the PDF preview in a browser with a viewer, phone-sized screens, accessibility (keyboard, contrast, screen reader), playing the film on a real phone, hosting, a release APK, and the in-memory limiter across instances. Search results and link previews can only be checked once the site is online.
 
 ## Open decisions
 

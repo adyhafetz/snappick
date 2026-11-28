@@ -4,6 +4,8 @@ import maplibregl from 'maplibre-gl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { districtSummaries } from '@/lib/selectors';
 import { type Period, type Snapshot, STATE } from '@/lib/snapshot';
+import { useLang } from '@/i18n/client';
+import { DASHBOARD } from '@/content/dashboard';
 
 type Pos = [number, number];
 
@@ -34,6 +36,9 @@ export function DistrictMap({
   selected: string;
   onSelect: (key: string) => void;
 }) {
+  const t = DASHBOARD[useLang()];
+  const textRef = useRef(t);
+  textRef.current = t;
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const [ready, setReady] = useState(false);
@@ -74,6 +79,8 @@ export function DistrictMap({
       style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#f5f7f2' } }] },
       attributionControl: false,
       cooperativeGestures: true,
+      // MapLibre's own hints and buttons, in Malay when the page is.
+      locale: textRef.current.map.locale,
     });
     map.current = m;
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
@@ -114,8 +121,8 @@ export function DistrictMap({
           .setLngLat(e.lngLat)
           .setHTML(
             hidden
-              ? `<strong>${esc(p.name)}</strong><br/>Not enough data (fewer than 5 households)`
-              : `<strong>${esc(p.name)}</strong><br/>${p.completed} completed · ${p.unclaimed} not collected`,
+              ? `<strong>${esc(p.name)}</strong><br/>${esc(textRef.current.map.hidden)}`
+              : `<strong>${esc(p.name)}</strong><br/>${esc(textRef.current.map.popup(p.completed, p.unclaimed))}`,
           )
           .addTo(m);
       });
@@ -165,17 +172,17 @@ export function DistrictMap({
 
   return (
     <div className="relative">
-      <div ref={el} className="h-[420px] w-full overflow-hidden rounded-2xl border border-border" role="application" aria-label="Map of Perak districts" />
+      <div ref={el} className="h-[420px] w-full overflow-hidden rounded-2xl border border-border" role="application" aria-label={t.map.aria} />
       <button type="button" onClick={reset} className="absolute left-3 top-3 rounded-full bg-white px-4 py-1.5 text-sm shadow hover:bg-secondary">
-        Reset view
+        {t.map.reset}
       </button>
       <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-4 rounded-xl bg-white/90 px-3 py-2 text-xs">
         <span className="flex items-center gap-2">
-          Fewer
+          {t.map.fewer}
           <span className="h-2.5 w-24 rounded-full bg-gradient-to-r from-[#e8efe9] to-primary" />
-          More pickups
+          {t.map.more}
         </span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-muted ring-1 ring-border" />Not enough data</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-muted ring-1 ring-border" />{t.notEnough}</span>
       </div>
     </div>
   );

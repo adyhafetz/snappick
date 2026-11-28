@@ -1,14 +1,13 @@
 /**
- * A phone frame around a full screenshot of the SnapPick app (taken from the app on an Android phone; the
- * dev-tools button is painted out and personal details and third-party photos are blurred).
- * Every phone uses the same screen ratio, so they are all the same size.
+ * A phone frame around a screen of the SnapPick app. The screen is rendered from apps/video (composition
+ * `phone-home`), so it holds only sample values and no personal details.
  */
-export function Phone({ src, alt, className = '', width = 260 }: { src: string; alt: string; className?: string; width?: number }) {
+export function Phone({ src, alt, className = '', width = 300 }: { src: string; alt: string; className?: string; width?: number }) {
   return (
-    <div className={`relative mx-auto rounded-[2.4rem] bg-ink p-2 shadow-2xl ring-1 ring-black/10 ${className}`} style={{ width }}>
-      <div className="relative overflow-hidden rounded-[2rem]">
+    <div className={`relative mx-auto rounded-[2.6rem] bg-ink p-2.5 shadow-2xl ring-1 ring-black/10 ${className}`} style={{ width }}>
+      <div className="relative overflow-hidden rounded-[2.1rem]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={alt} width={560} height={1244} className="block h-auto w-full" loading="lazy" />
+        <img src={src} alt={alt} width={780} height={1688} className="block h-auto w-full" fetchPriority="high" />
       </div>
     </div>
   );

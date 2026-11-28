@@ -46,8 +46,8 @@ The dotted arrow means Kaggle downloads the training photos through a signed lin
 | Mobile app | `apps/mobile` | Android phone | Scan, detect on the phone, guidance, pickup requests, collector map, profile. Expo SDK 57, React Native 0.86 (new architecture), Expo Router, `react-native-fast-tflite` on the CPU, MapLibre. Needs a development build; Expo Go does not work. |
 | Database and storage | `supabase/migrations` | Supabase (region `ap-southeast-1`) | Postgres with PostGIS, Auth, row level security, RPC functions, Realtime, `pg_cron` jobs and four private storage buckets. |
 | Edge functions | `supabase/functions` | Supabase (Deno) | Six functions: `snapbot-chat`, `dashboard-ai`, `ai-label`, `notify`, `get-pickup-private-details`, `get-pickup-proof`. |
-| Admin dashboard | `apps/admin` | The admin's own computer | Next.js 15. Review, Detector (training lab), Release, Disputes. The Detector pages read and write `ml/`, so the app must run where the repository is. |
-| Public website | `apps/web` | Any Next.js host | Next.js 15. Marketing pages and a public statistics dashboard. Reads only the `public_*` snapshot tables. |
+| Admin dashboard | `apps/admin` | The admin's own computer | Next.js 15. Review, Detector (training lab), Release, Disputes, Evaluation. The Detector pages read and write `ml/`, so the app must run where the repository is. |
+| Public website | `apps/web` | Any Next.js host | Next.js 15. Marketing pages, a public statistics dashboard and the feedback form, in English and Bahasa Melayu. Reads only the `public_*` snapshot tables. |
 | ML | `ml/` | The admin's computer plus Kaggle or Colab | Training notebook, `datasets.json`, relabel files, result files. |
 
 ## Who talks to whom
@@ -58,7 +58,7 @@ The dotted arrow means Kaggle downloads the training photos through a signed lin
 | Mobile app | Edge functions | HTTPS with the user's token | SnapBot chat, collector address, proof photo link. |
 | Admin dashboard | Supabase | The signed-in admin's session (never the service-role key) | Review, model registry, disputes, training-photo sync. |
 | Admin dashboard | Kaggle | Kaggle API with the key in `apps/admin/.env.local` | Push the notebook, check status, read results. |
-| Public website | Supabase | Anon key, `public_*` tables and two functions only | Public statistics. |
+| Public website | Supabase | Anon key, `public_*` tables, two read functions and `submit_uat_response` | Public statistics; sending the feedback form. |
 | Public website | `dashboard-ai` | Shared secret header | AI text for the report and chat. |
 | Database | `notify` | `pg_net` HTTP call from a trigger, secret read from Vault | Push notifications on pickup status changes. |
 | `notify` | Firebase | FCM HTTP v1 | Deliver the push. |

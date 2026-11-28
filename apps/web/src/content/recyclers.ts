@@ -129,3 +129,17 @@ export const NOT_COLLECTED_ACTIONS = [
 ];
 
 export const RECYCLERS_NOTE = `Details read on ${RECYCLERS_CHECKED} from each linked page; directory and community lists may be out of date. Visit or call only after confirming that the place still operates, what it accepts and whether it serves households. SnapPick is not affiliated with these organisations.`;
+
+/** The advice and notes shown with the contacts, in the page's language (the contact details stay as published). */
+export function recyclerNotes(lang: 'en' | 'ms') {
+  if (lang === 'en') return { actions: NOT_COLLECTED_ACTIONS, office: OFFICE_NOTE, note: RECYCLERS_NOTE };
+  return {
+    actions: [
+      'Penduduk: senaraikan semula kutipan dengan masa yang sesuai bagi pengutip, atau bawa barang ke pengitar semula atau pusat kutipan.',
+      'Kumpulan komuniti: rekrut pengutip di daerah dengan bahagian permintaan tidak dikutip tertinggi.',
+      'Majlis dan pengitar semula: aturkan hari kutipan tetap atau pusat kutipan di daerah tersebut.',
+    ],
+    office: 'Tiada pusat kitar semula dapat disahkan di daerah ini. Tanya pejabat ini ke mana hendak menghantar bahan kitar semula.',
+    note: `Butiran dibaca pada ${RECYCLERS_CHECKED} daripada setiap halaman yang dipautkan; senarai direktori dan komuniti mungkin sudah lapuk. Lawati atau hubungi hanya selepas mengesahkan tempat itu masih beroperasi, apa yang diterimanya dan sama ada ia melayani isi rumah. SnapPick tiada kaitan dengan organisasi ini.`,
+  };
+}

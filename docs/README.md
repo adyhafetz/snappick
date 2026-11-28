@@ -45,7 +45,7 @@ SnapPick compared four detectors on identical settings (YOLO11 Nano, YOLO11 Smal
 | [admin/DETECTOR_WORKFLOW.md](./admin/DETECTOR_WORKFLOW.md) | The six-step retraining flow, including recipes |
 | [admin/OPERATIONS.md](./admin/OPERATIONS.md) | Disputes, model rollout and rollback |
 | [web/WEBSITE_AND_DASHBOARD.md](./web/WEBSITE_AND_DASHBOARD.md) | Public website and dashboard |
-| [web/MARKETING_VIDEO_PLAN.md](./web/MARKETING_VIDEO_PLAN.md) | Script, frame plan and tools for the website videos (plan only) |
+| [web/MARKETING_VIDEO_PLAN.md](./web/MARKETING_VIDEO_PLAN.md) | Script, frame plan and tools for the website videos |
 | [web/VIDEO_STYLE_REFERENCE.md](./web/VIDEO_STYLE_REFERENCE.md) | Shot-by-shot analysis of the model video: look, pacing and motion to follow |
 
 ## Developers

@@ -60,7 +60,7 @@ Copy each `.env.example` and fill it in. Only public values may use `EXPO_PUBLIC
 
 | File | Variables |
 |---|---|
-| `apps/mobile/.env` | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, optional `EXPO_PUBLIC_MAP_STYLE_URL` |
+| `apps/mobile/.env` | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, optional `EXPO_PUBLIC_MAP_STYLE_URL`, `EXPO_PUBLIC_WEB_URL` (the published website, no trailing slash) |
 | `apps/admin/.env.local` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `KAGGLE_USERNAME`, `KAGGLE_KEY`, optional `KAGGLE_BASELINE_SLUG` |
 | `apps/web/.env.local` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`; optional server-only `DASHBOARD_AI_SECRET`; `OPENAI_API_KEY` and `OPENAI_MODEL` for local use only; optional `NEXT_PUBLIC_APK_*` |
 | Supabase function secrets (`npx supabase secrets set`) | In `supabase/functions/.env.example`: `OPENAI_API_KEY`, `LLM_ENABLED`, `LLM_DAILY_LIMIT`, `LLM_TEST_FORCE_TIMEOUT`. Also read by function code but **not in that file**: `DASHBOARD_AI_SECRET` (same value as the website's), `OPENAI_MODEL`, `OPENAI_LABEL_MODEL`, and for `notify`: `NOTIFY_SECRET`, `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` |

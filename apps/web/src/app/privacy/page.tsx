@@ -1,138 +1,160 @@
 import type { Metadata } from 'next';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
+import { PRIVACY } from '@/content/privacy';
+import { pick } from '@/i18n/core';
+import { getLang } from '@/i18n/server';
 
-export const metadata: Metadata = { title: 'Privacy and policy' };
-
-// Every statement here matches what the app and database do (see apps/mobile: upload.ts, proof-metadata.ts,
-// delete-stored-files.ts, profile.tsx, the consent screens, and docs/architecture/SYSTEM_OVERVIEW.md). Update it when those change.
-interface Section {
-  title: string;
-  points: string[];
+export async function generateMetadata(): Promise<Metadata> {
+  const t = pick(await getLang(), PRIVACY);
+  return {
+    title: t.metaTitle,
+    description: t.metaDescription,
+    alternates: { canonical: '/privacy' },
+    openGraph: { title: `${t.metaTitle} | SnapPick`, description: t.metaDescription, url: '/privacy' },
+  };
 }
 
-const PRIVACY: Section[] = [
-  {
-    title: 'Your photos',
-    points: [
-      'Scanning runs on your phone. A scan photo is uploaded only if Photo Backup and AI Model Training are both on in Profile, and you can turn either off at any time. You and SnapPick administrators can view uploaded scan photos.',
-      'The labels and results of your scans are saved to your account, even when the photo stays on your phone.',
-      'Before upload, a photo is shrunk to at most 800 pixels, saved as a compressed JPEG, and stripped of its location and other hidden metadata. Proof photos are cleaned the same way.',
-      'A collector’s proof photo is always uploaded, whatever those switches say, because it is the record of the pickup. The requester, the collector and administrators can view it.',
-      'AI Model Training is a separate, opt-in switch. Only scans from people who opt in can help train a better detector, and a person reviews the label edits before any new model goes live.',
-    ],
-  },
-  {
-    title: 'Your location',
-    points: [
-      'Your exact address and meeting spot are shared only with the collector who accepts your request, once they start the pickup.',
-      'Everyone else sees an approximate spot snapped to a grid roughly a kilometre wide, and the district.',
-    ],
-  },
-  {
-    title: 'The public dashboard',
-    points: [
-      'It shows totals only, by district and by month.',
-      'Any figure based on fewer than 5 households is hidden.',
-      'It never shows names, photos or addresses.',
-    ],
-  },
-  {
-    title: 'Deleting your account',
-    points: [
-      'In Profile, tap Delete Account and confirm.',
-      'The app first removes the scan photos and proof photos you uploaded. If any photo cannot be removed, the deletion stops and you can try again.',
-      'Then your account is deleted, with your personal info, addresses and saved scans. Your open requests are cancelled, and pickups you were collecting go back to the map for someone else.',
-      'One limit: anonymised images that were already used in past AI training sets cannot be removed one by one.',
-    ],
-  },
-];
-
-const POLICY: Section[] = [
-  {
-    title: 'What can be offered for pickup',
-    points: [
-      'Recyclable plastic, paper, cardboard, metal and glass that is clean and dry.',
-      'No hazardous materials. Batteries, chemicals and sharps are excluded, and batteries, bulbs, chemicals and electronics are declared by you, never guessed by the app.',
-      'The detector can be wrong. Detections under 80% are marked "Low confidence" and need your tap to confirm, so check every item before you send a request.',
-    ],
-  },
-  {
-    title: 'When you request a pickup',
-    points: [
-      'Give accurate item counts, clear access instructions and a safe, accessible meeting spot, with daytime hours.',
-      'You can have up to 5 open requests at a time.',
-      'Requests are for addresses inside the 12 districts of Perak.',
-    ],
-  },
-  {
-    title: 'When you collect',
-    points: [
-      'You can hold up to 3 active jobs at a time. A job you claim but do not start returns to the map after 24 hours.',
-      'Finish with a proof photo taken within the last 12 hours, or report why nothing was collected: contaminated, missing, unsafe, access issue or other.',
-      'Hand over promptly and respect the people you meet.',
-    ],
-  },
-  {
-    title: 'Confirmations, ratings and disputes',
-    points: [
-      'The requester confirms a pickup by rating the collector from 1 to 5 stars. Only collectors are rated.',
-      'If nobody responds, a pickup completes by itself 48 hours after the proof is submitted, unless it is disputed.',
-      'Anyone can report an issue. An administrator reviews each dispute. If it is upheld, the pickup is marked not collected, it counts as a 1-star rating for the collector, and the requester can list it again.',
-    ],
-  },
-  {
-    title: 'SnapBot and general guidance',
-    points: [
-      'SnapBot gives general recycling advice. It is not official guidance, and it can be wrong, so follow local rules when in doubt.',
-      'SnapBot, in the app and on this website, may send the question you type to OpenAI to write the answer, so do not type personal details. Your photos are not sent.',
-    ],
-  },
-  {
-    title: 'A community pilot',
-    points: [
-      'SnapPick is a community pilot for Perak. It is not an official municipal or statutory collection scheme.',
-      'We may update this page as the app changes. The version here describes how the app works today.',
-    ],
-  },
-];
-
-function Block({ heading, id, sections }: { heading: string; id: string; sections: Section[] }) {
+function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-24">
-      <h2 className="text-3xl font-bold">{heading}</h2>
-      <div className="mt-6 space-y-5">
-        {sections.map((s) => (
-          <div key={s.title} className="rounded-3xl bg-card p-7 ring-1 ring-border">
-            <h3 className="text-xl font-bold">{s.title}</h3>
-            <ul className="mt-4 space-y-3 text-ink/80">
-              {s.points.map((p) => (
-                <li key={p} className="flex gap-3">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden />
-                  <span>{p}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
+    <h2 id={id} className="scroll-mt-24 text-2xl font-bold sm:text-3xl">
+      {children}
+    </h2>
   );
 }
 
-export default function Privacy() {
+function List({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-4 space-y-3 text-ink/80">
+      {items.map((p) => (
+        <li key={p} className="flex gap-3">
+          <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden />
+          <span>{p}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Terms({ rows, wide = false }: { rows: [string, string][]; wide?: boolean }) {
+  return (
+    <dl className="mt-6 divide-y divide-border rounded-3xl bg-card ring-1 ring-border">
+      {rows.map(([t, d]) => (
+        <div key={t} className={`grid gap-1 px-6 py-4 sm:gap-6 ${wide ? 'sm:grid-cols-[200px_1fr]' : 'sm:grid-cols-[160px_1fr]'}`}>
+          <dt className="font-medium">{t}</dt>
+          <dd className="text-ink/75">{d}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export default async function Privacy() {
+  const t = pick(await getLang(), PRIVACY);
+  const title = (id: string) => t.toc.find(([k]) => k === id)![1];
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-5 pb-20 pt-14">
-        <h1 className="text-4xl font-bold">Privacy and policy</h1>
-        <p className="mt-3 text-ink/75">How SnapPick treats your data, and the rules everyone follows when they request or collect.</p>
-        <nav aria-label="On this page" className="mt-6 flex gap-3 text-sm">
-          <a href="#privacy" className="rounded-full bg-secondary px-4 py-2 font-medium text-primary hover:bg-[#dce8df]">Privacy</a>
-          <a href="#policy" className="rounded-full bg-secondary px-4 py-2 font-medium text-primary hover:bg-[#dce8df]">Community policy</a>
-        </nav>
-        <div className="mt-12 space-y-16">
-          <Block heading="Privacy" id="privacy" sections={PRIVACY} />
-          <Block heading="Community policy" id="policy" sections={POLICY} />
+      <main>
+        <section className="bg-secondary/60">
+          <div className="mx-auto max-w-6xl px-5 pb-12 pt-14 md:pt-20">
+            <h1 className="text-5xl font-bold leading-[1.05] sm:text-6xl">{t.title}</h1>
+            <p className="mt-5 max-w-2xl text-lg text-ink/75">{t.lead}</p>
+            <p className="mt-4 text-sm text-ink/60">{t.updated}</p>
+          </div>
+        </section>
+
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-14 lg:grid-cols-[220px_1fr]">
+          <nav aria-label={t.onPage} className="lg:sticky lg:top-24 lg:self-start">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">{t.onPage}</p>
+            <ol className="mt-4 space-y-2 text-sm">
+              {t.toc.map(([id, label]) => (
+                <li key={id}>
+                  <a href={`#${id}`} className="text-ink/70 hover:text-primary">{label}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div className="min-w-0 max-w-3xl space-y-14">
+            <section>
+              <p className="rounded-3xl bg-ink p-7 text-white/85">
+                <span className="font-bold text-white">{t.shortLabel}</span> {t.short}
+              </p>
+            </section>
+
+            <section>
+              <H2 id="collect">{title('collect')}</H2>
+              <Terms rows={t.collect} />
+              <p className="mt-4 text-sm text-ink/70">{t.collectNote}</p>
+            </section>
+
+            <section>
+              <H2 id="use">{title('use')}</H2>
+              <List items={t.use} />
+              <p className="mt-4 text-ink/75">{t.useNote}</p>
+            </section>
+
+            <section>
+              <H2 id="who">{title('who')}</H2>
+              <div className="mt-6 overflow-x-auto rounded-3xl ring-1 ring-border">
+                <table className="w-full min-w-[560px] bg-card text-left text-sm">
+                  <thead className="bg-secondary text-ink">
+                    <tr>
+                      {t.whoHead.map((h) => (
+                        <th key={h} className="px-5 py-3 font-medium">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border text-ink/80">
+                    {t.who.map(([a, b, c]) => (
+                      <tr key={a}>
+                        <td className="px-5 py-3 font-medium text-ink">{a}</td>
+                        <td className="px-5 py-3">{b}</td>
+                        <td className="px-5 py-3">{c}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section>
+              <H2 id="third">{title('third')}</H2>
+              <Terms rows={t.third} wide />
+            </section>
+
+            <section>
+              <H2 id="keep">{title('keep')}</H2>
+              <List items={t.keep} />
+            </section>
+
+            <section>
+              <H2 id="rights">{title('rights')}</H2>
+              <List items={t.rights} />
+            </section>
+
+            <section>
+              <H2 id="security">{title('security')}</H2>
+              <List items={t.security} />
+            </section>
+
+            <section>
+              <H2 id="policy">{title('policy')}</H2>
+              <div className="mt-6 space-y-5">
+                {t.policy.map(([h, items]) => (
+                  <div key={h} className="rounded-3xl bg-card p-7 ring-1 ring-border">
+                    <h3 className="text-lg font-bold">{h}</h3>
+                    <List items={items} />
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <H2 id="changes">{title('changes')}</H2>
+              <p className="mt-4 text-ink/75">{t.changes}</p>
+            </section>
+          </div>
         </div>
       </main>
       <SiteFooter />

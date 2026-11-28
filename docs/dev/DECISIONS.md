@@ -103,6 +103,13 @@ Promoting, rolling back and deleting a model are SQL functions that check `is_ad
 - **Independent package roots.** No root JavaScript workspace; each app has its own `package.json` and lockfile.
 - **Honest reporting.** Mark anything unverified, simulated or simplified, and end work by listing the checks run and not run.
 
+## 2026-11-28: evaluation records and two languages
+
+- **One feedback form** for all roles, at the website's `/feedback`, in English and Bahasa Melayu, anonymous. **Why:** one link to share and one place to read results. Migration `20261128000100`.
+- **Black-box cases and results live in the admin Evaluation section**, next to the ML metrics and UAT + SUS answers, with CSV export for the report.
+- **Website and dashboard offer English | Bahasa Melayu** through a cookie, not separate addresses. The PDF report stays in English.
+- **The Android app offers the same two languages** (Profile), with a Community Dashboard card on Home and website links in Profile, taken from `EXPO_PUBLIC_WEB_URL`.
+
 ## How to add an entry
 
 Newest first, under its date: what was decided, **why**, and where it shows up (file, migration or doc). If a decision reverses an older one, say so in both places.

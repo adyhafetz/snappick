@@ -69,11 +69,11 @@ function periodStart(period: Period, now: Date): string | null {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString().slice(0, 10);
 }
 
-export function monthLabel(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+export function monthLabel(iso: string, lang: 'en' | 'ms' = 'en'): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
-export function monthlySeries(s: Snapshot, period: Period, key: string, now = new Date()) {
+export function monthlySeries(s: Snapshot, period: Period, key: string, now = new Date(), lang: 'en' | 'ms' = 'en') {
   const start = period === 'custom' ? (s.range ? `${s.range.from.slice(0, 7)}-01` : null) : periodStart(period, now);
   const end = period === 'custom' ? (s.range?.to ?? null) : null;
   return s.monthly
@@ -82,7 +82,7 @@ export function monthlySeries(s: Snapshot, period: Period, key: string, now = ne
     .map((m) => ({
       month: m.month,
       // The current month is still in progress, so say so instead of letting it read as a drop.
-      label: m.month === now.toISOString().slice(0, 7) + '-01' ? `${monthLabel(m.month)} (so far)` : monthLabel(m.month),
+      label: m.month === now.toISOString().slice(0, 7) + '-01' ? `${monthLabel(m.month, lang)} (${lang === 'ms' ? 'setakat ini' : 'so far'})` : monthLabel(m.month, lang),
       completed: m.suppressed ? null : m.completed,
       suppressed: m.suppressed,
     }));

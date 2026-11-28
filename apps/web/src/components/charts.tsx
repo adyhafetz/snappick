@@ -1,13 +1,18 @@
 'use client';
 
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useLang } from '@/i18n/client';
+import { DASHBOARD } from '@/content/dashboard';
+
+const SO_FAR = / \((so far|setakat ini)\)/;
 
 export function MonthlyChart({ data }: { data: { label: string; completed: number | null }[] }) {
+  const t = DASHBOARD[useLang()];
   if (data.length === 0) return <Empty />;
-  const inProgress = data.some((d) => d.label.includes('(so far)'));
+  const inProgress = data.some((d) => SO_FAR.test(d.label));
   return (
     <>
-    <div className="h-64 w-full" role="img" aria-label={`Completed pickups per month: ${data.map((d) => `${d.label} ${d.completed ?? 'not enough data'}`).join(', ')}`}>
+    <div className="h-64 w-full" role="img" aria-label={`${t.chartAria}: ${data.map((d) => `${d.label} ${d.completed ?? t.notEnough}`).join(', ')}`}>
       <ResponsiveContainer>
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
           <defs>
@@ -18,17 +23,17 @@ export function MonthlyChart({ data }: { data: { label: string; completed: numbe
           </defs>
           <CartesianGrid stroke="#d9e2dc" strokeDasharray="3 3" vertical={false} />
           {/* Show every month: the automatic spacing hid some labels (October vanished). The year is dropped to keep them short. */}
-          <XAxis dataKey="label" interval={data.length <= 12 ? 0 : 'preserveStartEnd'} tickFormatter={(v: string) => v.replace(/ 20\d\d/, '').replace(' (so far)', '*')} tick={{ fill: '#5b7072', fontSize: 12 }} tickLine={false} axisLine={false} />
+          <XAxis dataKey="label" interval={data.length <= 12 ? 0 : 'preserveStartEnd'} tickFormatter={(v: string) => v.replace(/ 20\d\d/, '').replace(SO_FAR, '*')} tick={{ fill: '#5b7072', fontSize: 12 }} tickLine={false} axisLine={false} />
           <YAxis tick={{ fill: '#5b7072', fontSize: 12 }} tickLine={false} axisLine={false} allowDecimals={false} />
           <Tooltip
-            formatter={(v: number | string) => [v, 'Completed']}
+            formatter={(v: number | string) => [v, t.completedWord]}
             contentStyle={{ borderRadius: 12, border: '1px solid #d9e2dc', fontSize: 13 }}
           />
           <Area type="monotone" dataKey="completed" stroke="#19806d" strokeWidth={2.5} fill="url(#fillPrimary)" connectNulls={false} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
-    {inProgress && <p className="mt-1 text-xs text-ink/60">* This month is still in progress.</p>}
+    {inProgress && <p className="mt-1 text-xs text-ink/60">{t.inProgressNote}</p>}
     </>
   );
 }
@@ -45,6 +50,8 @@ const TONE = { primary: 'bg-primary', amber: 'bg-brandAmber' } as const;
 
 /** Horizontal bars with direct labels (no legend). A null value means the figure is hidden (fewer than 5 households). */
 export function BarList({ items, unit = '', onSelect, selected }: { items: BarItem[]; unit?: string; onSelect?: (key: string) => void; selected?: string }) {
+  const lang = useLang();
+  const t = DASHBOARD[lang];
   const max = Math.max(1, ...items.map((i) => i.value ?? 0));
   if (items.length === 0) return <Empty />;
   return (
@@ -59,7 +66,7 @@ export function BarList({ items, unit = '', onSelect, selected }: { items: BarIt
               )}
             </span>
             <span className="min-w-[5.5rem] shrink-0 whitespace-nowrap text-right text-sm tabular-nums text-ink">
-              {i.value === null ? <span className="text-xs text-muted-foreground">Not enough data</span> : `${i.value.toLocaleString('en-GB')}${unit}`}
+              {i.value === null ? <span className="text-xs text-muted-foreground">{t.notEnough}</span> : `${i.value.toLocaleString(lang === 'ms' ? 'ms-MY' : 'en-GB')}${unit}`}
               {i.note && i.value !== null && <span className="ml-1 text-xs text-muted-foreground">{i.note}</span>}
             </span>
           </>
@@ -86,5 +93,6 @@ export function BarList({ items, unit = '', onSelect, selected }: { items: BarIt
 }
 
 function Empty() {
-  return <p className="py-10 text-center text-sm text-muted-foreground">No data for this selection yet.</p>;
+  const t = DASHBOARD[useLang()];
+  return <p className="py-10 text-center text-sm text-muted-foreground">{t.noData}</p>;
 }
