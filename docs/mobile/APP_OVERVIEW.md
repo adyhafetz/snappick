@@ -75,7 +75,7 @@ English (British) and Bahasa Melayu, chosen in Profile under **Language / Bahasa
 
 ## SnapPick on the web
 
-The Home card and the Profile rows (Community dashboard, Website, Give feedback, Privacy policy) open the website in the phone's browser with `?lang=` set to the app's language; the feedback link also sends `source=app`. The address comes from `EXPO_PUBLIC_WEB_URL` (`lib/web.ts`). While it is empty they say the website is not published yet. It is fixed when the app is built, so **publishing the website needs a new APK**.
+The Home card and the Profile rows (Community dashboard, Website, Give feedback, Privacy policy) open the website in the phone's browser with `?lang=` set to the app's language; the feedback link also sends `source=app` and the phone model, which the person can change on the form. The address comes from `EXPO_PUBLIC_WEB_URL` (`lib/web.ts`). While it is empty they say the website is not published yet. It is fixed when the app is built, so **publishing the website needs a new APK**.
 
 ## Code map
 

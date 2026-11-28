@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { acceptanceSummary, genderCounts, spread, susScore, taskSummary, testSummary, toCsv, uatCsv, type TestCase, type UatResponse } from './evaluation';
 
 const response = (over: Partial<UatResponse> = {}): UatResponse => ({
-  id: '1', created_at: '2026-11-28T00:00:00Z', participant_code: 'P01', role: 'resident', gender: null, age_group: null, android_use: null,
+  id: '1', created_at: '2026-11-28T00:00:00Z', participant_code: 'P01', role: 'resident', gender: null, device_model: null, age_group: null, android_use: null,
   language: 'en', source: 'web', tasks: [{ id: 'R1', done: 'yes', ease: 5 }], acceptance: { A1: 4 },
   sus_app: [5, 1, 5, 1, 5, 1, 5, 1, 5, 1], sus_dashboard: null, liked: null, improve: null, ...over,
 });

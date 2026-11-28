@@ -67,7 +67,7 @@ npm test                          # unit tests
 
 ## The feedback form (UAT and SUS)
 
-One anonymous form at `/feedback` for residents, collectors and dashboard viewers, in both languages: consent tick-box, a participant code (not a name), role, optional gender, age group and Android use, the tasks for that role (done / with help / not done, ease 1 to 5), acceptance statements, the ten System Usability Scale (SUS) items for the app (residents and collectors) or the dashboard (dashboard viewers), with the other optional, and two comment boxes. `?source=app` records that it was opened from the app. Questions are in `src/content/uat.ts`; the admin app keeps a copy of the ids and English text (`apps/admin/src/lib/evaluation.ts`), so change both together and never reuse an id. The English SUS items are the standard wording; the Malay ones are a translation made for this project, **not the validated Malay SUS**. Answers go to the `uat_responses` table and are read in the admin **Evaluation** section.
+One anonymous form at `/feedback` for residents, collectors and dashboard viewers, in both languages: consent tick-box, a participant code (not a name), role, optional gender, age group, phone model (filled in when opened from the app) and Android use, the tasks for that role (done / with help / not done, ease 1 to 5), acceptance statements, the ten System Usability Scale (SUS) items for the app (residents and collectors) or the dashboard (dashboard viewers), with the other optional, and two comment boxes. `?source=app` records that it was opened from the app. Questions are in `src/content/uat.ts`; the admin app keeps a copy of the ids and English text (`apps/admin/src/lib/evaluation.ts`), so change both together and never reuse an id. The English SUS items are the standard wording; the Malay ones are a translation made for this project, **not the validated Malay SUS**. Answers go to the `uat_responses` table and are read in the admin **Evaluation** section.
 
 ## Data and privacy
 
@@ -107,7 +107,7 @@ The website holds no OpenAI key. SnapBot answers and the report's suggestions go
 | `/api/report` | 10 per visitor per 10 minutes |
 | `/api/snapbot` | 20 per visitor per 10 minutes |
 | `/api/range` | 60 per visitor per 10 minutes |
-| `/api/feedback` | 5 per visitor per 10 minutes (the database also stops at 300 responses an hour) |
+| `/api/feedback` | 40 per visitor per 10 minutes, as a test session may share one address (the database also stops at 300 responses an hour) |
 
 Several instances count separately, so production needs a shared limiter in front (for example the host's own).
 

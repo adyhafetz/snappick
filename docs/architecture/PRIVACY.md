@@ -75,7 +75,7 @@ Nothing in zone 1 goes anywhere without the user acting or consenting. Exact coo
 | Ratings | `pickup_ratings` | The two people involved; admins | Only collectors are rated. |
 | Push tokens | `push_tokens` | The user | Deleted with the account. |
 | Language-model usage | `llm_usage` | Admins | Counts and token numbers, not the question text. |
-| Feedback form answers | `uat_responses` | Admins only | Anonymous: a participant code, role, optional gender, age group and Android use, answers and free-text comments. No name, email or address is asked; participants are told not to write personal details. Kept until an admin deletes them. |
+| Feedback form answers | `uat_responses` | Admins only | Anonymous: a participant code, role, optional gender, age group, phone model and Android use, answers and free-text comments. No name, email or address is asked; participants are told not to write personal details. Kept until an admin deletes them. |
 | Public statistics | `public_*` | Everyone | Aggregates by period and district. No user ids, names, notes, addresses, photos, exact points, or times finer than a day. |
 
 A daily job (`purge-expired`, once deployed and scheduled by migration `20261126000400`) deletes scan and proof photos after their retention date. Copies the admin already pulled into the training pool, training zips on Kaggle and trained models are not recalled.

@@ -82,12 +82,13 @@ export function UatTab() {
           )}
           <Panel title="Responses">
             <Table
-              head={['Participant', 'Submitted', 'Role', 'Gender', 'Language', 'SUS app', 'SUS dashboard', '']}
+              head={['Participant', 'Submitted', 'Role', 'Gender', 'Phone', 'Language', 'SUS app', 'SUS dashboard', '']}
               rows={shown.map((r) => [
                 <span key="p" className="font-bold">{r.participant_code}</span>,
                 new Date(r.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }),
                 ROLE_LABEL[r.role],
                 r.gender ? GENDER_LABEL[r.gender] ?? r.gender : '–',
+                r.device_model ?? '–',
                 r.language === 'ms' ? 'Bahasa Melayu' : 'English',
                 one(susScore(r.sus_app)),
                 one(susScore(r.sus_dashboard)),

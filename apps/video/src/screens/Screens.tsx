@@ -27,7 +27,8 @@ const Tab = ({ active }: { active: string }) => (
   </div>
 );
 
-export function HomeScreen() {
+/** `dashboard` adds the Community Dashboard card (the website's hero picture); recent activity then shows one row. */
+export function HomeScreen({ dashboard = false }: { dashboard?: boolean }) {
   return (
     <div style={{ height: '100%', background: C.bg, position: 'relative' }}>
       <StatusBar />
@@ -54,6 +55,18 @@ export function HomeScreen() {
           <ArrowRight size={18} color={C.primary} />
         </div>
       </div>
+      {dashboard && (
+        <div style={{ margin: '12px 18px 0', borderRadius: 26, background: '#fdf5e1', border: '1px solid rgba(231,183,62,0.4)', padding: '18px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
+          <Img src={staticFile('icons/dashboard-icon.svg')} style={{ width: 62, height: 62 }} />
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 18, fontWeight: 800, whiteSpace: 'nowrap' }}>Community Dashboard</div>
+            <div style={{ fontSize: 14, color: C.muted }}>See how Perak recycles</div>
+          </div>
+          <div style={{ width: 40, height: 40, borderRadius: 20, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <ArrowRight size={18} color={C.primary} />
+          </div>
+        </div>
+      )}
       <div style={{ margin: '22px 22px 10px', fontSize: 13, fontWeight: 700, color: C.muted, letterSpacing: 1 }}>YOUR IMPACT</div>
       <div style={{ display: 'flex', gap: 10, margin: '0 18px' }}>
         {['Scans', 'Recyclables', 'Pickups'].map((n, i) => (
@@ -72,7 +85,7 @@ export function HomeScreen() {
           ['Waste Scan', 'Today, 9:40', '3 items', 'bottle'],
           ['Pickup requested', 'Kinta · Tomorrow, morning', 'Pending', 'can'],
           ['Pickup completed', 'Kinta · Rated 5 stars', 'Done', 'box'],
-        ].map(([title, sub, chip, item]) => (
+        ].slice(0, dashboard ? 1 : 3).map(([title, sub, chip, item]) => (
           <div key={title} style={{ ...card, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px' }}>
             <div style={{ width: 44, height: 44, borderRadius: 14, background: C.secondary, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Item name={item} h={32} />

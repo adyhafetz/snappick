@@ -16,9 +16,11 @@ const COPY = {
   ms: { title: 'Bantu kami menambah baik SnapPick', lead: 'Cuba aplikasi atau papan pemuka, kemudian beritahu kami pengalaman anda. Satu borang untuk penduduk, pengutip dan pengguna papan pemuka.' },
 };
 
-export default async function FeedbackPage({ searchParams }: { searchParams: Promise<{ source?: string }> }) {
+export default async function FeedbackPage({ searchParams }: { searchParams: Promise<{ source?: string; device?: string }> }) {
   const t = pick(await getLang(), COPY);
-  const source = (await searchParams).source === 'app' ? 'app' : 'web';
+  const query = await searchParams;
+  const source = query.source === 'app' ? 'app' : 'web';
+  const device = typeof query.device === 'string' ? query.device.slice(0, 60) : '';
   return (
     <>
       <SiteHeader />
@@ -30,7 +32,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
           </div>
         </section>
         <div className="mx-auto max-w-3xl px-5 py-12">
-          <FeedbackForm source={source} />
+          <FeedbackForm source={source} device={device} />
         </div>
       </main>
       <SiteFooter />

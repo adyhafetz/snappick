@@ -44,6 +44,7 @@ export interface UatResponse {
   participant_code: string;
   role: Role;
   gender: string | null;
+  device_model: string | null;
   age_group: string | null;
   android_use: string | null;
   language: string;
@@ -159,7 +160,7 @@ export function toCsv(head: string[], rows: unknown[][]): string {
 export function uatCsv(rows: UatResponse[]): string {
   const sus = (p: string) => Array.from({ length: 10 }, (_, i) => `${p}_q${i + 1}`);
   const head = [
-    'participant', 'submitted', 'role', 'gender', 'age_group', 'android_use', 'language', 'source',
+    'participant', 'submitted', 'role', 'gender', 'device_model', 'age_group', 'android_use', 'language', 'source',
     ...TASKS.flatMap((t) => [`${t.id}_done`, `${t.id}_ease`]),
     ...ACCEPTANCE.map((a) => a.id),
     ...sus('sus_app'), 'sus_app_score',
@@ -168,7 +169,7 @@ export function uatCsv(rows: UatResponse[]): string {
   ];
   const ten = (a: number[] | null) => Array.from({ length: 10 }, (_, i) => a?.[i] ?? null);
   return toCsv(head, rows.map((r) => [
-    r.participant_code, r.created_at, r.role, r.gender, r.age_group, r.android_use, r.language, r.source,
+    r.participant_code, r.created_at, r.role, r.gender, r.device_model, r.age_group, r.android_use, r.language, r.source,
     ...TASKS.flatMap((t) => {
       const a = r.tasks.find((x) => x.id === t.id);
       return [a?.done ?? null, a?.ease ?? null];

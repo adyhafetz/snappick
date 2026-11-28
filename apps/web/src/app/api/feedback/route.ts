@@ -5,8 +5,8 @@ import { ACCEPTANCE, ROLES, TASKS, type Role } from '@/content/uat';
 
 export const dynamic = 'force-dynamic';
 
-// A participant fills the form once; a few retries are fine.
-const limited = createLimiter(5, 10 * 60_000);
+// A participant fills the form once, but a whole test session may share one Wi-Fi address.
+const limited = createLimiter(40, 10 * 60_000);
 
 const likert = (v: unknown) => (Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 5 ? (v as number) : null);
 const sus = (v: unknown) => (Array.isArray(v) && v.length === 10 && v.every((x) => likert(x) !== null) ? (v as number[]) : null);
@@ -45,6 +45,7 @@ export async function POST(req: Request) {
       role,
       gender: oneOf(b.gender, ['male', 'female', 'prefer_not_to_say'] as const) ?? '',
       age_group: oneOf(b.age_group, ['under_18', '18_24', '25_34', '35_44', '45_54', '55_plus'] as const) ?? '',
+      device_model: text(b.device_model, 60),
       android_use: oneOf(b.android_use, ['daily', 'weekly', 'rarely'] as const) ?? '',
       language: oneOf(b.language, ['en', 'ms'] as const) ?? 'en',
       source: oneOf(b.source, ['web', 'app'] as const) ?? 'web',

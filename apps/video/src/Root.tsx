@@ -10,7 +10,7 @@ function PhoneHome() {
   return (
     <AbsoluteFill style={{ background: C.bg }}>
       <div style={{ width: SCREEN_W, height: SCREEN_H, scale: '2', transformOrigin: '0 0', fontFamily: FONT, color: C.ink }}>
-        <HomeScreen />
+        <HomeScreen dashboard />
       </div>
     </AbsoluteFill>
   );

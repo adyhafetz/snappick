@@ -57,7 +57,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       ['Ratings and disputes', 'The star rating a requester gives a collector, and any issue someone reports.'],
       ['Device', 'A notification token so the app can tell you about your pickups. It is removed when you sign out.'],
       ['Choices', 'Your Photo Backup, AI Model Training and safety settings, with the date you set them.'],
-      ['Feedback form', 'If you answer the website’s feedback form, your participant code, role, gender and age group (if you give them) and answers. It asks for no name or email, and is separate from your account.'],
+      ['Feedback form', 'If you answer the website’s feedback form, your participant code, role and answers and, if you give them, your gender, age group and phone model. Opened from the app, the form fills in the phone model; you can change or clear it. It asks for no name or email, and is separate from your account.'],
     ],
     collectNote: 'Before any photo is uploaded, the app shrinks it to at most 800 pixels and removes its location and other hidden data. Your location is read only when you tap “use my location” to place a pickup pin.',
     use: [
@@ -154,7 +154,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       ['Penilaian dan pertikaian', 'Penilaian bintang yang diberikan peminta kepada pengutip, dan sebarang isu yang dilaporkan.'],
       ['Peranti', 'Token pemberitahuan supaya aplikasi boleh memaklumkan tentang kutipan anda. Ia dibuang apabila anda log keluar.'],
       ['Pilihan', 'Tetapan Sandaran Foto, Latihan Model AI dan keselamatan, berserta tarikh anda menetapkannya.'],
-      ['Borang maklum balas', 'Jika anda menjawab borang maklum balas di laman web: kod peserta, peranan, jantina dan kumpulan umur (jika diberikan) serta jawapan anda. Ia tidak meminta nama atau e-mel, dan berasingan daripada akaun anda.'],
+      ['Borang maklum balas', 'Jika anda menjawab borang maklum balas di laman web: kod peserta, peranan dan jawapan anda serta, jika diberikan, jantina, kumpulan umur dan model telefon anda. Apabila dibuka daripada aplikasi, borang mengisi model telefon; anda boleh menukar atau mengosongkannya. Ia tidak meminta nama atau e-mel, dan berasingan daripada akaun anda.'],
     ],
     collectNote: 'Sebelum foto dimuat naik, aplikasi mengecilkannya kepada paling banyak 800 piksel dan membuang data lokasi serta data tersembunyi lain. Lokasi anda dibaca hanya apabila anda menekan “guna lokasi saya” untuk meletakkan pin kutipan.',
     use: [

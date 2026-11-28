@@ -19,6 +19,8 @@ const T = {
     genders: { male: 'Male', female: 'Female', prefer_not_to_say: 'Prefer not to say' },
     age: 'Age group',
     ages: { under_18: 'Under 18', '18_24': '18 to 24', '25_34': '25 to 34', '35_44': '35 to 44', '45_54': '45 to 54', '55_plus': '55 or older' },
+    device: 'Phone model',
+    deviceHint: 'For example Redmi Note 10. Opened from the app, it is filled in for you.',
     android: 'How often do you use Android apps?',
     androids: { daily: 'Every day', weekly: 'Every week', rarely: 'Rarely' },
     tasksTitle: 'Tasks',
@@ -57,6 +59,8 @@ const T = {
     genders: { male: 'Lelaki', female: 'Perempuan', prefer_not_to_say: 'Tidak mahu dinyatakan' },
     age: 'Kumpulan umur',
     ages: { under_18: 'Bawah 18', '18_24': '18 hingga 24', '25_34': '25 hingga 34', '35_44': '35 hingga 44', '45_54': '45 hingga 54', '55_plus': '55 ke atas' },
+    device: 'Model telefon',
+    deviceHint: 'Contohnya Redmi Note 10. Apabila dibuka daripada aplikasi, ia diisi untuk anda.',
     android: 'Berapa kerap anda menggunakan aplikasi Android?',
     androids: { daily: 'Setiap hari', weekly: 'Setiap minggu', rarely: 'Jarang' },
     tasksTitle: 'Tugasan',
@@ -138,7 +142,7 @@ function Sus({ title, hint, answers, onChange }: { title: string; hint: string; 
   );
 }
 
-export function FeedbackForm({ source }: { source: 'web' | 'app' }) {
+export function FeedbackForm({ source, device = '' }: { source: 'web' | 'app'; device?: string }) {
   const lang = useLang();
   const t = T[lang];
   const [consent, setConsent] = useState(false);
@@ -146,6 +150,7 @@ export function FeedbackForm({ source }: { source: 'web' | 'app' }) {
   const [role, setRole] = useState<Role | ''>('');
   const [gender, setGender] = useState('');
   const [age, setAge] = useState('');
+  const [model, setModel] = useState(device);
   const [android, setAndroid] = useState('');
   const [tasks, setTasks] = useState<Record<string, { done?: string; ease?: number }>>({});
   const [accept, setAccept] = useState<Record<string, number>>({});
@@ -186,6 +191,7 @@ export function FeedbackForm({ source }: { source: 'web' | 'app' }) {
           role,
           gender,
           age_group: age,
+          device_model: model.trim(),
           android_use: android,
           language: lang,
           source,
@@ -247,6 +253,11 @@ export function FeedbackForm({ source }: { source: 'web' | 'app' }) {
             ))}
           </div>
         </fieldset>
+        <label className="block">
+          <span className="font-medium">{t.device}</span>
+          <input value={model} onChange={(e) => setModel(e.target.value)} maxLength={60} className={select} />
+          <span className="mt-1 block text-xs text-ink/60">{t.deviceHint}</span>
+        </label>
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="flex flex-col justify-between">
             <span className="font-medium">{t.gender}</span>
