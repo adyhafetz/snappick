@@ -28,7 +28,6 @@ export default function AdminHomePage() {
   const [stats, setStats] = useState({
     activeModel: 'v0',
     readyImages: 0,
-    pendingEdits: 0,
     openDisputes: 0,
   });
   const [recentScans, setRecentScans] = useState<RecentScan[]>([]);
@@ -70,7 +69,6 @@ export default function AdminHomePage() {
       setStats({
         activeModel: models?.find((m) => m.role === 'champion')?.version || 'v0',
         readyImages: readyScans.length,
-        pendingEdits: unverified.length,
         openDisputes: disputesCount || 0,
       });
       setRecentScans(readyScans.slice(0, 4));
@@ -98,7 +96,7 @@ export default function AdminHomePage() {
     {
       href: '/review',
       label: 'To review',
-      value: stats.pendingEdits,
+      value: photoCounts?.waiting ?? '–',
       icon: Clock,
       color: '#b45309',
       tint: 'bg-amber-500/10 border-amber-500/25',
@@ -152,7 +150,7 @@ export default function AdminHomePage() {
 
       {/* Photos for the next detector */}
       <div className="mt-3.5">
-        <NewPhotosBar counts={photoCounts ?? { inDrive: 0, fromApp: 0, added: stats.readyImages }} href="/data" />
+        <NewPhotosBar counts={photoCounts ?? { inDrive: 0, fromApp: 0, added: stats.readyImages, waiting: 0 }} href="/data" />
       </div>
 
       {/* Recent */}

@@ -24,6 +24,11 @@ export function buildPickupWindow(day: number, time: TimeChoice, now: Date = new
   return { start: start.toISOString(), end: end.toISOString(), choice };
 }
 
+/** True when starting now would be well before the window (more than two hours), so the collector is asked first. */
+export function startsWellBefore(windowStart: string | null | undefined, now: Date = new Date()): boolean {
+  return !!windowStart && new Date(windowStart).getTime() - now.getTime() > 2 * 60 * 60 * 1000;
+}
+
 /** True when a pickup window has not started yet (so it can be reused as is). */
 export function windowStillAhead(windowStart: string | null | undefined, now: Date = new Date()): boolean {
   return !!windowStart && new Date(windowStart).getTime() > now.getTime();

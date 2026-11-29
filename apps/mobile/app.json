@@ -2,14 +2,14 @@
   "expo": {
     "name": "SnapPick",
     "slug": "snappick",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "snappick",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.snappick.mobile",
-      "versionCode": 2,
+      "versionCode": 3,
       "googleServicesFile": "./google-services.json",
       "permissions": [
         "android.permission.CAMERA"

@@ -156,6 +156,16 @@ export function PickupRequestSection({
     if (debounce.current) clearTimeout(debounce.current);
   }, []);
 
+  // A check that failed without a connection is repeated for the pin's current place once the connection returns.
+  const wasOnline = useRef(online);
+  useEffect(() => {
+    const cameBack = online && !wasOnline.current;
+    wasOnline.current = online;
+    if (!cameBack || areaState !== 'error') return;
+    const timer = setTimeout(() => void resolveArea(point[1], point[0]), 0);
+    return () => clearTimeout(timer);
+  }, [online, areaState, point, resolveArea]);
+
   const choosePin = useCallback(() => {
     pinChosenRef.current = true;
     setPinChosen(true);
@@ -417,6 +427,7 @@ export function PickupRequestSection({
           !safetyConfirmed ||
           !allAddressValid ||
           !pinChosen ||
+          !online ||
           areaState !== 'ready';
 
         return (
@@ -446,6 +457,8 @@ export function PickupRequestSection({
                   ? tr('Please enter your unit/house number and street')
                   : !pinChosen
                   ? tr('Move the map so the pin is on your house')
+                  : !online
+                  ? tr('Connect to submit pickup.')
                   : areaState === 'loading'
                   ? tr('Checking service area...')
                   : areaState === 'outside'

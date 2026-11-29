@@ -16,6 +16,8 @@ export interface PhotoCounts {
   fromApp: number;
   /** Photos already added (waiting, labelled or approved; not rejected). */
   added: number;
+  /** Added photos not yet approved or rejected: what Review calls Waiting. */
+  waiting: number;
 }
 
 /** The numbers of the bar, from the local admin routes. ok is false when they cannot be asked (for example on a hosted admin). */
@@ -33,6 +35,7 @@ export function usePhotoCounts(): { counts: PhotoCounts | null; ok: boolean; rel
         inDrive: drive.waiting ?? 0,
         fromApp: app.pending ?? 0,
         added: pool.counts.total - pool.counts.byStatus.rejected,
+        waiting: pool.counts.byStatus.new + pool.counts.byStatus.labelled,
       });
       setOk(true);
     } catch {

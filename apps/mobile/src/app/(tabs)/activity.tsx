@@ -29,6 +29,7 @@ import { supabase } from '@/lib/supabase';
 import { formatPickupWindow } from '@/lib/pickup/collect';
 import { isStatusActive } from '@/lib/pickup/status';
 import { tr } from '@/lib/i18n';
+import { startPickupAfterAsking } from '@/lib/pickup/early-start';
 
 type MyRequest = MyRequestItem;
 type ClaimedPickup = MyRequestItem;
@@ -538,7 +539,13 @@ export default function ActivityScreen() {
         mode="claimed"
         request={selectedClaimed}
         onClose={() => setSelectedClaimed(null)}
-        onStartPickup={(requestId) => void handleStartClaimedPickup(requestId)}
+        onStartPickup={(requestId) =>
+          startPickupAfterAsking(
+            selectedClaimed?.pickup_window_start,
+            formatPickupWindow(selectedClaimed?.pickup_window_start ?? null, selectedClaimed?.pickup_window_end ?? null),
+            () => void handleStartClaimedPickup(requestId),
+          )
+        }
         starting={startingClaimedId === selectedClaimed?.id}
         onReleasePickup={(requestId) => handleReleaseClaimedPickup(requestId)}
         releasing={releasingClaimedId === selectedClaimed?.id}

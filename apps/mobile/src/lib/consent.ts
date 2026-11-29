@@ -9,6 +9,11 @@ export function hasImageStorageConsent(profile: Profile | null) {
   );
 }
 
+/** True once the person has answered the Photo Backup question, whichever answer they gave. */
+export function hasImageStorageChoice(profile: Profile | null) {
+  return profile?.image_storage_consent_version === CONSENT_VERSION;
+}
+
 export function hasSafetyAcknowledgement(profile: Profile | null) {
   return Boolean(
     profile?.community_pickup_safety_acknowledged &&

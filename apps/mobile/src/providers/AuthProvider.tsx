@@ -136,7 +136,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session,
     loading,
     profile,
-    profileLoading,
+    // A restored session has no profile for a moment. That counts as loading, or the start screen would decide
+    // where to go without knowing which questions the person has already answered.
+    profileLoading: profileLoading || (!!session && !profile && !profileError),
     profileError,
     async signIn(email, password) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -167,6 +169,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // While still signed in: stop this phone receiving the account's pickup notifications.
       await removePushToken(session?.user.id);
       if (session) await clearCachedProfile(session.user.id);
+      await forgetGoogleAccount();
       const { error } = await supabase.auth.signOut();
       if (error) throw new Error(toAuthMessage(error.message));
     },
@@ -199,6 +202,18 @@ export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth must be used inside AuthProvider');
   return context;
+}
+
+/** Without this the next "Continue with Google" silently reuses the last account. Never blocks signing out. */
+async function forgetGoogleAccount() {
+  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+  if (!webClientId) return;
+  try {
+    GoogleSignin.configure({ webClientId });
+    await GoogleSignin.signOut();
+  } catch (error) {
+    console.warn('Could not sign out of Google:', error);
+  }
 }
 
 function toAuthMessage(message: string) {

@@ -46,6 +46,7 @@ import {
   type ChecklistRow,
 } from '@/lib/pickup/checklist';
 import { dateLocale, msg, tr } from '@/lib/i18n';
+import { startPickupAfterAsking } from '@/lib/pickup/early-start';
 
 type PrivateDetails = {
   longitude: number;
@@ -711,20 +712,7 @@ export default function PickupDetailsScreen() {
                 <Button
                   disabled={busy}
                   onPress={() => {
-                    // Starting long before the pickup time is allowed, but asked first.
-                    const start = pickup.pickup_window_start ? new Date(pickup.pickup_window_start).getTime() : 0;
-                    if (start - Date.now() > 2 * 60 * 60 * 1000) {
-                      Alert.alert(
-                        tr('Start before the pickup time?'),
-                        tr('This pickup is set for {window}. Only start if the requester expects you now.', { window: formatWindow(pickup.pickup_window_start, pickup.pickup_window_end) }),
-                        [
-                          { text: tr('Not Yet'), style: 'cancel' },
-                          { text: tr('Start Now'), onPress: () => void transition('start_pickup') },
-                        ]
-                      );
-                      return;
-                    }
-                    void transition('start_pickup');
+                    startPickupAfterAsking(pickup.pickup_window_start, formatWindow(pickup.pickup_window_start, pickup.pickup_window_end), () => void transition('start_pickup'));
                   }}
                   className="w-full h-12 rounded-2xl bg-primary flex-row items-center justify-center gap-2 shadow-xs"
                 >

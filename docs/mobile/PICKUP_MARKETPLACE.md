@@ -116,3 +116,8 @@ More: [../architecture/PRIVACY.md](../architecture/PRIVACY.md).
 ## Not verified here
 
 Written from the code and the migration text. The flows were not run on a phone for this write-up and the database functions were not called. The scheduled-job timings come from the migrations and the scheduled-job migrations; they were not observed running. Tapping a push notification opens the pickup (`components/NotificationNavigator.tsx`; not tried with a real push).
+
+## Start and submit checks
+
+- Starting a pickup more than two hours before its window asks first ("Start before the pickup time?"), from the Activity pop-up and the details screen alike (`lib/pickup/early-start.ts`).
+- Without a connection the request form says "Connect to submit pickup." and checks the service area again once the connection returns.

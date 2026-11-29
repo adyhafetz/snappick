@@ -136,7 +136,7 @@ export default function PhotosPage() {
 
       <div>
       <NewPhotosBar
-        counts={{ inDrive, fromApp, added: pool ? pool.counts.total - pool.counts.byStatus.rejected : 0 }}
+        counts={{ inDrive, fromApp, added: pool ? pool.counts.total - pool.counts.byStatus.rejected : 0, waiting }}
         actions={
           <>
             {waiting > 0 && (

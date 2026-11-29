@@ -9,7 +9,7 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { CONSENT_VERSION, hasImageStorageConsent } from '@/lib/consent';
+import { CONSENT_VERSION, hasImageStorageChoice } from '@/lib/consent';
 import { useAuth } from '@/providers/AuthProvider';
 import { tr } from '@/lib/i18n';
 
@@ -19,7 +19,7 @@ export default function ImageStorageConsentScreen() {
   const [message, setMessage] = useState<string | null>(null);
 
   if (profileLoading) return <LoadingScreen message={tr('Loading profile...')} />;
-  if (hasImageStorageConsent(profile)) return <Redirect href="/(consent)/safety" />;
+  if (hasImageStorageChoice(profile)) return <Redirect href="/(consent)/safety" />;
 
   async function chooseStorageConsent(enabled: boolean) {
     setBusy(true);

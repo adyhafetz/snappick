@@ -6,7 +6,6 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  KeyboardAvoidingView,
   ActivityIndicator,
 } from 'react-native';
 import { Send, X, Sparkles } from 'lucide-react-native';
@@ -15,6 +14,7 @@ import { askSnapBot, type SnapBotMessage } from '@/lib/guidance/snapbot';
 import { Button } from '@/components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { msg, tr } from '@/lib/i18n';
+import { useKeyboardHeight } from '@/lib/use-keyboard-height';
 
 interface SnapBotModalProps {
   visible: boolean;
@@ -62,6 +62,7 @@ function SnapBotModalContent({
   const [loading, setLoading] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
 
   const handleSend = async (textToSend?: string) => {
     const query = (textToSend ?? input).trim();
@@ -93,9 +94,8 @@ function SnapBotModalContent({
   };
 
   return (
-    <View className="flex-1 bg-black/50 justify-end">
-      <KeyboardAvoidingView
-        behavior="height"
+    <View className="flex-1 bg-black/50 justify-end" style={{ paddingBottom: keyboardHeight }}>
+      <View
         className="bg-background rounded-t-3xl max-h-[88%] min-h-[60%] flex-col overflow-hidden border-t border-border shadow-2xl"
       >
         {/* Header */}
@@ -232,7 +232,7 @@ function SnapBotModalContent({
             <Send size={18} color="#ffffff" />
           </Button>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </View>
   );
 }

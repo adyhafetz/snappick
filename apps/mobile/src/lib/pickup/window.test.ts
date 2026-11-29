@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPickupWindow, dayLabel, windowStillAhead } from './window';
+import { buildPickupWindow, dayLabel, windowStillAhead, startsWellBefore } from './window';
 
 describe('pickup window', () => {
   const now = new Date(2026, 10, 12, 22, 30);
@@ -24,5 +24,15 @@ describe('pickup window', () => {
     expect(windowStillAhead(new Date(2026, 10, 13, 9).toISOString(), now)).toBe(true);
     expect(windowStillAhead(new Date(2026, 10, 12, 9).toISOString(), now)).toBe(false);
     expect(windowStillAhead(null, now)).toBe(false);
+  });
+});
+
+describe('startsWellBefore', () => {
+  const now = new Date('2026-11-29T08:00:00Z');
+  it('asks only when the window is more than two hours away', () => {
+    expect(startsWellBefore('2026-11-30T01:00:00Z', now)).toBe(true);
+    expect(startsWellBefore('2026-11-29T10:00:00Z', now)).toBe(false);
+    expect(startsWellBefore('2026-11-29T07:00:00Z', now)).toBe(false);
+    expect(startsWellBefore(null, now)).toBe(false);
   });
 });

@@ -31,7 +31,7 @@ This is a security-sensitive change; do it only for people who should see proof 
 
 | Page | Route | What the admin does |
 |---|---|---|
-| Overview | `/` | Sees the live model, how many photos are ready, label edits waiting for review, open disputes, and the new-photos bar. |
+| Overview | `/` | Sees the live model, how many photos are ready, the photos waiting in Review ("To review"), open disputes, and the new-photos bar. |
 | Disputes | `/disputes` | Opens the proof photo and the two sides, then upholds, rejects or closes a dispute (rules in [OPERATIONS.md](./OPERATIONS.md)). |
 | Release (Models) | `/models` | Lists model versions; makes one live with **Use**, resets to the built-in model, deletes a rejected one, or uploads a `.tflite` trained elsewhere. |
 | Detector steps | `/data`, `/review`, `/train`, `/results` | The model-improvement flow. Described in [DETECTOR_WORKFLOW.md](./DETECTOR_WORKFLOW.md). It needs the repository on the computer running the admin app. |

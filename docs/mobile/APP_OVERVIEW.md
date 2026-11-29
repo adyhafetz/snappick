@@ -47,7 +47,7 @@ The tab bar (`app/(tabs)/_layout.tsx`) also protects the tabs: no session redire
 
 ## Accounts and first-run consents
 
-- **Sign-in:** Supabase Auth with email and password, or Google through `@react-native-google-signin/google-signin` (needs `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`). The session is stored in `AsyncStorage` and refreshes only while the app is in the foreground (`lib/supabase.ts`).
+- **Sign-in:** Supabase Auth with email and password, or Google through `@react-native-google-signin/google-signin` (needs `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`). The session is stored in `AsyncStorage` and refreshes only while the app is in the foreground (`lib/supabase.ts`). Signing out also signs out of Google, so the next Google sign-in asks which account.
 - **Profile:** `providers/AuthProvider.tsx` loads the row from `profiles` and exposes `updateProfile`, which may change only the columns the database allows (name, phone, the consent columns, `training_opt_in`; see the column grants in [../architecture/DATABASE.md](../architecture/DATABASE.md)). Rating columns and `is_admin` cannot be changed from the app.
 - **Push notifications:** after sign-in the provider registers the phone's Android push token in `push_tokens` (`lib/notifications.ts`). Tapping a notification opens that pickup (`components/NotificationNavigator.tsx`; not tried with a real push). Signing out removes the token.
 
@@ -55,7 +55,7 @@ Consent is versioned (`CONSENT_VERSION = 1` in `lib/consent.ts`). There are two 
 
 | Choice | Where | Stored as | Effect |
 |---|---|---|---|
-| **Photo Backup** | First consent screen, later the Profile switch | `image_storage_consent` | Lets scan photos be stored online. Pickup requests do not need it. A person may answer "Keep Photos on My Phone" and carry on. |
+| **Photo Backup** | First consent screen, later the Profile switch | `image_storage_consent` | Lets scan photos be stored online. Pickup requests do not need it. A person may answer "Keep Photos on My Phone" and carry on; either answer is remembered and not asked again (`hasImageStorageChoice`). |
 | **Safety declaration** | Second consent screen | `community_pickup_safety_acknowledged` | The only consent that is **required** to use the app (`hasRequiredConsents` checks only this one). |
 | **AI Model Training** | Profile switch (off by default) | `training_opt_in` | Together with Photo Backup, lets selected scan photos be used to train the detector. |
 
