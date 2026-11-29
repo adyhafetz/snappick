@@ -119,7 +119,7 @@ Writes to the pickup tables go through RPC functions, not direct updates. The po
 
 | Table | Who can read or write |
 |---|---|
-| `profiles` | Own row. Signed-in users can update only 10 safe columns (name, phone, consent and acknowledgement fields with their timestamps and versions, training opt-in); `rating_avg`, `rating_count` and `is_admin` are written only by server functions (migration `20261124000300`). `anon` has no write grant. |
+| `profiles` | Own row. Signed-in users can update only 10 safe columns (name, phone, consent and acknowledgement fields with their timestamps and versions, training opt-in); `rating_avg`, `rating_count` and `is_admin` are written only by server functions (migration `20261124000300`). `anon` has no write grant. A trigger lets only an admin create an admin profile or change `is_admin`; other updates to an admin's profile, such as their rating, are allowed (migration `20261129000100`). |
 | `scans`, `detections`, `label_feedback`, `scan_upload_queue`, `push_tokens` | Own rows only. |
 | `feedback_samples` | Read and update own; admins everything. Users cannot insert directly (migration `20261124000200`); rows come from `upsert_feedback_sample`. |
 | `pickup_requests_public` | Requester reads own. Collectors read through the views and RPCs. |
