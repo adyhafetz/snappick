@@ -51,7 +51,7 @@ Four tabs for the project's evaluation (accuracy, function and usability):
 | UAT | Responses by role and gender, task completion and ease, acceptance statements, comments; delete a response (removes its UAT and SUS answers) | `uat_responses` table, filled by the website's `/feedback` |
 | SUS | Mean, median, range and standard deviation of SUS for the app and the dashboard, the mean answer per statement, and each participant's answers and score | the same responses |
 
-A SUS score is: odd items (answer − 1), even items (5 − answer), summed and multiplied by 2.5. 68 is the commonly cited average. The CSV files open in Excel. UAT and SUS each have their own CSV (matched by participant code). Both write every choice in English whatever language the participant used (`response_language` shows which); typed comments (UAT file) stay as written, for translating by hand. The form itself stays one form with two marked parts: 1 UAT (tasks, statements, comments) and 2 SUS.
+A SUS score is: odd items (answer − 1), even items (5 − answer), summed and multiplied by 2.5. 68 is the commonly cited average. The CSV files open in Excel. UAT and SUS each have their own CSV (matched by the automatic participant number). Both write every choice in English whatever language the participant used (`response_language` shows which); typed comments (UAT file) stay as written, for translating by hand. The form itself stays one form with two marked parts: 1 UAT (tasks, statements, comments) and 2 SUS.
 
 ## Google Drive (your own photos)
 

@@ -9,11 +9,9 @@ const T = {
   en: {
     consentTitle: 'Before you start',
     consent:
-      'This form is part of a university final year project evaluating SnapPick. It takes about 10 minutes. Your answers are anonymous: use the participant code you were given, not your name. You can stop at any time.',
+      'This form is part of a university final year project evaluating SnapPick. It takes about 10 minutes. Your answers are anonymous: you are given a participant number automatically, so do not write your name. You can stop at any time.',
     consentBox: 'I agree to take part and for my anonymous answers to be used in the project report.',
     aboutTitle: 'About you',
-    code: 'Participant code',
-    codeHint: 'Given by the researcher, for example P07',
     role: 'I am taking part as a',
     gender: 'Gender',
     genders: { male: 'Male', female: 'Female', prefer_not_to_say: 'Prefer not to say' },
@@ -55,11 +53,9 @@ const T = {
   ms: {
     consentTitle: 'Sebelum anda mula',
     consent:
-      'Borang ini sebahagian daripada projek tahun akhir universiti yang menilai SnapPick. Ia mengambil masa kira-kira 10 minit. Jawapan anda tanpa nama: gunakan kod peserta yang diberikan, bukan nama anda. Anda boleh berhenti pada bila-bila masa.',
+      'Borang ini sebahagian daripada projek tahun akhir universiti yang menilai SnapPick. Ia mengambil masa kira-kira 10 minit. Jawapan anda tanpa nama: anda diberi nombor peserta secara automatik, jadi jangan tulis nama anda. Anda boleh berhenti pada bila-bila masa.',
     consentBox: 'Saya bersetuju untuk mengambil bahagian dan jawapan tanpa nama saya digunakan dalam laporan projek.',
     aboutTitle: 'Tentang anda',
-    code: 'Kod peserta',
-    codeHint: 'Diberikan oleh penyelidik, contohnya P07',
     role: 'Saya mengambil bahagian sebagai',
     gender: 'Jantina',
     genders: { male: 'Lelaki', female: 'Perempuan', prefer_not_to_say: 'Tidak mahu dinyatakan' },
@@ -169,7 +165,6 @@ export function FeedbackForm({ source, device = '' }: { source: 'web' | 'app'; d
   const lang = useLang();
   const t = T[lang];
   const [consent, setConsent] = useState(false);
-  const [code, setCode] = useState('');
   const [role, setRole] = useState<Role | ''>('');
   const [gender, setGender] = useState('');
   const [age, setAge] = useState('');
@@ -192,7 +187,6 @@ export function FeedbackForm({ source, device = '' }: { source: 'web' | 'app'; d
 
   const complete =
     consent &&
-    /^[A-Za-z0-9-]{1,20}$/.test(code.trim()) &&
     role !== '' &&
     myTasks.every((x) => tasks[x.id]?.done && tasks[x.id]?.ease) &&
     myAccept.every((x) => accept[x.id]) &&
@@ -210,7 +204,6 @@ export function FeedbackForm({ source, device = '' }: { source: 'web' | 'app'; d
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           consent: true,
-          participant_code: code.trim(),
           role,
           gender,
           age_group: age,
@@ -260,11 +253,6 @@ export function FeedbackForm({ source, device = '' }: { source: 'web' | 'app'; d
       </Section>
 
       <Section title={t.aboutTitle}>
-        <label className="block">
-          <span className="font-medium">{t.code}</span>
-          <input value={code} onChange={(e) => setCode(e.target.value)} maxLength={20} placeholder="P07" className={select} />
-          <span className="mt-1 block text-xs text-ink/60">{t.codeHint}</span>
-        </label>
         <fieldset>
           <legend className="font-medium">{t.role}</legend>
           <div className="mt-2 grid gap-2">

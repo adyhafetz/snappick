@@ -23,8 +23,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'invalid' }, { status: 400 });
   }
   const role = oneOf(b.role, ROLES) as Role | null;
-  const code = text(b.participant_code, 20);
-  if (b.consent !== true || !role || !/^[A-Za-z0-9-]{1,20}$/.test(code)) return NextResponse.json({ error: 'invalid' }, { status: 400 });
+  if (b.consent !== true || !role) return NextResponse.json({ error: 'invalid' }, { status: 400 });
 
   const taskIds = new Set(TASKS.filter((t) => t.roles.includes(role)).map((t) => t.id));
   const tasks = (Array.isArray(b.tasks) ? b.tasks : [])
@@ -41,7 +40,6 @@ export async function POST(req: Request) {
 
   const { error } = await client().rpc('submit_uat_response', {
     p: {
-      participant_code: code,
       role,
       gender: oneOf(b.gender, ['male', 'female', 'prefer_not_to_say'] as const) ?? '',
       age_group: oneOf(b.age_group, ['under_18', '18_24', '25_34', '35_44', '45_54', '55_plus'] as const) ?? '',
