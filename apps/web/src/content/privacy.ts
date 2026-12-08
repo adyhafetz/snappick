@@ -60,7 +60,7 @@ export const PRIVACY: Record<Lang, PrivacyCopy> = {
       ['Ratings and disputes', 'The star rating a requester gives a collector, and any issue someone reports.'],
       ['Device', 'A notification token so the app can tell you about your pickups. It is removed when you sign out.'],
       ['Choices', 'Your Photo Backup, AI Model Training and safety settings, with the date you set them.'],
-      ['Feedback form', 'If you answer the website’s feedback form, an automatic participant number, role and answers and, if you give them, your gender, age group and phone model. Opened from the app, the form fills in the phone model; you can change or clear it. It asks for no name or email, and is separate from your account.'],
+      ['Feedback form', 'If you answer the website’s feedback form, an automatic participant number, role and answers and, if you give them, your gender, age group and device model. Opened from the app, the form fills in the phone model; you can change or clear it. It asks for no name or email, and is separate from your account.'],
     ],
     collectNote: 'Before any photo is uploaded, the app shrinks it to at most 800 pixels and removes its location and other hidden data. Your location is read only when you tap “use my location” to place a pickup pin.',
     use: [
