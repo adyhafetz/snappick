@@ -305,7 +305,7 @@ export function FeedbackForm({ source, device = '' }: { source: 'web' | 'app'; d
             {myTasks.map((x) => (
               <div key={x.id} className="space-y-3 border-b border-border pb-6 last:border-0 last:pb-0">
                 <p className="font-medium">{x.text[lang]}</p>
-                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
                   <div>
                     <p className="mb-1.5 text-xs text-ink/60">{t.finishedQ}</p>
                     <div className="grid grid-cols-3 gap-1.5">
