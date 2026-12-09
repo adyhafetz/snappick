@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { client } from '@/lib/data';
 import { createLimiter } from '@/lib/rate-limit';
 import { ACCEPTANCE, ROLES, TASKS, type Role } from '@/content/uat';
+import { normalizeDevice } from '@/lib/device-normalize';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
       role,
       gender: oneOf(b.gender, ['male', 'female', 'prefer_not_to_say'] as const) ?? '',
       age_group: oneOf(b.age_group, ['under_18', '18_24', '25_34', '35_44', '45_54', '55_plus'] as const) ?? '',
-      device_model: text(b.device_model, 60),
+      device_model: normalizeDevice(text(b.device_model, 60)),
       android_use: oneOf(b.android_use, ['daily', 'weekly', 'rarely'] as const) ?? '',
       language: oneOf(b.language, ['en', 'ms'] as const) ?? 'en',
       source: oneOf(b.source, ['web', 'app'] as const) ?? 'web',
