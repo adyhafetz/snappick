@@ -25,6 +25,8 @@ const T = {
     tasksHint: 'For each task: did you finish it, and how easy was it?',
     done: { yes: 'Finished', help: 'With help', no: 'Not finished' },
     ease: 'Ease',
+    finishedQ: 'Did you finish it?',
+    easeQ: 'How easy was it?',
     easeEnds: ['Very hard', 'Very easy'],
     acceptTitle: 'What do you think?',
     agreeEnds: ['Strongly disagree', 'Strongly agree'],
@@ -69,6 +71,8 @@ const T = {
     tasksHint: 'Bagi setiap tugasan: adakah anda menyelesaikannya, dan betapa mudahnya?',
     done: { yes: 'Selesai', help: 'Dengan bantuan', no: 'Tidak selesai' },
     ease: 'Kemudahan',
+    finishedQ: 'Adakah anda menyelesaikannya?',
+    easeQ: 'Betapa mudahnya?',
     easeEnds: ['Sangat sukar', 'Sangat mudah'],
     acceptTitle: 'Apa pendapat anda?',
     agreeEnds: ['Sangat tidak setuju', 'Sangat setuju'],
@@ -299,23 +303,29 @@ export function FeedbackForm({ source, device = '' }: { source: 'web' | 'app'; d
           <Part n={1} label={t.part} title={t.uatTitle} hint={t.uatHint} />
           <Section title={t.tasksTitle} hint={t.tasksHint}>
             {myTasks.map((x) => (
-              <div key={x.id} className="flex flex-col gap-3 border-b border-border pb-5 last:border-0 last:pb-0 lg:flex-row lg:items-start lg:justify-between">
-                <p className="font-medium lg:max-w-xs">{x.text[lang]}</p>
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-                  <div className="flex gap-1.5">
-                    {(['yes', 'help', 'no'] as const).map((d) => (
-                      <button
-                        key={d}
-                        type="button"
-                        aria-pressed={tasks[x.id]?.done === d}
-                        onClick={() => setTasks((s) => ({ ...s, [x.id]: { ...s[x.id], done: d } }))}
-                        className={`rounded-xl px-3 py-2 text-sm ring-1 ${tasks[x.id]?.done === d ? 'bg-primary text-white ring-primary' : 'bg-white text-ink/70 ring-border hover:ring-primary'}`}
-                      >
-                        {t.done[d]}
-                      </button>
-                    ))}
+              <div key={x.id} className="space-y-3 border-b border-border pb-6 last:border-0 last:pb-0">
+                <p className="font-medium">{x.text[lang]}</p>
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                  <div>
+                    <p className="mb-1.5 text-xs text-ink/60">{t.finishedQ}</p>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {(['yes', 'help', 'no'] as const).map((d) => (
+                        <button
+                          key={d}
+                          type="button"
+                          aria-pressed={tasks[x.id]?.done === d}
+                          onClick={() => setTasks((s) => ({ ...s, [x.id]: { ...s[x.id], done: d } }))}
+                          className={`flex min-h-10 items-center justify-center rounded-xl px-2 py-2 text-center text-sm leading-tight ring-1 transition ${tasks[x.id]?.done === d ? 'bg-primary text-white ring-primary' : 'bg-white text-ink/70 ring-border hover:ring-primary'}`}
+                        >
+                          {t.done[d]}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <Scale name={`${t.ease}: ${x.text[lang]}`} value={tasks[x.id]?.ease} onChange={(v) => setTasks((s) => ({ ...s, [x.id]: { ...s[x.id], ease: v } }))} ends={t.easeEnds} />
+                  <div>
+                    <p className="mb-1.5 text-xs text-ink/60">{t.easeQ}</p>
+                    <Scale name={`${t.ease}: ${x.text[lang]}`} value={tasks[x.id]?.ease} onChange={(v) => setTasks((s) => ({ ...s, [x.id]: { ...s[x.id], ease: v } }))} ends={t.easeEnds} />
+                  </div>
                 </div>
               </div>
             ))}
