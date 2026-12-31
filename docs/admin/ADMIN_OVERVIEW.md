@@ -46,7 +46,7 @@ Four tabs for the project's evaluation (accuracy, function and usability):
 
 | Tab | Shows | Source |
 |---|---|---|
-| ML metrics | mAP50, mAP50-95, size and phone speed per run; per class scores; precision, recall, F1 and the confusion matrix from the `detection_metrics` key of a results file (the four study runs have it; a new run needs `ml/baseline/detection_metrics.py`) | `ml/baseline/experiments/*.json`, so it needs the repository on the same computer |
+| ML metrics | mAP50, mAP50-95, size and phone speed per run; per class scores; precision, recall and F1 from the `detection_metrics` key of a results file (the four study runs have it; a new run needs `ml/baseline/detection_metrics.py`). The confusion matrix panel is archived: its code stays in `MlTab.tsx` behind `SHOW_CONFUSION_MATRIX = false` | `ml/baseline/experiments/*.json`, so it needs the repository on the same computer |
 | Black-box tests | The test cases with expected and actual result, pass / fail / blocked, date and tester; add, edit, delete | `test_cases` table (141 cases in 23 groups, in testing order: app, website, admin including retraining; all start as not run) |
 | UAT | Responses by role and gender, task completion and ease, acceptance statements, comments; delete a response (removes its UAT and SUS answers) | `uat_responses` table, filled by the website's `/feedback` |
 | SUS | Mean, median, range and standard deviation of SUS for the app and the dashboard, the mean answer per statement, and each participant's answers and score | the same responses |

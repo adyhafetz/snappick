@@ -9,6 +9,12 @@ import type { ExperimentResult, ExperimentRow, TestPhotos } from '@/lib/lab/expe
 type Result = ExperimentResult & { detection_metrics?: DetectionMetrics };
 interface Data { rows: (ExperimentRow & { testPhotos: TestPhotos | null })[] }
 
+/**
+ * The confusion matrix panel is ARCHIVED: its code is kept below but it is not shown. The per-class precision, recall
+ * and F1 and the black-box and UAT results already cover the evaluation. Set this to true to show it again.
+ */
+const SHOW_CONFUSION_MATRIX = false;
+
 const pct = (v: number | null | undefined) => (typeof v === 'number' ? `${(v * 100).toFixed(1)}%` : '–');
 const label = (k: string) => (k === 'background' ? 'Background' : CLASS_NAMES[k] ?? k);
 
@@ -35,7 +41,7 @@ export function MlTab() {
   // The bundled model's study run is shown first when it is there.
   const chosen = runs.find((r) => r.experiment === run) ?? runs.find((r) => r.experiment === 'yolo26s-100ep-1') ?? runs[0];
   const m = chosen.detection_metrics;
-  const matrix = m?.confusion_matrix;
+  const matrix = SHOW_CONFUSION_MATRIX ? m?.confusion_matrix : undefined;
 
   const csv = () =>
     toCsv(
@@ -77,7 +83,7 @@ export function MlTab() {
           head={['Class', 'Test boxes', 'mAP50', 'Precision', 'Recall', 'F1']}
           rows={CLASSES.map((k) => [label(k), chosen.test_boxes?.[k] ?? '–', pct(chosen.per_class_map50[k]), pct(m?.per_class?.[k]?.precision), pct(m?.per_class?.[k]?.recall), pct(m?.per_class?.[k]?.f1)])}
         />
-        {!m && <p className="mt-3 text-sm text-muted-foreground">Precision, recall, F1 and the confusion matrix have not been computed for this run yet (no <code>detection_metrics</code> in its results file).</p>}
+        {!m && <p className="mt-3 text-sm text-muted-foreground">Precision, recall and F1 have not been computed for this run yet (no <code>detection_metrics</code> in its results file).</p>}
         {m?.best_conf !== undefined && <p className="mt-3 text-xs text-muted-foreground">Precision, recall and F1 at confidence {m.best_conf.toFixed(2)}, the threshold with the best F1.</p>}
       </Panel>
 
